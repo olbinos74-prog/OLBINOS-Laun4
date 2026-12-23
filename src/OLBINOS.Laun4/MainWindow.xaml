@@ -18,7 +18,7 @@
 
         <!-- КНОПКИ ЛЕВОГО МЕНЮ -->
 
-        <Style x:Key="MenuButtonStyle" TargetType="Button">
+        <Style x:Key="MenuButtonStyle" TargetType="{x:Type Button}">
             <Setter Property="Background" Value="#294648"/>
             <Setter Property="Foreground" Value="#FFA64D"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -37,6 +37,8 @@
         </Style>
 
         <!-- ВЫБОР ВЕРСИИ MINECRAFT -->
+        <!-- Используется стандартный шаблон WPF,
+             чтобы выпадающий список открывался штатно. -->
 
         <Style TargetType="{x:Type ComboBox}">
             <Setter Property="Height" Value="46"/>
@@ -47,103 +49,11 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="10,5"/>
             <Setter Property="Cursor" Value="Hand"/>
-
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type ComboBox}">
-                        <Grid>
-
-                            <Border x:Name="MainBorder"
-                                    Background="{TemplateBinding Background}"
-                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="{TemplateBinding BorderThickness}"
-                                    CornerRadius="9"/>
-
-                            <ToggleButton
-                                x:Name="ToggleButton"
-                                Focusable="False"
-                                IsChecked="{Binding IsDropDownOpen,
-                                    Mode=TwoWay,
-                                    RelativeSource={RelativeSource TemplatedParent}}"
-                                ClickMode="Press"
-                                Background="Transparent"
-                                BorderThickness="0"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch">
-
-                                <ToggleButton.Template>
-                                    <ControlTemplate TargetType="{x:Type ToggleButton}">
-                                        <Border Background="Transparent"
-                                                CornerRadius="9">
-                                            <Grid>
-                                                <Path Data="M 0 0 L 6 6 L 12 0"
-                                                      Stroke="#42CDB5"
-                                                      StrokeThickness="2.5"
-                                                      HorizontalAlignment="Right"
-                                                      VerticalAlignment="Center"
-                                                      Margin="0,0,15,0"/>
-                                            </Grid>
-                                        </Border>
-                                    </ControlTemplate>
-                                </ToggleButton.Template>
-                            </ToggleButton>
-
-                            <ContentPresenter
-                                x:Name="ContentSite"
-                                IsHitTestVisible="False"
-                                Content="{TemplateBinding SelectionBoxItem}"
-                                ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                VerticalAlignment="Center"
-                                HorizontalAlignment="Left"
-                                Margin="12,0,40,0"/>
-
-                            <Popup
-                                x:Name="PART_Popup"
-                                Placement="Bottom"
-                                IsOpen="{TemplateBinding IsDropDownOpen}"
-                                AllowsTransparency="True"
-                                Focusable="False"
-                                PopupAnimation="Slide">
-
-                                <Border
-                                    Background="#203638"
-                                    BorderBrush="#42CDB5"
-                                    BorderThickness="1"
-                                    CornerRadius="9"
-                                    MinWidth="{Binding ActualWidth,
-                                        RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}">
-
-                                    <ScrollViewer
-                                        MaxHeight="250"
-                                        CanContentScroll="True">
-
-                                        <ItemsPresenter/>
-                                    </ScrollViewer>
-                                </Border>
-                            </Popup>
-
-                        </Grid>
-
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="MainBorder"
-                                        Property="BorderBrush"
-                                        Value="#FFA64D"/>
-                            </Trigger>
-
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="MainBorder"
-                                        Property="Opacity"
-                                        Value="0.55"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
 
-        <!-- ЭЛЕМЕНТЫ СПИСКА -->
+        <!-- ЭЛЕМЕНТЫ ВЫПАДАЮЩЕГО СПИСКА -->
 
         <Style TargetType="{x:Type ComboBoxItem}">
             <Setter Property="Foreground" Value="White"/>
@@ -166,7 +76,7 @@
 
         <!-- ОРАНЖЕВАЯ КНОПКА ИГРАТЬ -->
 
-        <Style x:Key="PlayButtonStyle" TargetType="Button">
+        <Style x:Key="PlayButtonStyle" TargetType="{x:Type Button}">
             <Setter Property="Background" Value="#FFA64D"/>
             <Setter Property="Foreground" Value="#45230D"/>
             <Setter Property="FontSize" Value="21"/>
@@ -176,7 +86,7 @@
 
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="Button">
+                    <ControlTemplate TargetType="{x:Type Button}">
 
                         <Border x:Name="PlayBorder"
                                 Background="{TemplateBinding Background}"
@@ -190,6 +100,7 @@
                         </Border>
 
                         <ControlTemplate.Triggers>
+
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="PlayBorder"
                                         Property="Background"
@@ -204,6 +115,7 @@
                                         Property="Opacity"
                                         Value="0.65"/>
                             </Trigger>
+
                         </ControlTemplate.Triggers>
 
                     </ControlTemplate>
@@ -364,9 +276,16 @@
                             FontWeight="SemiBold"
                             HorizontalAlignment="Center"/>
 
-                        <ComboBox IsEnabled="False">
+                        <!-- ИСПРАВЛЕННЫЙ ВЫПАДАЮЩИЙ СПИСОК -->
+
+                        <ComboBox IsEnabled="True"
+                                  IsEditable="False"
+                                  IsReadOnly="True"
+                                  SelectedIndex="0">
+
                             <ComboBoxItem
-                                Content="Список версий появится после подключения загрузчика"/>
+                                Content="Список версий пока не подключён"/>
+
                         </ComboBox>
 
                         <TextBlock
@@ -374,7 +293,8 @@
                             Foreground="#A0BDB8"
                             FontSize="12"
                             TextWrapping="Wrap"
-                            TextAlignment="Center"/>
+                            TextAlignment="Center"
+                            Margin="0,8,0,0"/>
 
                     </StackPanel>
 

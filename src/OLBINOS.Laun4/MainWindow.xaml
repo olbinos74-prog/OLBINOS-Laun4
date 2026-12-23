@@ -38,7 +38,7 @@
 
         <!-- ВЫБОР ВЕРСИИ MINECRAFT -->
 
-        <Style TargetType="ComboBox">
+        <Style TargetType="{x:Type ComboBox}">
             <Setter Property="Height" Value="46"/>
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="Background" Value="#294648"/>
@@ -50,42 +50,42 @@
 
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="ComboBox">
-
+                    <ControlTemplate TargetType="{x:Type ComboBox}">
                         <Grid>
+
+                            <Border x:Name="MainBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="9"/>
 
                             <ToggleButton
                                 x:Name="ToggleButton"
                                 Focusable="False"
                                 IsChecked="{Binding IsDropDownOpen,
-                                Mode=TwoWay,
-                                RelativeSource={RelativeSource TemplatedParent}}"
-                                ClickMode="Press">
+                                    Mode=TwoWay,
+                                    RelativeSource={RelativeSource TemplatedParent}}"
+                                ClickMode="Press"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch">
 
                                 <ToggleButton.Template>
-                                    <ControlTemplate TargetType="ToggleButton">
-
-                                        <Border
-                                            Background="{TemplateBinding Background}"
-                                            BorderBrush="{TemplateBinding BorderBrush}"
-                                            BorderThickness="{TemplateBinding BorderThickness}"
-                                            CornerRadius="9">
-
+                                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                        <Border Background="Transparent"
+                                                CornerRadius="9">
                                             <Grid>
-                                                <Path
-                                                    Data="M 0 0 L 6 6 L 12 0"
-                                                    Stroke="#42CDB5"
-                                                    StrokeThickness="2.5"
-                                                    HorizontalAlignment="Right"
-                                                    VerticalAlignment="Center"
-                                                    Margin="0,0,15,0"/>
+                                                <Path Data="M 0 0 L 6 6 L 12 0"
+                                                      Stroke="#42CDB5"
+                                                      StrokeThickness="2.5"
+                                                      HorizontalAlignment="Right"
+                                                      VerticalAlignment="Center"
+                                                      Margin="0,0,15,0"/>
                                             </Grid>
-
                                         </Border>
-
                                     </ControlTemplate>
                                 </ToggleButton.Template>
-
                             </ToggleButton>
 
                             <ContentPresenter
@@ -111,36 +111,55 @@
                                     BorderThickness="1"
                                     CornerRadius="9"
                                     MinWidth="{Binding ActualWidth,
-                                    RelativeSource={RelativeSource AncestorType=ComboBox}}">
+                                        RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}">
 
                                     <ScrollViewer
                                         MaxHeight="250"
                                         CanContentScroll="True">
 
                                         <ItemsPresenter/>
-
                                     </ScrollViewer>
-
                                 </Border>
-
                             </Popup>
 
                         </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="MainBorder"
+                                        Property="BorderBrush"
+                                        Value="#FFA64D"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="MainBorder"
+                                        Property="Opacity"
+                                        Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
 
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
 
-        <Style TargetType="ComboBoxItem">
+        <!-- ЭЛЕМЕНТЫ СПИСКА -->
+
+        <Style TargetType="{x:Type ComboBoxItem}">
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="Background" Value="#203638"/>
             <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
 
             <Style.Triggers>
                 <Trigger Property="IsHighlighted" Value="True">
                     <Setter Property="Background" Value="#355B59"/>
                     <Setter Property="Foreground" Value="#FFA64D"/>
+                </Trigger>
+
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#294648"/>
+                    <Setter Property="Foreground" Value="#42CDB5"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -148,7 +167,6 @@
         <!-- ОРАНЖЕВАЯ КНОПКА ИГРАТЬ -->
 
         <Style x:Key="PlayButtonStyle" TargetType="Button">
-
             <Setter Property="Background" Value="#FFA64D"/>
             <Setter Property="Foreground" Value="#45230D"/>
             <Setter Property="FontSize" Value="21"/>
@@ -160,11 +178,10 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
 
-                        <Border
-                            x:Name="PlayBorder"
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="30"
-                            Padding="12">
+                        <Border x:Name="PlayBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="30"
+                                Padding="12">
 
                             <ContentPresenter
                                 HorizontalAlignment="Center"
@@ -173,7 +190,6 @@
                         </Border>
 
                         <ControlTemplate.Triggers>
-
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="PlayBorder"
                                         Property="Background"
@@ -188,13 +204,11 @@
                                         Property="Opacity"
                                         Value="0.65"/>
                             </Trigger>
-
                         </ControlTemplate.Triggers>
 
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-
         </Style>
 
     </Window.Resources>

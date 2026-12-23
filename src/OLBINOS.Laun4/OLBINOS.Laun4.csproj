@@ -1,4 +1,5 @@
 
+
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
@@ -14,4 +15,10 @@
     <Description>Minecraft Launcher</Description>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="CmlLib.Core" Version="4.1.0" />
+    <PackageReference Include="CmlLib.Core.Auth.Microsoft" Version="3.5.2" />
+  </ItemGroup>
+
 </Project>
+

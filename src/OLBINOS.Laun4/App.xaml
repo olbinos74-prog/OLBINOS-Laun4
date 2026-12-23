@@ -1,0 +1,13 @@
+<Application x:Class="OLBINOS.Laun4.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+
+    <Application.Resources>
+        <SolidColorBrush x:Key="AccentColor"
+                         Color="#9875E8"/>
+        <SolidColorBrush x:Key="WindowBackground"
+                         Color="#171923"/>
+    </Application.Resources>
+
+</Application>

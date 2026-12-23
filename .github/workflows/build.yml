@@ -1,0 +1,34 @@
+
+name: OLBINOS-Laun4 Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Получение исходного кода
+        uses: actions/checkout@v4
+
+      - name: Установка .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Сборка OLBINOS-Laun4
+        run: dotnet publish src/OLBINOS.Laun4/OLBINOS.Laun4.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+
+      - name: Сохранение EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: OLBINOS-Laun4-Windows
+          path: publish/
+          retention-days: 30

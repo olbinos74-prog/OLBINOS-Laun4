@@ -1,0 +1,17 @@
+
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>OLBINOS-Laun4</AssemblyName>
+    <RootNamespace>OLBINOS.Laun4</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>OLBINOS-Laun4</Product>
+    <Description>Minecraft Launcher</Description>
+  </PropertyGroup>
+
+</Project>

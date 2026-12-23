@@ -136,7 +136,7 @@
 
         <Border Grid.Column="0" Background="#203638">
 
-            <DockPanel LastChildFill="True">
+            <DockPanel LastChildFill="False">
 
                 <StackPanel DockPanel.Dock="Top"
                             Margin="12,25,12,20">

@@ -195,21 +195,16 @@
                     <Button Content="⚙   Настройки"
                             Style="{StaticResource MenuButtonStyle}"/>
 
-                </StackPanel>
+                  </StackPanel>
 
-<Border DockPanel.Dock="Bottom"
-        Width="255"
-        HorizontalAlignment="Stretch"
-        Background="Transparent">
-
-    <TextBlock Text="OLBINOS-Laun4  •  v1.0"
-               Foreground="#A0BDB8"
-               FontSize="11"
-               HorizontalAlignment="Center"
-               TextAlignment="Center"
-               Margin="0,15,0,20"/>
-
-</Border>
+                <TextBlock DockPanel.Dock="Bottom"
+                           Text="OLBINOS-Laun4  •  v1.0"
+                           Foreground="#A0BDB8"
+                           FontSize="11"
+                           HorizontalAlignment="Stretch"
+                           TextAlignment="Center"
+                           TextWrapping="NoWrap"
+                           Margin="0,15,0,20"/>
 
             </DockPanel>
 

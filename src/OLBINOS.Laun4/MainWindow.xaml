@@ -160,11 +160,11 @@
                 </StackPanel>
 
                 <StackPanel Margin="10">
-
-                    <TextBlock Text="ГЛАВНОЕ МЕНЮ"
-                               Foreground="#A0BDB8"
-                               FontSize="11"
-                               Margin="12,5,0,12"/>
+<TextBlock Text="ГЛАВНОЕ МЕНЮ"
+           Foreground="#A0BDB8"
+           FontSize="11"
+           FontWeight="SemiBold"
+           Margin="12,5,0,12"/>
 
                     <Button Content="⌂   Главная"
                             Style="{StaticResource MenuButtonStyle}"/>

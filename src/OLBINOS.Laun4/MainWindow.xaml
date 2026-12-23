@@ -202,7 +202,7 @@
                            Foreground="#A0BDB8"
                            FontSize="11"
                            HorizontalAlignment="Center"
-                           Margin="5,15,5,20"/>
+                           Margin="0,15,0,20"/>
 
             </DockPanel>
 

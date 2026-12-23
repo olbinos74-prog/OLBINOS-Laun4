@@ -204,7 +204,7 @@
                            HorizontalAlignment="Stretch"
                            TextAlignment="Center"
                            TextWrapping="NoWrap"
-                           Margin="0,15,0,20"/>
+                           Margin="-10,15,0,20"/>
 
             </DockPanel>
 

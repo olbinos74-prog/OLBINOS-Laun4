@@ -50,10 +50,7 @@
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="HorizontalContentAlignment" Value="Left"/>
     <Setter Property="VerticalContentAlignment" Value="Center"/>
-
-    <Setter Property="OverridesDefaultStyle" Value="False"/>
 </Style>
-
 
         <!-- СВЕТЛО-СИНИЕ ЭЛЕМЕНТЫ ВЫПАДАЮЩЕГО СПИСКА -->
 

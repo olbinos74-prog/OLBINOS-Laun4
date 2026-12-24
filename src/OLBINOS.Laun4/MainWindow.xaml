@@ -8,7 +8,8 @@
         MinHeight="650"
         MinWidth="950"
         WindowStartupLocation="CenterScreen"
-        Background="#171F22">
+                Background="#171F22"
+        Loaded="Window_Loaded">
 
     <Window.Resources>
 
@@ -279,20 +280,15 @@
                             FontWeight="SemiBold"
                             HorizontalAlignment="Center"/>
 
-                        <!-- ИСПРАВЛЕННЫЙ ВЫПАДАЮЩИЙ СПИСОК -->
-
-                        <ComboBox IsEnabled="True"
+                        <!-- ОФИЦИАЛЬНЫЙ СПИСОК ВЕРСИЙ MINECRAFT -->
+                        <ComboBox x:Name="VersionComboBox"
+                                  IsEnabled="False"
                                   IsEditable="False"
-                                  IsReadOnly="True"
-                                  SelectedIndex="0">
-
-                            <ComboBoxItem
-                                Content="Список версий пока не подключён"/>
-
-                        </ComboBox>
+                                  IsReadOnly="True"/>
 
                         <TextBlock
-                            Text="Здесь будут отображаться установленные версии игры."
+                            x:Name="VersionStatusText"
+                            Text="Ожидание загрузки списка версий..."
                             Foreground="#A0BDB8"
                             FontSize="12"
                             TextWrapping="Wrap"

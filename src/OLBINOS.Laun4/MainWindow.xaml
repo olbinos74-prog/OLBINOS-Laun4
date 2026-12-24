@@ -39,18 +39,21 @@
 
         <!-- СТАНДАРТНЫЙ COMBOBOX -->
 
-        <Style TargetType="{x:Type ComboBox}">
-            <Setter Property="Height" Value="46"/>
-            <Setter Property="FontSize" Value="15"/>
-            <Setter Property="Background" Value="#294648"/>
-            <Setter Property="Foreground" Value="#FFA64D"/>
-            <Setter Property="BorderBrush" Value="#42CDB5"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="10,5"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
+<Style TargetType="{x:Type ComboBox}">
+    <Setter Property="Height" Value="46"/>
+    <Setter Property="FontSize" Value="15"/>
+    <Setter Property="Background" Value="#294648"/>
+    <Setter Property="Foreground" Value="#FFA64D"/>
+    <Setter Property="BorderBrush" Value="#42CDB5"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="10,5"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+
+    <Setter Property="OverridesDefaultStyle" Value="False"/>
+</Style>
+
 
         <!-- СВЕТЛО-СИНИЕ ЭЛЕМЕНТЫ ВЫПАДАЮЩЕГО СПИСКА -->
 

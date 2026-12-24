@@ -37,24 +37,20 @@
             </Style.Triggers>
         </Style>
 
-        <!-- СТАНДАРТНЫЙ COMBOBOX -->
-
-<!-- COMBOBOX: ОРАНЖЕВЫЙ ТЕКСТ И ЛЁГКАЯ РАМКА -->
-
+<!-- COMBOBOX -->
 <Style TargetType="{x:Type ComboBox}">
-    <Setter Property="Height" Value="44"/>
+    <Setter Property="Height" Value="46"/>
     <Setter Property="FontSize" Value="15"/>
     <Setter Property="FontWeight" Value="Bold"/>
-    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Background" Value="#294648"/>
     <Setter Property="Foreground" Value="#FFA64D"/>
-    <Setter Property="BorderBrush" Value="Transparent"/>
-    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="BorderBrush" Value="#42CDB5"/>
+    <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="Padding" Value="10,5"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="HorizontalContentAlignment" Value="Left"/>
     <Setter Property="VerticalContentAlignment" Value="Center"/>
 </Style>
-
 
         <!-- СВЕТЛО-СИНИЕ ЭЛЕМЕНТЫ ВЫПАДАЮЩЕГО СПИСКА -->
 
@@ -287,23 +283,12 @@
 
                         <!-- ОФИЦИАЛЬНЫЙ СПИСОК ВЕРСИЙ MINECRAFT -->
 
-
 <!-- ОФИЦИАЛЬНЫЙ СПИСОК ВЕРСИЙ MINECRAFT -->
-
-<Border Height="46"
-        Background="#294648"
-        BorderBrush="#42CDB5"
-        BorderThickness="1"
-        CornerRadius="4">
-
-    <ComboBox x:Name="VersionComboBox"
-              Height="44"
-              IsEnabled="False"
-              IsEditable="False"
-              IsReadOnly="True"/>
-
-</Border>
-
+<ComboBox x:Name="VersionComboBox"
+          Height="46"
+          IsEnabled="False"
+          IsEditable="False"
+          IsReadOnly="True"/>
 
                         <TextBlock
                             x:Name="VersionStatusText"

@@ -1,3 +1,4 @@
+
 <Window x:Class="OLBINOS.Laun4.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -36,7 +37,7 @@
             </Style.Triggers>
         </Style>
 
-        <!-- СТАРОЕ ОФОРМЛЕНИЕ ВЫБОРА ВЕРСИИ MINECRAFT -->
+        <!-- СТАНДАРТНЫЙ COMBOBOX -->
 
         <Style TargetType="{x:Type ComboBox}">
             <Setter Property="Height" Value="46"/>
@@ -51,24 +52,26 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
 
-        <!-- ЭЛЕМЕНТЫ ВЫПАДАЮЩЕГО СПИСКА -->
+        <!-- СВЕТЛО-СИНИЕ ЭЛЕМЕНТЫ ВЫПАДАЮЩЕГО СПИСКА -->
 
         <Style TargetType="{x:Type ComboBoxItem}">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#203638"/>
+            <Setter Property="Foreground" Value="#244B70"/>
+            <Setter Property="Background" Value="#DCEEFF"/>
             <Setter Property="Padding" Value="12,9"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
 
             <Style.Triggers>
+
                 <Trigger Property="IsHighlighted" Value="True">
-                    <Setter Property="Background" Value="#355B59"/>
-                    <Setter Property="Foreground" Value="#FFA64D"/>
+                    <Setter Property="Background" Value="#A9D4F5"/>
+                    <Setter Property="Foreground" Value="#174C79"/>
                 </Trigger>
 
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#294648"/>
-                    <Setter Property="Foreground" Value="#42CDB5"/>
+                    <Setter Property="Background" Value="#C7E3FA"/>
+                    <Setter Property="Foreground" Value="#174C79"/>
                 </Trigger>
+
             </Style.Triggers>
         </Style>
 
@@ -209,6 +212,7 @@
             </DockPanel>
 
         </Border>
+
         <!-- ГЛАВНАЯ ПАНЕЛЬ -->
 
         <Grid Grid.Column="1" Margin="35">

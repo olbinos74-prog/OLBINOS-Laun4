@@ -74,7 +74,11 @@
 
             </Style.Triggers>
         </Style>
+        <!-- НАСТРОЙКА ФОНА ВЫПАДАЮЩЕГО ОКНА -->
 
+        <Style TargetType="{x:Type Popup}">
+            <Setter Property="AllowsTransparency" Value="True"/>
+        </Style>
         <!-- ОРАНЖЕВАЯ КНОПКА ИГРАТЬ -->
 
         <Style x:Key="PlayButtonStyle" TargetType="{x:Type Button}">

@@ -43,7 +43,7 @@
             <Setter Property="Height" Value="46"/>
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="Background" Value="#294648"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="#FFA64D"/>
             <Setter Property="BorderBrush" Value="#42CDB5"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="10,5"/>

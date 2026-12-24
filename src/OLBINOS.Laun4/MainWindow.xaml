@@ -44,6 +44,7 @@
     <Setter Property="FontSize" Value="15"/>
     <Setter Property="Background" Value="#294648"/>
     <Setter Property="Foreground" Value="#FFA64D"/>
+    <Setter Property="FontWeight" Value="Bold"/>
     <Setter Property="BorderBrush" Value="#42CDB5"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="Padding" Value="10,5"/>

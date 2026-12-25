@@ -1,1 +1,48 @@
 
+
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- БРЕНД -->
+    <sys:String x:Key="BrandTagline">ТВОЙ МИР MINECRAFT</sys:String>
+
+    <!-- ЛЕВОЕ МЕНЮ -->
+    <sys:String x:Key="MenuHeading">ГЛАВНОЕ МЕНЮ</sys:String>
+    <sys:String x:Key="NavHome">⌂   Главная</sys:String>
+    <sys:String x:Key="NavModpacks">▣   Мои сборки</sys:String>
+    <sys:String x:Key="NavVersions">◈   Версии Minecraft</sys:String>
+    <sys:String x:Key="NavMods">✦   Менеджер модов</sys:String>
+    <sys:String x:Key="NavServers">☷   Мои серверы</sys:String>
+    <sys:String x:Key="NavAccounts">♙   Аккаунты</sys:String>
+    <sys:String x:Key="SettingsHeading">НАСТРОЙКИ</sys:String>
+    <sys:String x:Key="NavJavaRam">⚙   Java и RAM</sys:String>
+    <sys:String x:Key="NavSettings">⚙   Настройки</sys:String>
+
+    <!-- ГЛАВНАЯ СТРАНИЦА -->
+    <sys:String x:Key="WelcomeTitle">Добро пожаловать!</sys:String>
+    <sys:String x:Key="WelcomeSubtitle">Пришло время отправиться в новое приключение.</sys:String>
+    <sys:String x:Key="LauncherSubtitle">MINECRAFT LAUNCHER</sys:String>
+    <sys:String x:Key="AdventureTitle">ТВОЁ ПРИКЛЮЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ</sys:String>
+    <sys:String x:Key="SelectVersion">Выбери свою версию Minecraft</sys:String>
+    <sys:String x:Key="PlayButton">ИГРАТЬ</sys:String>
+    <sys:String x:Key="PrepareModpack">Подготовь свою первую сборку!</sys:String>
+
+    <!-- ВЕРСИИ MINECRAFT -->
+    <sys:String x:Key="VersionLoading">Получение официального списка версий...</sys:String>
+    <sys:String x:Key="VersionWaiting">Ожидание загрузки списка версий...</sys:String>
+    <sys:String x:Key="VersionCountFormat">Получено официальных версий: {0}</sys:String>
+    <sys:String x:Key="VersionRelease">Релиз</sys:String>
+    <sys:String x:Key="VersionSnapshot">Снимок</sys:String>
+    <sys:String x:Key="VersionOldBeta">Старая бета</sys:String>
+    <sys:String x:Key="VersionOldAlpha">Старая альфа</sys:String>
+
+    <!-- СООБЩЕНИЯ И ОШИБКИ -->
+    <sys:String x:Key="VersionLoadFailed">Не удалось получить список версий Minecraft.</sys:String>
+    <sys:String x:Key="VersionErrorTitle">Ошибка загрузки</sys:String>
+    <sys:String x:Key="VersionErrorMessage">Не удалось загрузить официальный список версий Minecraft.</sys:String>
+    <sys:String x:Key="CheckInternet">Проверь подключение к интернету и попробуй снова.</sys:String>
+    <sys:String x:Key="ErrorDetails">Подробности: </sys:String>
+
+</ResourceDictionary>

@@ -37,8 +37,10 @@
             </Style.Triggers>
         </Style>
 
+
 <!-- COMBOBOX -->
 <Style TargetType="{x:Type ComboBox}">
+
     <Setter Property="Height" Value="46"/>
     <Setter Property="FontSize" Value="15"/>
     <Setter Property="FontWeight" Value="Bold"/>
@@ -50,7 +52,135 @@
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="HorizontalContentAlignment" Value="Left"/>
     <Setter Property="VerticalContentAlignment" Value="Center"/>
+
+    <Setter Property="Template">
+        <Setter.Value>
+
+            <ControlTemplate TargetType="{x:Type ComboBox}">
+
+                <Grid>
+
+                    <!-- ЗАКРЫТОЕ ОКНО -->
+                    <Border x:Name="ComboBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4"
+                            SnapsToDevicePixels="True">
+
+                        <Grid>
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="34"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- ВЫБРАННАЯ ВЕРСИЯ -->
+                            <ContentPresenter
+                                Grid.Column="0"
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding SelectionBoxItem}"
+                                ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                IsHitTestVisible="False"/>
+
+                            <!-- КНОПКА РАСКРЫТИЯ -->
+                            <ToggleButton
+                                Grid.Column="1"
+                                Focusable="False"
+                                ClickMode="Press"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                IsChecked="{Binding IsDropDownOpen,
+                                    Mode=TwoWay,
+                                    RelativeSource={RelativeSource TemplatedParent}}">
+
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+
+                                        <Border Background="Transparent">
+
+                                            <Path
+                                                Data="M 0 0 L 4 4 L 8 0 Z"
+                                                Fill="#FFA64D"
+                                                Width="10"
+                                                Height="6"
+                                                Stretch="Fill"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"/>
+
+                                        </Border>
+
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+
+                            </ToggleButton>
+
+                        </Grid>
+
+                    </Border>
+
+                    <!-- СТАНДАРТНЫЙ МЕХАНИЗМ ВЫПАДАЮЩЕГО СПИСКА -->
+                    <Popup x:Name="PART_Popup"
+                           Placement="Bottom"
+                           AllowsTransparency="True"
+                           Focusable="False"
+                           StaysOpen="False"
+                           PopupAnimation="Fade"
+                           Width="{TemplateBinding ActualWidth}"
+                           IsOpen="{Binding IsDropDownOpen,
+                               Mode=TwoWay,
+                               RelativeSource={RelativeSource TemplatedParent}}">
+
+                        <Border
+                            Background="#355653"
+                            BorderBrush="#42CDB5"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            SnapsToDevicePixels="True">
+
+                            <ScrollViewer
+                                MaxHeight="300"
+                                CanContentScroll="True"
+                                HorizontalScrollBarVisibility="Disabled"
+                                VerticalScrollBarVisibility="Auto">
+
+                                <ItemsPresenter
+                                    KeyboardNavigation.DirectionalNavigation="Contained"/>
+
+                            </ScrollViewer>
+
+                        </Border>
+
+                    </Popup>
+
+                </Grid>
+
+                <ControlTemplate.Triggers>
+
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter TargetName="ComboBorder"
+                                Property="Opacity"
+                                Value="0.65"/>
+                    </Trigger>
+
+                    <Trigger Property="HasItems" Value="False">
+                        <Setter TargetName="PART_Popup"
+                                Property="IsOpen"
+                                Value="False"/>
+                    </Trigger>
+
+                </ControlTemplate.Triggers>
+
+            </ControlTemplate>
+
+        </Setter.Value>
+    </Setter>
+
 </Style>
+
 
         <!-- ТЁМНО-БИРЮЗОВЫЕ ЭЛЕМЕНТЫ ВЫПАДАЮЩЕГО СПИСКА -->
 

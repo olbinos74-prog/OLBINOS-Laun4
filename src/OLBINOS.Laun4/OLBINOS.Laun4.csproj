@@ -1,5 +1,4 @@
 
-
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
@@ -18,6 +17,24 @@
   <ItemGroup>
     <PackageReference Include="CmlLib.Core" Version="4.1.0" />
     <PackageReference Include="CmlLib.Core.Auth.Microsoft" Version="3.5.2" />
+  </ItemGroup>
+
+  <!-- РЕСУРСЫ ИЗОБРАЖЕНИЙ -->
+  <ItemGroup>
+    <Resource Include="Assets\**\*.png" />
+    <Resource Include="Assets\**\*.jpg" />
+    <Resource Include="Assets\**\*.jpeg" />
+    <Resource Include="Assets\**\*.bmp" />
+    <Resource Include="Assets\**\*.gif" />
+    <Resource Include="Assets\**\*.ico" />
+    <Resource Include="Assets\**\*.tif" />
+    <Resource Include="Assets\**\*.tiff" />
+  </ItemGroup>
+
+  <!-- СОБСТВЕННЫЕ ШРИФТЫ -->
+  <ItemGroup>
+    <Resource Include="Assets\Fonts\**\*.ttf" />
+    <Resource Include="Assets\Fonts\**\*.otf" />
   </ItemGroup>
 
 </Project>

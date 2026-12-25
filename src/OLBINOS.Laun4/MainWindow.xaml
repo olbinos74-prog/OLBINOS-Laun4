@@ -52,27 +52,29 @@
     <Setter Property="VerticalContentAlignment" Value="Center"/>
 </Style>
 
-        <!-- СВЕТЛО-СИНИЕ ЭЛЕМЕНТЫ ВЫПАДАЮЩЕГО СПИСКА -->
+        <!-- ТЁМНО-БИРЮЗОВЫЕ ЭЛЕМЕНТЫ ВЫПАДАЮЩЕГО СПИСКА -->
 
         <Style TargetType="{x:Type ComboBoxItem}">
-            <Setter Property="Foreground" Value="#244B70"/>
-            <Setter Property="Background" Value="#DCEEFF"/>
+
+            <Setter Property="Foreground" Value="#FFA64D"/>
+            <Setter Property="Background" Value="#355653"/>
             <Setter Property="Padding" Value="12,9"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
 
             <Style.Triggers>
 
-                <Trigger Property="IsHighlighted" Value="True">
-                    <Setter Property="Background" Value="#A9D4F5"/>
-                    <Setter Property="Foreground" Value="#174C79"/>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#568477"/>
+                    <Setter Property="Foreground" Value="#FFA64D"/>
                 </Trigger>
 
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#C7E3FA"/>
-                    <Setter Property="Foreground" Value="#174C79"/>
+                <Trigger Property="IsHighlighted" Value="True">
+                    <Setter Property="Background" Value="#568477"/>
+                    <Setter Property="Foreground" Value="#E53935"/>
                 </Trigger>
 
             </Style.Triggers>
+
         </Style>
 
         <!-- ОРАНЖЕВАЯ КНОПКА ИГРАТЬ -->

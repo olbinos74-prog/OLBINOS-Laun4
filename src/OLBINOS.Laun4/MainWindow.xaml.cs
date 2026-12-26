@@ -28,6 +28,13 @@ namespace OLBINOS.Laun4
             InitializeComponent();
         }
 
+        // Получение перевода из активного языкового словаря
+        private string GetLanguageText(string key)
+        {
+            return Application.Current.TryFindResource(key)?.ToString()
+                ?? key;
+        }
+
         // Выполняется после загрузки главного окна
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
@@ -83,7 +90,7 @@ namespace OLBINOS.Laun4
         private async Task LoadMinecraftVersionsAsync()
         {
             VersionStatusText.Text =
-                "Получение официального списка версий...";
+                GetLanguageText("VersionLoading");
 
             VersionComboBox.IsEnabled = false;
 
@@ -111,6 +118,7 @@ namespace OLBINOS.Laun4
                     if (string.IsNullOrWhiteSpace(id))
                         continue;
 
+                    // Технические названия типов версий не переводим
                     string typeName = type switch
                     {
                         "release" => "Release",
@@ -136,19 +144,22 @@ namespace OLBINOS.Laun4
                 VersionComboBox.SelectedIndex = 0;
                 VersionComboBox.IsEnabled = versions.Count > 0;
 
-                VersionStatusText.Text =
-                    $"Получено официальных версий: {versions.Count}";
+                VersionStatusText.Text = string.Format(
+                    GetLanguageText("VersionCountFormat"),
+                    versions.Count);
             }
             catch (Exception ex)
             {
                 VersionStatusText.Text =
-                    "Не удалось получить список версий Minecraft.";
+                    GetLanguageText("VersionLoadFailed");
 
                 MessageBox.Show(
-                    "Не удалось загрузить официальный список версий Minecraft.\n\n" +
-                    "Проверь подключение к интернету и попробуй снова.\n\n" +
-                    "Подробности: " + ex.Message,
-                    "Ошибка загрузки",
+                    GetLanguageText("VersionErrorMessage") +
+                    "\n\n" +
+                    GetLanguageText("CheckInternet") +
+                    "\n\n" +
+                    GetLanguageText("ErrorDetails") + ex.Message,
+                    GetLanguageText("VersionErrorTitle"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
@@ -165,4 +176,3 @@ namespace OLBINOS.Laun4
         public string DisplayName { get; set; } = "";
     }
 }
-

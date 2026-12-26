@@ -34,12 +34,12 @@ namespace OLBINOS.Laun4
             // Восстанавливаем сохранённый язык
             if (FindName("LanguageComboBox") is ComboBox languageComboBox)
             {
-                languageComboBox.SelectedItem =
+                languageComboBox.SelectedIndex =
                     LanguageService.CurrentLanguage switch
                     {
-                        "en-US" => "EN",
-                        "de-DE" => "DE",
-                        _ => "RU"
+                        "en-US" => 1,
+                        "de-DE" => 2,
+                        _ => 0
                     };
 
                 _languageSelectorReady = true;
@@ -59,8 +59,10 @@ namespace OLBINOS.Laun4
             if (sender is not ComboBox selector)
                 return;
 
-            if (selector.SelectedItem is not string selectedLanguage)
+            if (selector.SelectedItem is not ComboBoxItem item)
                 return;
+
+            string? selectedLanguage = item.Content?.ToString();
 
             string language = selectedLanguage switch
             {
@@ -163,3 +165,4 @@ namespace OLBINOS.Laun4
         public string DisplayName { get; set; } = "";
     }
 }
+

@@ -461,3 +461,5 @@ namespace OLBINOS.Laun4
         // Размер клиентского файла
         public long? ClientSize { get; set; }
     }
+
+    

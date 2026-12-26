@@ -31,7 +31,7 @@ namespace OLBINOS.Laun4
         // Выполняется после загрузки главного окна
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // Восстанавливаем сохранённый язык в переключателе
+            // Восстанавливаем сохранённый язык
             if (FindName("LanguageComboBox") is ComboBox languageComboBox)
             {
                 languageComboBox.SelectedItem =
@@ -70,7 +70,7 @@ namespace OLBINOS.Laun4
                 _ => "ru-RU"
             };
 
-            // Сохраняем язык только при изменении выбора
+            // Применяем и сохраняем выбранный язык
             if (language != LanguageService.CurrentLanguage)
             {
                 LanguageService.ChangeLanguage(language);

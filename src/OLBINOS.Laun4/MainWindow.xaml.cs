@@ -29,7 +29,7 @@ namespace OLBINOS.Laun4
         private string _versionStatusKey = "VersionWaiting";
 
         private readonly List<MinecraftVersion> _versions = new();
-        private Button? _installButton;
+        private Button? _playButton;
         private TextBlock? _installedVersionsText;
 
         private string InstancesDirectory =>

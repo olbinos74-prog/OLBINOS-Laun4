@@ -1,8 +1,10 @@
-вот конкретно фаил в котором мы должны были сделать изменения увидел какие? 
+
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
@@ -18,37 +20,37 @@ namespace OLBINOS.Laun4
         private const string VersionManifestUrl =
             "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 
-        // Защита от переключения языка до загрузки окна
-        private bool _languageSelectorReady = false;
-
-        // Состояние загрузки версий
+        private bool _languageSelectorReady;
         private string _versionStatusKey = "VersionWaiting";
-        private int _loadedVersionCount = 0;
-        private bool _versionsLoaded = false;
+        private int _loadedVersionCount;
+        private bool _versionsLoaded;
+        private int _versionDetailsRequestId;
+        private bool _installationRunning;
 
-        // Номер последнего запроса подробной информации
-        private int _versionDetailsRequestId = 0;
+        private List<MinecraftVersion> _versions = new();
+
+        private string InstancesDirectory =>
+            Path.Combine(
+                Environment.GetFolderPath(
+                    Environment.SpecialFolder.ApplicationData),
+                "OLBINOS-Laun4",
+                "Instances");
 
         public MainWindow()
         {
-            // Загружаем сохранённый язык до создания интерфейса
             LanguageService.Initialize();
-
             InitializeComponent();
 
-            // Подключаем обработчик выбора версии Minecraft
             VersionComboBox.SelectionChanged +=
                 VersionComboBox_SelectionChanged;
         }
 
-        // Получение перевода из активного языкового словаря
         private string GetLanguageText(string key)
         {
             return Application.Current.TryFindResource(key)?.ToString()
                 ?? key;
         }
 
-        // Обновление статуса загрузки версий
         private void UpdateVersionStatusText()
         {
             if (_versionStatusKey == "VersionCountFormat"
@@ -65,11 +67,11 @@ namespace OLBINOS.Laun4
             }
         }
 
-        // Выполняется после загрузки главного окна
-        private async void Window_Loaded(object sender, RoutedEventArgs e)
+        private async void Window_Loaded(
+            object sender, RoutedEventArgs e)
         {
-            // Восстанавливаем сохранённый язык
-            if (FindName("LanguageComboBox") is ComboBox languageComboBox)
+            if (FindName("LanguageComboBox")
+                is ComboBox languageComboBox)
             {
                 languageComboBox.SelectedIndex =
                     LanguageService.CurrentLanguage switch
@@ -85,31 +87,21 @@ namespace OLBINOS.Laun4
             await LoadMinecraftVersionsAsync();
         }
 
-        // Обработка выбора языка
         private void LanguageComboBox_SelectionChanged(
-            object sender,
-            SelectionChangedEventArgs e)
+            object sender, SelectionChangedEventArgs e)
         {
-            if (!_languageSelectorReady)
+            if (!_languageSelectorReady ||
+                sender is not ComboBox selector ||
+                selector.SelectedItem is not ComboBoxItem item)
                 return;
 
-            if (sender is not ComboBox selector)
-                return;
-
-            if (selector.SelectedItem is not ComboBoxItem item)
-                return;
-
-            string? selectedLanguage = item.Content?.ToString();
-
-            string language = selectedLanguage switch
+            string language = item.Content?.ToString() switch
             {
-                "RU" => "ru-RU",
                 "EN" => "en-US",
                 "DE" => "de-DE",
                 _ => "ru-RU"
             };
 
-            // Применяем и сохраняем выбранный язык
             if (language != LanguageService.CurrentLanguage)
             {
                 LanguageService.ChangeLanguage(language);
@@ -117,10 +109,8 @@ namespace OLBINOS.Laun4
             }
         }
 
-        // Обработка выбора версии Minecraft
         private async void VersionComboBox_SelectionChanged(
-            object sender,
-            SelectionChangedEventArgs e)
+            object sender, SelectionChangedEventArgs e)
         {
             if (!_versionsLoaded)
                 return;
@@ -128,12 +118,10 @@ namespace OLBINOS.Laun4
             await LoadSelectedMinecraftVersionDetailsAsync();
         }
 
-        // Получение официального списка версий Minecraft
         private async Task LoadMinecraftVersionsAsync()
         {
             _versionStatusKey = "VersionLoading";
             _versionsLoaded = false;
-
             UpdateVersionStatusText();
             VersionComboBox.IsEnabled = false;
 
@@ -147,35 +135,29 @@ namespace OLBINOS.Laun4
 
                 JsonElement root = document.RootElement;
 
-                if (root.ValueKind != JsonValueKind.Object
-                    || !root.TryGetProperty(
-                        "versions", out JsonElement versionsElement)
-                    || versionsElement.ValueKind != JsonValueKind.Array)
+                if (!root.TryGetProperty(
+                    "versions", out JsonElement versionsElement) ||
+                    versionsElement.ValueKind != JsonValueKind.Array)
                 {
                     throw new InvalidDataException(
-                        "В официальном манифесте отсутствует список версий.");
+                        "Invalid Minecraft version manifest.");
                 }
 
-                List<MinecraftVersion> versions = new();
+                _versions.Clear();
 
-                foreach (JsonElement version in versionsElement.EnumerateArray())
+                foreach (JsonElement version
+                    in versionsElement.EnumerateArray())
                 {
-                    if (version.ValueKind != JsonValueKind.Object)
-                        continue;
-
                     string id = GetJsonString(version, "id");
                     string type = GetJsonString(version, "type");
-                    string jsonUrl = GetJsonString(version, "url");
+                    string url = GetJsonString(version, "url");
 
-                    if (string.IsNullOrWhiteSpace(id)
-                        || !Uri.TryCreate(
-                            jsonUrl, UriKind.Absolute, out Uri? parsedUrl)
-                        || parsedUrl.Scheme != Uri.UriSchemeHttps)
-                    {
+                    if (string.IsNullOrWhiteSpace(id) ||
+                        !Uri.TryCreate(url, UriKind.Absolute,
+                            out Uri? parsedUrl) ||
+                        parsedUrl.Scheme != Uri.UriSchemeHttps)
                         continue;
-                    }
 
-                    // Технические названия типов версий не переводим
                     string typeName = type switch
                     {
                         "release" => "Release",
@@ -185,83 +167,75 @@ namespace OLBINOS.Laun4
                         _ => type
                     };
 
-                    versions.Add(new MinecraftVersion
+                    _versions.Add(new MinecraftVersion
                     {
                         Id = id,
                         Type = type,
-                        DisplayName = $"{id}  —  {typeName}",
-                        JsonUrl = jsonUrl
+                        DisplayName = $"{id} — {typeName}",
+                        JsonUrl = url
                     });
                 }
 
-                if (versions.Count == 0)
-                {
+                if (_versions.Count == 0)
                     throw new InvalidDataException(
-                        "В манифесте не найдено подходящих версий Minecraft.");
-                }
+                        "No Minecraft versions found.");
 
-                VersionComboBox.ItemsSource = versions;
-
+                VersionComboBox.ItemsSource = _versions;
                 VersionComboBox.DisplayMemberPath =
                     nameof(MinecraftVersion.DisplayName);
 
                 VersionComboBox.SelectedIndex = 0;
                 VersionComboBox.IsEnabled = true;
 
-                _loadedVersionCount = versions.Count;
+                _loadedVersionCount = _versions.Count;
                 _versionsLoaded = true;
                 _versionStatusKey = "VersionCountFormat";
 
                 UpdateVersionStatusText();
 
-                // Получаем подробную информацию первой версии
                 await LoadSelectedMinecraftVersionDetailsAsync();
             }
             catch (Exception ex)
             {
                 _versionStatusKey = "VersionLoadFailed";
                 _versionsLoaded = false;
-
                 UpdateVersionStatusText();
 
                 MessageBox.Show(
                     GetLanguageText("VersionErrorMessage") +
-                    "\n\n" +
-                    GetLanguageText("CheckInternet") +
-                    "\n\n" +
-                    GetLanguageText("ErrorDetails") + ex.Message,
+                    "\n\n" + GetLanguageText("CheckInternet") +
+                    "\n\n" + GetLanguageText("ErrorDetails") +
+                    ex.Message,
                     GetLanguageText("VersionErrorTitle"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
         }
 
-        // Безопасное получение текстового значения из JSON
         private static string GetJsonString(
-            JsonElement element,
-            string propertyName)
+            JsonElement element, string propertyName)
         {
             if (!element.TryGetProperty(
                 propertyName, out JsonElement value))
-            {
                 return "";
-            }
 
             return value.ValueKind == JsonValueKind.String
                 ? value.GetString() ?? ""
                 : "";
         }
+    }
+}
 
-        // Получение подробной информации выбранной версии Minecraft
+namespace OLBINOS.Laun4
+{
+    public partial class MainWindow
+    {
         private async Task LoadSelectedMinecraftVersionDetailsAsync()
         {
             if (VersionComboBox.SelectedItem
                 is not MinecraftVersion selectedVersion)
-            {
                 return;
-            }
 
-            // Каждый новый запрос получает собственный номер
             int requestId = ++_versionDetailsRequestId;
 
             try
@@ -272,7 +246,6 @@ namespace OLBINOS.Laun4
                 string json =
                     await Http.GetStringAsync(selectedVersion.JsonUrl);
 
-                // Игнорируем устаревший ответ
                 if (requestId != _versionDetailsRequestId)
                     return;
 
@@ -281,183 +254,207 @@ namespace OLBINOS.Laun4
 
                 JsonElement root = document.RootElement;
 
-                if (root.ValueKind != JsonValueKind.Object)
-                {
+                if (GetJsonString(root, "id") != selectedVersion.Id)
                     throw new InvalidDataException(
-                        "JSON версии имеет неправильную структуру.");
-                }
+                        "Version identifier mismatch.");
 
-                string jsonId = GetJsonString(root, "id");
-
-                if (string.IsNullOrWhiteSpace(jsonId)
-                    || jsonId != selectedVersion.Id)
-                {
-                    throw new InvalidDataException(
-                        "Идентификатор полученной версии не совпадает с выбранным.");
-                }
-
-                // Читаем главный класс запуска
-                string mainClass = "";
+                selectedVersion.MainClass =
+                    GetJsonString(root, "mainClass");
 
                 if (root.TryGetProperty(
-                    "mainClass", out JsonElement mainClassElement)
-                    && mainClassElement.ValueKind == JsonValueKind.String)
+                    "javaVersion", out JsonElement javaElement) &&
+                    javaElement.TryGetProperty(
+                    "majorVersion", out JsonElement majorElement) &&
+                    majorElement.TryGetInt32(out int major))
                 {
-                    mainClass = mainClassElement.GetString() ?? "";
+                    selectedVersion.JavaMajorVersion = major;
                 }
 
-                // Читаем требуемую версию Java
-                int? javaMajorVersion = null;
-
                 if (root.TryGetProperty(
-                    "javaVersion", out JsonElement javaElement)
-                    && javaElement.ValueKind == JsonValueKind.Object
-                    && javaElement.TryGetProperty(
-                        "majorVersion", out JsonElement majorElement)
-                    && majorElement.TryGetInt32(out int major)
-                    && major > 0)
+                    "libraries", out JsonElement libraries) &&
+                    libraries.ValueKind == JsonValueKind.Array)
                 {
-                    javaMajorVersion = major;
+                    selectedVersion.LibraryCount =
+                        libraries.GetArrayLength();
                 }
 
-                // Проверяем список библиотек
-                int libraryCount = 0;
-
                 if (root.TryGetProperty(
-                    "libraries", out JsonElement libraries))
+                    "downloads", out JsonElement downloads) &&
+                    downloads.TryGetProperty(
+                    "client", out JsonElement client))
                 {
-                    if (libraries.ValueKind != JsonValueKind.Array)
-                    {
-                        throw new InvalidDataException(
-                            "Список библиотек имеет неправильный формат.");
-                    }
-
-                    libraryCount = libraries.GetArrayLength();
-                }
-
-                // Читаем данные клиентского файла
-                string clientDownloadUrl = "";
-                string clientSha1 = "";
-                long? clientSize = null;
-
-                if (root.TryGetProperty(
-                    "downloads", out JsonElement downloads)
-                    && downloads.ValueKind == JsonValueKind.Object
-                    && downloads.TryGetProperty(
-                        "client", out JsonElement client)
-                    && client.ValueKind == JsonValueKind.Object)
-                {
-                    clientDownloadUrl =
+                    selectedVersion.ClientDownloadUrl =
                         GetJsonString(client, "url");
 
-                    clientSha1 =
+                    selectedVersion.ClientSha1 =
                         GetJsonString(client, "sha1");
 
                     if (client.TryGetProperty(
-                        "size", out JsonElement sizeElement)
-                        && sizeElement.TryGetInt64(out long size)
-                        && size >= 0)
+                        "size", out JsonElement size) &&
+                        size.TryGetInt64(out long clientSize))
                     {
-                        clientSize = size;
+                        selectedVersion.ClientSize = clientSize;
                     }
                 }
 
-                // Сохраняем полученные данные
-                selectedVersion.MainClass = mainClass;
-                selectedVersion.JavaMajorVersion = javaMajorVersion;
-                selectedVersion.LibraryCount = libraryCount;
-                selectedVersion.ClientDownloadUrl = clientDownloadUrl;
-                selectedVersion.ClientSha1 = clientSha1;
-                selectedVersion.ClientSize = clientSize;
-
-                // Проверяем, достаточно ли данных для будущей установки
-                bool hasMainClass =
-                    !string.IsNullOrWhiteSpace(mainClass);
-
-                bool hasClientUrl =
-                    Uri.TryCreate(
-                        clientDownloadUrl,
-                        UriKind.Absolute,
-                        out Uri? clientUri)
-                    && clientUri.Scheme == Uri.UriSchemeHttps;
-
-                bool hasSha1 =
-                    clientSha1.Length == 40
-                    && clientSha1.All(Uri.IsHexDigit);
-
-                bool hasClientSize =
-                    clientSize.HasValue && clientSize.Value > 0;
-
-                if (!hasMainClass)
-                {
-                    VersionStatusText.Text =
-                        $"Minecraft {jsonId}: отсутствует MainClass.";
-                }
-                else if (!hasClientUrl)
-                {
-                    VersionStatusText.Text =
-                        $"Minecraft {jsonId}: отсутствует ссылка клиентского файла.";
-                }
-                else if (!hasSha1 || !hasClientSize)
-                {
-                    VersionStatusText.Text =
-                        $"Minecraft {jsonId}: данные клиентского файла неполные.";
-                }
-                else
-                {
-                    VersionStatusText.Text =
-                        $"Minecraft {jsonId} | " +
-                        $"Java: {javaMajorVersion?.ToString() ?? "не указана"} | " +
-                        $"Библиотек: {libraryCount} | " +
-                        "Данные JSON проверены.";
-                }
+                VersionStatusText.Text =
+                    $"Minecraft {selectedVersion.Id} | " +
+                    $"Java: {selectedVersion.JavaMajorVersion?.ToString() ?? "—"} | " +
+                    $"Библиотек: {selectedVersion.LibraryCount} | " +
+                    "Данные получены.";
             }
             catch (Exception ex)
             {
-                // Не показываем ошибку устаревшего запроса
                 if (requestId != _versionDetailsRequestId)
                     return;
 
                 VersionStatusText.Text =
-                    $"Ошибка получения данных Minecraft {selectedVersion.Id}.";
+                    $"Ошибка получения данных {selectedVersion.Id}.";
+
+                MessageBox.Show(ex.Message,
+                    "Minecraft", MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+
+        // Установка выбранной версии Minecraft.
+        // Вызывается после подключения кнопки установки в XAML.
+        private async Task InstallSelectedMinecraftVersionAsync()
+        {
+            if (_installationRunning)
+                return;
+
+            if (VersionComboBox.SelectedItem
+                is not MinecraftVersion version)
+                return;
+
+            _installationRunning = true;
+
+            try
+            {
+                await LoadSelectedMinecraftVersionDetailsAsync();
+
+                if (string.IsNullOrWhiteSpace(version.MainClass))
+                    throw new InvalidDataException(
+                        "Не удалось получить MainClass.");
+
+                if (!Uri.TryCreate(
+                    version.ClientDownloadUrl,
+                    UriKind.Absolute, out Uri? downloadUri) ||
+                    downloadUri.Scheme != Uri.UriSchemeHttps)
+                {
+                    throw new InvalidDataException(
+                        "Некорректная ссылка Minecraft.");
+                }
+
+                string instanceDirectory = Path.Combine(
+                    InstancesDirectory, version.Id);
+
+                string gameDirectory = Path.Combine(
+                    instanceDirectory, ".minecraft");
+
+                Directory.CreateDirectory(gameDirectory);
+                Directory.CreateDirectory(
+                    Path.Combine(gameDirectory, "versions",
+                        version.Id));
+
+                string versionDirectory = Path.Combine(
+                    gameDirectory, "versions", version.Id);
+
+                string jarPath = Path.Combine(
+                    versionDirectory, version.Id + ".jar");
+
+                VersionStatusText.Text =
+                    $"Скачивание Minecraft {version.Id}...";
+
+                byte[] data =
+                    await Http.GetByteArrayAsync(downloadUri);
+
+                if (!string.IsNullOrWhiteSpace(version.ClientSha1))
+                {
+                    using SHA1 sha1 = SHA1.Create();
+
+                    string actualHash = Convert.ToHexString(
+                        sha1.ComputeHash(data)).ToLowerInvariant();
+
+                    if (!string.Equals(
+                        actualHash, version.ClientSha1,
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new InvalidDataException(
+                            "SHA-1 скачанного файла не совпадает.");
+                    }
+                }
+
+                await File.WriteAllBytesAsync(jarPath, data);
+
+                string json = await Http.GetStringAsync(
+                    version.JsonUrl);
+
+                string jsonPath = Path.Combine(
+                    versionDirectory, version.Id + ".json");
+
+                await File.WriteAllTextAsync(jsonPath, json);
+
+                string instanceInfo = JsonSerializer.Serialize(
+                    new
+                    {
+                        Id = version.Id,
+                        Type = version.Type,
+                        Installed = DateTime.UtcNow,
+                        MainClass = version.MainClass,
+                        JavaMajorVersion = version.JavaMajorVersion
+                    },
+                    new JsonSerializerOptions
+                    {
+                        WriteIndented = true
+                    });
+
+                await File.WriteAllTextAsync(
+                    Path.Combine(instanceDirectory,
+                        "instance.json"), instanceInfo);
+
+                VersionStatusText.Text =
+                    $"Minecraft {version.Id}: файлы сохранены.";
+                
+                MessageBox.Show(
+                    "Клиентский файл и JSON сохранены.\n" +
+                    "Для полноценной установки ещё необходимы " +
+                    "библиотеки, assets и настройка запуска.",
+                    "OLBINOS-Laun4",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                VersionStatusText.Text =
+                    "Ошибка установки Minecraft.";
 
                 MessageBox.Show(
-                    "Не удалось получить подробную информацию выбранной версии.\n\n" +
                     ex.Message,
-                    "Ошибка JSON Minecraft",
+                    "Ошибка установки",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
+            }
+            finally
+            {
+                _installationRunning = false;
             }
         }
     }
 
-    // Модель версии Minecraft
     public class MinecraftVersion
     {
         public string Id { get; set; } = "";
-
         public string Type { get; set; } = "";
-
         public string DisplayName { get; set; } = "";
-
-        // Адрес JSON с подробной информацией о версии
         public string JsonUrl { get; set; } = "";
-
-        // Главный класс запуска Minecraft
         public string MainClass { get; set; } = "";
-
-        // Требуемая основная версия Java
         public int? JavaMajorVersion { get; set; }
-
-        // Количество библиотек версии
         public int LibraryCount { get; set; }
-
-        // Адрес клиентского файла Minecraft
         public string ClientDownloadUrl { get; set; } = "";
-
-        // Контрольная сумма клиентского файла
         public string ClientSha1 { get; set; } = "";
-
-        // Размер клиентского файла
         public long? ClientSize { get; set; }
     }
+}
+

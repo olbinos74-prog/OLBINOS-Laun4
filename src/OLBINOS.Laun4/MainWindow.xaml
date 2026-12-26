@@ -352,14 +352,43 @@
                          Background="#203638" Foreground="White"
                          BorderBrush="#42CDB5" BorderThickness="1"
                          Padding="8" FontSize="15"
-                         DisplayMemberPath="Name"
-                         SelectionChanged="InstancesListBox_SelectionChanged"/>
+                         SelectionChanged="InstancesListBox_SelectionChanged">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="4">
+                                <Border Width="46" Height="46" Background="#294648"
+                                        CornerRadius="7" Margin="0,0,12,0">
+                                    <Grid>
+                                        <TextBlock Text="🐯" FontSize="25"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                        <Image Source="{Binding IconPath}" Stretch="UniformToFill"/>
+                                    </Grid>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="Bold"
+                                               Foreground="#A5E8D4"/>
+                                    <TextBlock Text="{Binding MinecraftVersion}"
+                                               Foreground="#A0BDB8" FontSize="12"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
                 <WrapPanel Grid.Row="2" HorizontalAlignment="Left" Margin="0,18,0,0">
                     <Button Content="＋ Создать сборку" Click="CreateInstanceButton_Click"
                             Background="#42CDB5" Foreground="#172426"
                             FontWeight="Bold" Padding="16,10" Margin="0,0,10,0"
                             BorderThickness="0" Cursor="Hand"/>
                     <Button Content="Установить / обновить" Click="InstallInstanceButton_Click"
+                            Background="#294648" Foreground="#FFA64D"
+                            Padding="16,10" Margin="0,0,10,0"
+                            BorderBrush="#42CDB5" Cursor="Hand"/>
+                    <Button Content="Изменить значок" Click="SetInstanceIconButton_Click"
+                            Background="#294648" Foreground="#FFA64D"
+                            Padding="16,10" Margin="0,0,10,0"
+                            BorderBrush="#42CDB5" Cursor="Hand"/>
+                    <Button Content="Сбросить значок" Click="ClearInstanceIconButton_Click"
                             Background="#294648" Foreground="#FFA64D"
                             Padding="16,10" Margin="0,0,10,0"
                             BorderBrush="#42CDB5" Cursor="Hand"/>

@@ -256,7 +256,7 @@ namespace OLBINOS.Laun4
 
             _selectedInstance = created;
             RefreshInstancesList();
-            InstancesListBox.SelectedItem = created;
+            InstancesListBox.SelectedItem = _selectedInstance;
             MessageBox.Show(
                 $"Сборка «{created.Name}» создана. Её файлы будут храниться отдельно.",
                 "OLBINOS-Laun4", MessageBoxButton.OK, MessageBoxImage.Information);

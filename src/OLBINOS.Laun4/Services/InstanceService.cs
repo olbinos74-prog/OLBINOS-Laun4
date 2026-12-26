@@ -208,14 +208,21 @@ namespace OLBINOS.Laun4.Services
             LauncherInstance instance,
             string? exceptFileName)
         {
-            string? currentPath = instance.IconPath;
-            if (string.IsNullOrWhiteSpace(currentPath) ||
-                !File.Exists(currentPath) ||
-                string.Equals(instance.IconFileName, exceptFileName,
+            string? fileName = instance.IconFileName;
+            if (string.IsNullOrWhiteSpace(fileName) ||
+                Path.GetFileName(fileName) != fileName ||
+                !fileName.StartsWith("icon.", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(fileName, exceptFileName,
                     StringComparison.OrdinalIgnoreCase))
                 return;
 
-            File.Delete(currentPath);
+            string? directory = instance.InstanceDirectory;
+            if (string.IsNullOrWhiteSpace(directory))
+                return;
+
+            string currentPath = Path.Combine(directory, fileName);
+            if (File.Exists(currentPath))
+                File.Delete(currentPath);
         }
     }
 }

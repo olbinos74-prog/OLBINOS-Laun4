@@ -14,7 +14,7 @@
         <SolidColorBrush x:Key="PanelColor" Color="#203638"/>
         <SolidColorBrush x:Key="OrangeColor" Color="#FFA64D"/>
 
-        <Style x:Key="MenuButtonStyle" TargetType="{x:Type Button}">
+        <Style x:Key="MenuButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="#294648"/>
             <Setter Property="Foreground" Value="#FFA64D"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -31,7 +31,7 @@
             </Style.Triggers>
         </Style>
 
-        <Style TargetType="{x:Type ComboBox}">
+        <Style TargetType="ComboBox">
             <Setter Property="Height" Value="46"/>
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="Bold"/>
@@ -41,11 +41,9 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="10,5"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
 
-        <Style TargetType="{x:Type ComboBoxItem}">
+        <Style TargetType="ComboBoxItem">
             <Setter Property="Foreground" Value="#FFA64D"/>
             <Setter Property="Background" Value="#355653"/>
             <Setter Property="Padding" Value="12,9"/>
@@ -60,7 +58,7 @@
             </Style.Triggers>
         </Style>
 
-        <Style x:Key="PlayButtonStyle" TargetType="{x:Type Button}">
+        <Style x:Key="PlayButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="#FFA64D"/>
             <Setter Property="Foreground" Value="#45230D"/>
             <Setter Property="FontSize" Value="21"/>
@@ -69,7 +67,7 @@
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type Button}">
+                    <ControlTemplate TargetType="Button">
                         <Border x:Name="PlayBorder"
                                 Background="{TemplateBinding Background}"
                                 CornerRadius="30" Padding="12">
@@ -98,14 +96,18 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
+        <!-- ЛЕВАЯ ПАНЕЛЬ -->
         <Border Grid.Column="0" Background="#203638">
             <DockPanel LastChildFill="False">
-                <StackPanel DockPanel.Dock="Top" Margin="12,25,12,20">
+                <StackPanel DockPanel.Dock="Top"
+                            Margin="12,25,12,20">
                     <TextBlock Text="🐯" FontSize="43"
                                HorizontalAlignment="Center"/>
-                    <TextBlock Text="OLBINOS-Laun4" FontSize="22"
-                               FontWeight="Bold" Foreground="#A5E8D4"
-                               HorizontalAlignment="Center" Margin="0,8,0,5"/>
+                    <TextBlock Text="OLBINOS-Laun4"
+                               FontSize="22" FontWeight="Bold"
+                               Foreground="#A5E8D4"
+                               HorizontalAlignment="Center"
+                               Margin="0,8,0,5"/>
                     <TextBlock Text="{DynamicResource BrandTagline}"
                                FontSize="10" Foreground="#A0BDB8"
                                HorizontalAlignment="Center"/>
@@ -114,7 +116,9 @@
                 <StackPanel DockPanel.Dock="Top" Margin="10">
                     <TextBlock Text="{DynamicResource MenuHeading}"
                                Foreground="#A0BDB8" FontSize="11"
-                               FontWeight="SemiBold" Margin="12,5,0,12"/>
+                               FontWeight="SemiBold"
+                               Margin="12,5,0,12"/>
+
                     <Button Content="{DynamicResource NavHome}"
                             Style="{StaticResource MenuButtonStyle}"/>
                     <Button Content="{DynamicResource NavModpacks}"
@@ -129,9 +133,11 @@
                             Style="{StaticResource MenuButtonStyle}"/>
                     <Button Content="{DynamicResource NavAccounts}"
                             Style="{StaticResource MenuButtonStyle}"/>
+
                     <TextBlock Text="{DynamicResource SettingsHeading}"
                                Foreground="#A0BDB8" FontSize="11"
                                Margin="12,25,0,10"/>
+
                     <Button Content="{DynamicResource NavJavaRam}"
                             Style="{StaticResource MenuButtonStyle}"/>
                     <Button Content="{DynamicResource NavSettings}"
@@ -145,196 +151,126 @@
                            Margin="0,15,0,20"/>
             </DockPanel>
         </Border>
-</Window>
 
-<Grid>
-    <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="255"/>
-        <ColumnDefinition Width="*"/>
-    </Grid.ColumnDefinitions>
+        <!-- ОСНОВНАЯ ПАНЕЛЬ -->
+        <Grid Grid.Column="1" Margin="35">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-    <!-- ЛЕВАЯ ПАНЕЛЬ НАВИГАЦИИ -->
-    <Border Grid.Column="0" Background="#203638">
-        <DockPanel LastChildFill="False">
-            <StackPanel DockPanel.Dock="Top"
-                        Margin="12,25,12,20">
-                <TextBlock Text="🐯" FontSize="43"
-                           HorizontalAlignment="Center"/>
-                <TextBlock Text="OLBINOS-Laun4"
-                           FontSize="22" FontWeight="Bold"
-                           Foreground="#A5E8D4"
-                           HorizontalAlignment="Center"
-                           Margin="0,8,0,5"/>
-                <TextBlock Text="ТВОЙ МИР MINECRAFT"
-                           FontSize="10" Foreground="#A0BDB8"
-                           HorizontalAlignment="Center"/>
-            </StackPanel>
+            <!-- ЗАГОЛОВОК И ЯЗЫКИ -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-            <StackPanel DockPanel.Dock="Top" Margin="10">
-                <TextBlock Text="ГЛАВНОЕ МЕНЮ"
-                           Foreground="#A0BDB8" FontSize="11"
-                           FontWeight="SemiBold"
-                           Margin="12,5,0,12"/>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Добро пожаловать!"
+                               FontSize="30" FontWeight="Bold"
+                               Foreground="White"/>
+                    <TextBlock Text="Пришло время отправиться в новое приключение."
+                               FontSize="14" Foreground="#A0BDB8"
+                               Margin="0,8,0,0"/>
+                </StackPanel>
 
-                <Button Content="⌂ Главная"
-                        Style="{StaticResource MenuButtonStyle}"/>
-                <Button Content="▣ Мои сборки"
-                        Style="{StaticResource MenuButtonStyle}"/>
-                <Button Content="◈ Версии Minecraft"
-                        Style="{StaticResource MenuButtonStyle}"/>
-                <Button Content="✦ Менеджер модов"
-                        Style="{StaticResource MenuButtonStyle}"/>
-                <Button Content="☷ Мои серверы"
-                        Style="{StaticResource MenuButtonStyle}"/>
-                <Button Content="◷ История подключений"
-                        Style="{StaticResource MenuButtonStyle}"/>
-                <Button Content="♙ Аккаунты"
-                        Style="{StaticResource MenuButtonStyle}"/>
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Top"
+                            Margin="15,0,0,0">
+                    <TextBlock Text="ЯЗЫК"
+                               Foreground="#A5E8D4"
+                               FontSize="11" FontWeight="Bold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"/>
+                    <ComboBox x:Name="LanguageComboBox"
+                              Width="105" Height="40"
+                              SelectedIndex="0"
+                              SelectionChanged="LanguageComboBox_SelectionChanged">
+                        <ComboBoxItem Content="RU"/>
+                        <ComboBoxItem Content="EN"/>
+                        <ComboBoxItem Content="DE"/>
+                    </ComboBox>
+                </StackPanel>
+            </Grid>
 
-                <TextBlock Text="НАСТРОЙКИ"
-                           Foreground="#A0BDB8" FontSize="11"
-                           Margin="12,25,0,10"/>
-                <Button Content="⚙ Java и RAM"
-                        Style="{StaticResource MenuButtonStyle}"/>
-                <Button Content="⚙ Настройки"
-                        Style="{StaticResource MenuButtonStyle}"/>
-            </StackPanel>
+            <!-- ЦЕНТРАЛЬНОЕ СОДЕРЖИМОЕ -->
+            <ScrollViewer Grid.Row="1"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            Width="540"
+                            Margin="0,25,0,25">
 
-            <TextBlock DockPanel.Dock="Bottom"
-                       Text="OLBINOS-Laun4 • v1.0"
-                       Foreground="#A0BDB8" FontSize="11"
-                       HorizontalAlignment="Stretch"
-                       TextAlignment="Center"
-                       TextWrapping="NoWrap"
-                       Margin="0,15,0,20"/>
-        </DockPanel>
-    </Border>
+                    <TextBlock Text="OLBINOS-Laun4"
+                               FontSize="39" FontWeight="Bold"
+                               Foreground="#42CDB5"
+                               HorizontalAlignment="Center"/>
 
-    <!-- ОСНОВНАЯ ПАНЕЛЬ -->
-    <Grid Grid.Column="1" Margin="35">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+                    <TextBlock Text="MINECRAFT LAUNCHER"
+                               FontSize="13" Foreground="#A0BDB8"
+                               HorizontalAlignment="Center"
+                               Margin="0,8,0,15"/>
 
-        <!-- ЗАГОЛОВОК И ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА -->
-        <Grid Grid.Row="0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+                    <Border Background="#203638"
+                            CornerRadius="18"
+                            Padding="25"
+                            Margin="0,10,0,15">
+                        <StackPanel>
+                            <TextBlock Text="⛏️" FontSize="65"
+                                       HorizontalAlignment="Center"/>
 
-            <StackPanel Grid.Column="0">
-                <TextBlock Text="Добро пожаловать!"
-                           FontSize="30" FontWeight="Bold"
-                           Foreground="White"/>
-                <TextBlock
-                    Text="Пришло время отправиться в новое приключение."
-                    FontSize="14" Foreground="#A0BDB8"
-                    Margin="0,8,0,0"/>
-            </StackPanel>
+                            <TextBlock Text="ТВОЁ ПРИКЛЮЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ"
+                                       Foreground="#A5E8D4"
+                                       FontSize="13" FontWeight="Bold"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center"
+                                       Margin="0,12,0,20"/>
 
-            <StackPanel Grid.Column="1"
-                        Orientation="Horizontal"
-                        VerticalAlignment="Top"
-                        Margin="15,0,0,0">
-                <TextBlock Text="ЯЗЫК"
-                           Foreground="#A5E8D4" FontSize="11"
-                           FontWeight="Bold"
-                           VerticalAlignment="Center"
-                           Margin="0,0,10,0"/>
-                <ComboBox x:Name="LanguageComboBox"
-                          Width="105" Height="40"
-                          SelectedIndex="0"
-                          SelectionChanged="LanguageComboBox_SelectionChanged">
-                    <ComboBoxItem Content="RU"/>
-                    <ComboBoxItem Content="EN"/>
-                    <ComboBoxItem Content="DE"/>
-                </ComboBox>
-            </StackPanel>
+                            <TextBlock Text="Выбери свою версию Minecraft"
+                                       Foreground="White"
+                                       FontSize="17" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,12"/>
+
+                            <ComboBox x:Name="VersionComboBox"
+                                      Height="46"
+                                      IsEnabled="False"
+                                      IsEditable="False"
+                                      IsReadOnly="True"/>
+
+                            <TextBlock x:Name="VersionStatusText"
+                                       Text="Ожидание загрузки списка версий..."
+                                       Foreground="#A0BDB8"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       Margin="0,8,0,0"/>
+
+                            <TextBlock Text="УСТАНОВЛЕННЫЕ ВЕРСИИ"
+                                       Foreground="#A5E8D4"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       Margin="0,22,0,8"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Button x:Name="PlayButton"
+                            Content="ИГРАТЬ"
+                            Width="260"
+                            Height="58"
+                            IsEnabled="False"
+                            Style="{StaticResource PlayButtonStyle}"/>
+
+                    <TextBlock Text="Подготовь свою первую сборку!"
+                               Foreground="#A0BDB8"
+                               FontSize="12"
+                               HorizontalAlignment="Center"
+                               Margin="0,15,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
         </Grid>
-
-        <!-- ЦЕНТРАЛЬНОЕ СОДЕРЖИМОЕ -->
-        <ScrollViewer Grid.Row="1"
-                      VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Disabled">
-            <StackPanel VerticalAlignment="Center"
-                        HorizontalAlignment="Center"
-                        Width="540"
-                        Margin="0,25,0,25">
-
-                <TextBlock Text="OLBINOS-Laun4"
-                           FontSize="39" FontWeight="Bold"
-                           Foreground="#42CDB5"
-                           HorizontalAlignment="Center"/>
-                <TextBlock Text="MINECRAFT LAUNCHER"
-                           FontSize="13" Foreground="#A0BDB8"
-                           HorizontalAlignment="Center"
-                           Margin="0,8,0,15"/>
-
-                <!-- ВЫБОР ВЕРСИИ -->
-                <Border Background="#203638"
-                        CornerRadius="18"
-                        Padding="25"
-                        Margin="0,10,0,15">
-                    <StackPanel>
-                        <TextBlock Text="⛏️" FontSize="65"
-                                   HorizontalAlignment="Center"/>
-                        <TextBlock
-                            Text="ТВОЁ ПРИКЛЮЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ"
-                            Foreground="#A5E8D4" FontSize="13"
-                            FontWeight="Bold"
-                            HorizontalAlignment="Center"
-                            TextAlignment="Center"
-                            Margin="0,12,0,20"/>
-
-                        <TextBlock
-                            Text="Выбери свою версию Minecraft"
-                            Foreground="White" FontSize="17"
-                            FontWeight="SemiBold"
-                            HorizontalAlignment="Center"
-                            Margin="0,0,0,12"/>
-
-                        <!-- ОФИЦИАЛЬНЫЙ СПИСОК ВЕРСИЙ -->
-                        <ComboBox x:Name="VersionComboBox"
-                                  Height="46"
-                                  IsEnabled="False"
-                                  IsEditable="False"
-                                  IsReadOnly="True"/>
-
-                        <TextBlock x:Name="VersionStatusText"
-                                   Text="Ожидание загрузки списка версий..."
-                                   Foreground="#A0BDB8"
-                                   FontSize="12"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"
-                                   Margin="0,8,0,0"/>
-
-                        <TextBlock
-                            Text="УСТАНОВЛЕННЫЕ ВЕРСИИ"
-                            Foreground="#A5E8D4"
-                            FontSize="13"
-                            FontWeight="Bold"
-                            Margin="0,22,0,8"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- КНОПКА ИГРАТЬ -->
-                <Button Content="ИГРАТЬ"
-                        Width="260"
-                        Height="58"
-                        IsEnabled="False"
-                        Style="{StaticResource PlayButtonStyle}"/>
-
-                <TextBlock
-                    Text="Подготовь свою первую сборку!"
-                    Foreground="#A0BDB8"
-                    FontSize="12"
-                    HorizontalAlignment="Center"
-                    Margin="0,15,0,0"/>
-            </StackPanel>
-        </ScrollViewer>
     </Grid>
-</Grid>
 </Window>
-

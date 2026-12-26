@@ -20,6 +20,11 @@ namespace OLBINOS.Laun4
         // Защита от переключения языка до загрузки окна
         private bool _languageSelectorReady = false;
 
+        // Состояние отображения загрузки версий
+        private string _versionStatusKey = "VersionWaiting";
+        private int _loadedVersionCount = 0;
+        private bool _versionsLoaded = false;
+
         public MainWindow()
         {
             // Загружаем сохранённый язык до создания интерфейса
@@ -33,6 +38,23 @@ namespace OLBINOS.Laun4
         {
             return Application.Current.TryFindResource(key)?.ToString()
                 ?? key;
+        }
+
+        // Обновление статуса с учётом выбранного языка
+        private void UpdateVersionStatusText()
+        {
+            if (_versionStatusKey == "VersionCountFormat"
+                && _versionsLoaded)
+            {
+                VersionStatusText.Text = string.Format(
+                    GetLanguageText(_versionStatusKey),
+                    _loadedVersionCount);
+            }
+            else
+            {
+                VersionStatusText.Text =
+                    GetLanguageText(_versionStatusKey);
+            }
         }
 
         // Выполняется после загрузки главного окна
@@ -83,14 +105,19 @@ namespace OLBINOS.Laun4
             if (language != LanguageService.CurrentLanguage)
             {
                 LanguageService.ChangeLanguage(language);
+
+                // Обновляем статус после переключения языка
+                UpdateVersionStatusText();
             }
         }
 
         // Получение официального списка версий Minecraft
         private async Task LoadMinecraftVersionsAsync()
         {
-            VersionStatusText.Text =
-                GetLanguageText("VersionLoading");
+            _versionStatusKey = "VersionLoading";
+            _versionsLoaded = false;
+
+            UpdateVersionStatusText();
 
             VersionComboBox.IsEnabled = false;
 
@@ -144,14 +171,19 @@ namespace OLBINOS.Laun4
                 VersionComboBox.SelectedIndex = 0;
                 VersionComboBox.IsEnabled = versions.Count > 0;
 
-                VersionStatusText.Text = string.Format(
-                    GetLanguageText("VersionCountFormat"),
-                    versions.Count);
+                // Сохраняем результат загрузки
+                _loadedVersionCount = versions.Count;
+                _versionsLoaded = true;
+                _versionStatusKey = "VersionCountFormat";
+
+                UpdateVersionStatusText();
             }
             catch (Exception ex)
             {
-                VersionStatusText.Text =
-                    GetLanguageText("VersionLoadFailed");
+                _versionStatusKey = "VersionLoadFailed";
+                _versionsLoaded = false;
+
+                UpdateVersionStatusText();
 
                 MessageBox.Show(
                     GetLanguageText("VersionErrorMessage") +

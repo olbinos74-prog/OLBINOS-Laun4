@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -29,6 +28,7 @@ namespace OLBINOS.Laun4
         private string _versionStatusKey = "VersionWaiting";
 
         private readonly List<MinecraftVersion> _versions = new();
+
         private Button? _playButton;
         private TextBlock? _installedVersionsText;
 
@@ -55,26 +55,18 @@ namespace OLBINOS.Laun4
                 ?? key;
         }
 
+        // Используем существующую кнопку из XAML.
+        // Новая кнопка программно НЕ создаётся.
         private void CreateInstallationControls()
         {
-            if (LogicalTreeHelper.GetParent(VersionStatusText)
-                is not StackPanel panel)
+            _playButton = FindName("PlayButton") as Button;
+
+            if (_playButton == null)
                 return;
 
-            _installButton = new Button
-            {
-                Content = "УСТАНОВИТЬ ВЫБРАННУЮ ВЕРСИЮ",
-                Width = 300,
-                Height = 48,
-                Margin = new Thickness(0, 15, 0, 5),
-                IsEnabled = false,
-                Style = FindResource("PlayButtonStyle") as Style
-            };
-
-            _installButton.Click += InstallButton_Click;
-
-            int index = panel.Children.IndexOf(VersionStatusText);
-            panel.Children.Insert(index + 1, _installButton);
+            _playButton.Content = "ИГРАТЬ";
+            _playButton.IsEnabled = false;
+            _playButton.Click += InstallButton_Click;
 
             _installedVersionsText = new TextBlock
             {
@@ -86,7 +78,16 @@ namespace OLBINOS.Laun4
                 Margin = new Thickness(0, 10, 0, 0)
             };
 
-            panel.Children.Insert(index + 2, _installedVersionsText);
+            if (LogicalTreeHelper.GetParent(VersionStatusText)
+                is StackPanel panel)
+            {
+                int index = panel.Children.IndexOf(VersionStatusText);
+
+                if (index >= 0)
+                    panel.Children.Insert(
+                        index + 1, _installedVersionsText);
+            }
+
             UpdateInstalledVersionsText();
         }
 
@@ -161,22 +162,30 @@ namespace OLBINOS.Laun4
         {
             _versionStatusKey = "VersionLoading";
             _versionsLoaded = false;
+
             UpdateVersionStatusText();
             VersionComboBox.IsEnabled = false;
 
+            if (_playButton != null)
+                _playButton.IsEnabled = false;
+
             try
             {
-                string json = await Http.GetStringAsync(ManifestUrl);
+                string json =
+                    await Http.GetStringAsync(ManifestUrl);
 
-                using JsonDocument document = JsonDocument.Parse(json);
+                using JsonDocument document =
+                    JsonDocument.Parse(json);
 
                 JsonElement root = document.RootElement;
 
                 if (!root.TryGetProperty(
                     "versions", out JsonElement versionsElement) ||
                     versionsElement.ValueKind != JsonValueKind.Array)
+                {
                     throw new InvalidDataException(
                         "В манифесте отсутствует список версий.");
+                }
 
                 _versions.Clear();
 
@@ -234,7 +243,11 @@ namespace OLBINOS.Laun4
             {
                 _versionStatusKey = "VersionLoadFailed";
                 _versionsLoaded = false;
+
                 UpdateVersionStatusText();
+
+                if (_playButton != null)
+                    _playButton.IsEnabled = false;
 
                 MessageBox.Show(
                     GetLanguageText("VersionErrorMessage") +
@@ -278,14 +291,18 @@ namespace OLBINOS.Laun4
                 if (requestId != _versionDetailsRequestId)
                     return;
 
-                using JsonDocument document = JsonDocument.Parse(json);
+                using JsonDocument document =
+                    JsonDocument.Parse(json);
+
                 JsonElement root = document.RootElement;
 
                 if (GetJsonString(root, "id") != version.Id)
                     throw new InvalidDataException(
                         "Идентификатор версии не совпадает.");
 
-                version.MainClass = GetJsonString(root, "mainClass");
+                version.MainClass =
+                    GetJsonString(root, "mainClass");
+
                 version.Json = json;
 
                 if (root.TryGetProperty(
@@ -293,12 +310,17 @@ namespace OLBINOS.Laun4
                     javaElement.TryGetProperty(
                     "majorVersion", out JsonElement majorElement) &&
                     majorElement.TryGetInt32(out int major))
+                {
                     version.JavaMajorVersion = major;
+                }
 
                 if (root.TryGetProperty(
                     "libraries", out JsonElement libraries) &&
                     libraries.ValueKind == JsonValueKind.Array)
-                    version.LibraryCount = libraries.GetArrayLength();
+                {
+                    version.LibraryCount =
+                        libraries.GetArrayLength();
+                }
 
                 if (root.TryGetProperty(
                     "downloads", out JsonElement downloads) &&
@@ -314,7 +336,9 @@ namespace OLBINOS.Laun4
                     if (client.TryGetProperty(
                         "size", out JsonElement size) &&
                         size.TryGetInt64(out long clientSize))
+                    {
                         version.ClientSize = clientSize;
+                    }
                 }
 
                 if (string.IsNullOrWhiteSpace(version.MainClass))
@@ -326,8 +350,10 @@ namespace OLBINOS.Laun4
                     $"{version.JavaMajorVersion?.ToString() ?? "—"} | " +
                     $"Библиотек: {version.LibraryCount}";
 
-                if (_installButton != null)
-                    _installButton.IsEnabled = true;
+                if (_playButton != null)
+                    _playButton.IsEnabled =
+                        !string.IsNullOrWhiteSpace(
+                            version.ClientDownloadUrl);
             }
             catch (Exception ex)
             {
@@ -337,36 +363,40 @@ namespace OLBINOS.Laun4
                 VersionStatusText.Text =
                     $"Ошибка получения данных {version.Id}.";
 
-                if (_installButton != null)
-                    _installButton.IsEnabled = false;
+                if (_playButton != null)
+                    _playButton.IsEnabled = false;
 
                 MessageBox.Show(
                     ex.Message, "Minecraft",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
-        }
-
+        }        // Нажатие существующей кнопки ИГРАТЬ.
+        // Сейчас она выполняет установку выбранной версии.
         private async void InstallButton_Click(
             object sender, RoutedEventArgs e)
         {
             if (_installationRunning ||
-                VersionComboBox.SelectedItem is not MinecraftVersion version)
+                VersionComboBox.SelectedItem
+                is not MinecraftVersion version)
                 return;
 
             _installationRunning = true;
 
-            if (_installButton != null)
-                _installButton.IsEnabled = false;
+            if (_playButton != null)
+                _playButton.IsEnabled = false;
 
             try
             {
                 await LoadSelectedMinecraftVersionDetailsAsync();
 
                 if (string.IsNullOrWhiteSpace(version.Json) ||
-                    string.IsNullOrWhiteSpace(version.ClientDownloadUrl))
+                    string.IsNullOrWhiteSpace(
+                        version.ClientDownloadUrl))
+                {
                     throw new InvalidDataException(
                         "Данные выбранной версии неполные.");
+                }
 
                 await InstallMinecraftAsync(version);
 
@@ -380,7 +410,8 @@ namespace OLBINOS.Laun4
             }
             catch (Exception ex)
             {
-                VersionStatusText.Text = "Ошибка установки Minecraft.";
+                VersionStatusText.Text =
+                    "Ошибка установки Minecraft.";
 
                 MessageBox.Show(
                     ex.Message, "Ошибка установки",
@@ -391,22 +422,37 @@ namespace OLBINOS.Laun4
             {
                 _installationRunning = false;
 
-                if (_installButton != null)
-                    _installButton.IsEnabled = _versionsLoaded;
+                if (_playButton != null)
+                {
+                    _playButton.IsEnabled =
+                        _versionsLoaded &&
+                        VersionComboBox.SelectedItem
+                            is MinecraftVersion selected &&
+                        !string.IsNullOrWhiteSpace(
+                            selected.ClientDownloadUrl);
+                }
             }
         }
 
-        private async Task InstallMinecraftAsync(MinecraftVersion version)
+        private async Task InstallMinecraftAsync(
+            MinecraftVersion version)
         {
-            string instance = Path.Combine(InstancesDirectory, version.Id);
-            string game = Path.Combine(instance, ".minecraft");
+            string instance = Path.Combine(
+                InstancesDirectory, version.Id);
+
+            string game = Path.Combine(
+                instance, ".minecraft");
+
             string versionFolder = Path.Combine(
                 game, "versions", version.Id);
 
             Directory.CreateDirectory(versionFolder);
-            Directory.CreateDirectory(Path.Combine(game, "libraries"));
-            Directory.CreateDirectory(Path.Combine(game, "assets"));
-            Directory.CreateDirectory(Path.Combine(game, "natives"));
+            Directory.CreateDirectory(
+                Path.Combine(game, "libraries"));
+            Directory.CreateDirectory(
+                Path.Combine(game, "assets"));
+            Directory.CreateDirectory(
+                Path.Combine(game, "natives"));
 
             string jsonPath = Path.Combine(
                 versionFolder, version.Id + ".json");
@@ -414,23 +460,29 @@ namespace OLBINOS.Laun4
             string clientPath = Path.Combine(
                 versionFolder, version.Id + ".jar");
 
-            await File.WriteAllTextAsync(jsonPath, version.Json);
+            await File.WriteAllTextAsync(
+                jsonPath, version.Json);
 
-            VersionStatusText.Text = "Скачивание игрового клиента...";
+            VersionStatusText.Text =
+                "Скачивание игрового клиента...";
 
             await DownloadFileAsync(
                 version.ClientDownloadUrl,
-                clientPath, version.ClientSha1);
+                clientPath,
+                version.ClientSha1);
 
             using JsonDocument document =
                 JsonDocument.Parse(version.Json);
 
             JsonElement root = document.RootElement;
 
-            JsonElement libraries = root.GetProperty("libraries");
+            JsonElement libraries =
+                root.GetProperty("libraries");
+
             int libraryNumber = 0;
 
-            foreach (JsonElement library in libraries.EnumerateArray())
+            foreach (JsonElement library
+                in libraries.EnumerateArray())
             {
                 if (!IsLibraryAllowed(library))
                     continue;
@@ -452,27 +504,35 @@ namespace OLBINOS.Laun4
                     if (natives.TryGetProperty(
                         osKey, out JsonElement nativeElement))
                     {
-                        string classifier = nativeElement.GetString() ?? "";
+                        string classifier =
+                            nativeElement.GetString() ?? "";
 
                         if (classifier.Length > 0 &&
                             library.TryGetProperty(
                             "downloads", out downloads) &&
                             downloads.TryGetProperty(
-                            "classifiers", out JsonElement classifiers))
+                            "classifiers",
+                            out JsonElement classifiers))
                         {
                             classifier = classifier.Replace(
                                 "${arch}",
-                                Environment.Is64BitOperatingSystem ? "64" : "32");
+                                Environment.Is64BitOperatingSystem
+                                    ? "64" : "32");
 
                             if (classifiers.TryGetProperty(
-                                classifier, out JsonElement nativeArtifact))
+                                classifier,
+                                out JsonElement nativeArtifact))
                             {
-                                string nativeFile = await DownloadLibraryAsync(
-                                    nativeArtifact, game, "Natives");
+                                string nativeFile =
+                                    await DownloadLibraryAsync(
+                                        nativeArtifact,
+                                        game,
+                                        "Natives");
 
                                 ExtractNativeFiles(
                                     nativeFile,
-                                    Path.Combine(game, "natives"));
+                                    Path.Combine(
+                                        game, "natives"));
                             }
                         }
                     }
@@ -481,15 +541,21 @@ namespace OLBINOS.Laun4
                 libraryNumber++;
 
                 if (libraryNumber % 5 == 0)
+                {
                     VersionStatusText.Text =
                         $"Загрузка библиотек: {libraryNumber}";
+                }
             }
 
+            // Загрузка игровых ресурсов Minecraft.
             if (root.TryGetProperty(
                 "assetIndex", out JsonElement assetIndex))
             {
-                string indexId = GetJsonString(assetIndex, "id");
-                string indexUrl = GetJsonString(assetIndex, "url");
+                string indexId =
+                    GetJsonString(assetIndex, "id");
+
+                string indexUrl =
+                    GetJsonString(assetIndex, "url");
 
                 if (!string.IsNullOrWhiteSpace(indexId) &&
                     IsHttpsUrl(indexUrl))
@@ -505,19 +571,24 @@ namespace OLBINOS.Laun4
                     string indexPath = Path.Combine(
                         indexes, indexId + ".json");
 
-                    await DownloadFileAsync(indexUrl, indexPath, "");
+                    await DownloadFileAsync(
+                        indexUrl, indexPath, "");
 
                     using JsonDocument assetDocument =
                         JsonDocument.Parse(
                             await File.ReadAllTextAsync(indexPath));
 
                     JsonElement objects =
-                        assetDocument.RootElement.GetProperty("objects");
+                        assetDocument.RootElement
+                            .GetProperty("objects");
 
-                    int total = objects.EnumerateObject().Count();
+                    int total =
+                        objects.EnumerateObject().Count();
+
                     int completed = 0;
 
-                    foreach (JsonProperty asset in objects.EnumerateObject())
+                    foreach (JsonProperty asset
+                        in objects.EnumerateObject())
                     {
                         string hash = GetJsonString(
                             asset.Value, "hash");
@@ -542,12 +613,15 @@ namespace OLBINOS.Laun4
                         completed++;
 
                         if (completed % 100 == 0)
+                        {
                             VersionStatusText.Text =
                                 $"Ресурсы: {completed} / {total}";
+                        }
                     }
                 }
             }
 
+            // Информация об установленном экземпляре.
             string instanceInfo = JsonSerializer.Serialize(
                 new
                 {
@@ -555,7 +629,8 @@ namespace OLBINOS.Laun4
                     Type = version.Type,
                     Installed = DateTime.UtcNow,
                     MainClass = version.MainClass,
-                    JavaMajorVersion = version.JavaMajorVersion
+                    JavaMajorVersion =
+                        version.JavaMajorVersion
                 },
                 new JsonSerializerOptions
                 {
@@ -578,15 +653,20 @@ namespace OLBINOS.Laun4
         }
 
         private async Task<string> DownloadLibraryAsync(
-            JsonElement artifact, string game, string status)
+            JsonElement artifact,
+            string game,
+            string status)
         {
             string url = GetJsonString(artifact, "url");
             string path = GetJsonString(artifact, "path");
             string sha1 = GetJsonString(artifact, "sha1");
 
-            if (!IsHttpsUrl(url) || string.IsNullOrWhiteSpace(path))
+            if (!IsHttpsUrl(url) ||
+                string.IsNullOrWhiteSpace(path))
+            {
                 throw new InvalidDataException(
                     "Некорректные данные библиотеки.");
+            }
 
             string destination = Path.GetFullPath(
                 Path.Combine(game, "libraries", path));
@@ -596,19 +676,24 @@ namespace OLBINOS.Laun4
                 Path.DirectorySeparatorChar;
 
             if (!destination.StartsWith(
-                libraryRoot, StringComparison.OrdinalIgnoreCase))
+                libraryRoot,
+                StringComparison.OrdinalIgnoreCase))
+            {
                 throw new InvalidDataException(
                     "Недопустимый путь библиотеки.");
+            }
 
-            VersionStatusText.Text = "Загрузка: " + status;
+            VersionStatusText.Text =
+                "Загрузка: " + status;
 
-            await DownloadFileAsync(url, destination, sha1);
+            await DownloadFileAsync(
+                url, destination, sha1);
 
             return destination;
-        }
-
-        private async Task DownloadFileAsync(
-            string url, string destination, string expectedSha1)
+        }        private async Task DownloadFileAsync(
+            string url,
+            string destination,
+            string expectedSha1)
         {
             if (!IsHttpsUrl(url))
                 throw new InvalidDataException(
@@ -621,9 +706,12 @@ namespace OLBINOS.Laun4
             {
                 if (string.IsNullOrWhiteSpace(expectedSha1) ||
                     string.Equals(
-                        GetFileSha1(destination), expectedSha1,
+                        GetFileSha1(destination),
+                        expectedSha1,
                         StringComparison.OrdinalIgnoreCase))
+                {
                     return;
+                }
 
                 File.Delete(destination);
             }
@@ -634,16 +722,20 @@ namespace OLBINOS.Laun4
             {
                 using HttpResponseMessage response =
                     await Http.GetAsync(
-                        url, HttpCompletionOption.ResponseHeadersRead);
+                        url,
+                        HttpCompletionOption.ResponseHeadersRead);
 
                 response.EnsureSuccessStatusCode();
 
                 await using Stream input =
                     await response.Content.ReadAsStreamAsync();
 
-                await using FileStream output = new FileStream(
-                    temporary, FileMode.Create,
-                    FileAccess.Write, FileShare.None);
+                await using FileStream output =
+                    new FileStream(
+                        temporary,
+                        FileMode.Create,
+                        FileAccess.Write,
+                        FileShare.None);
 
                 await input.CopyToAsync(output);
                 await output.FlushAsync();
@@ -651,10 +743,14 @@ namespace OLBINOS.Laun4
 
                 if (!string.IsNullOrWhiteSpace(expectedSha1) &&
                     !string.Equals(
-                        GetFileSha1(temporary), expectedSha1,
+                        GetFileSha1(temporary),
+                        expectedSha1,
                         StringComparison.OrdinalIgnoreCase))
+                {
                     throw new InvalidDataException(
-                        "Проверка SHA-1 не пройдена: " + destination);
+                        "Проверка SHA-1 не пройдена: " +
+                        destination);
+                }
 
                 File.Move(temporary, destination, true);
             }
@@ -688,7 +784,8 @@ namespace OLBINOS.Laun4
             return "";
         }
 
-        private static bool IsLibraryAllowed(JsonElement library)
+        private static bool IsLibraryAllowed(
+            JsonElement library)
         {
             if (!library.TryGetProperty(
                 "rules", out JsonElement rules))
@@ -699,7 +796,8 @@ namespace OLBINOS.Laun4
 
             foreach (JsonElement rule in rules.EnumerateArray())
             {
-                string action = GetJsonString(rule, "action");
+                string action =
+                    GetJsonString(rule, "action");
 
                 bool matches = true;
 
@@ -713,7 +811,9 @@ namespace OLBINOS.Laun4
 
                 if (rule.TryGetProperty(
                     "features", out _))
+                {
                     matches = false;
+                }
 
                 if (matches)
                     allowed = action == "allow";
@@ -723,7 +823,8 @@ namespace OLBINOS.Laun4
         }
 
         private static void ExtractNativeFiles(
-            string archivePath, string destination)
+            string archivePath,
+            string destination)
         {
             Directory.CreateDirectory(destination);
 
@@ -736,16 +837,20 @@ namespace OLBINOS.Laun4
             foreach (ZipArchiveEntry entry in archive.Entries)
             {
                 if (entry.FullName.StartsWith(
-                    "META-INF/", StringComparison.OrdinalIgnoreCase))
+                    "META-INF/",
+                    StringComparison.OrdinalIgnoreCase))
                     continue;
 
                 string target = Path.GetFullPath(
                     Path.Combine(destination, entry.FullName));
 
                 if (!target.StartsWith(
-                    root, StringComparison.OrdinalIgnoreCase))
+                    root,
+                    StringComparison.OrdinalIgnoreCase))
+                {
                     throw new InvalidDataException(
                         "Недопустимый путь в архиве natives.");
+                }
 
                 if (string.IsNullOrEmpty(entry.Name))
                 {
@@ -772,13 +877,14 @@ namespace OLBINOS.Laun4
                 return;
             }
 
-            string[] installed = Directory.GetDirectories(
-                InstancesDirectory)
-                .Where(path => File.Exists(
-                    Path.Combine(path, "instance.json")))
-                .Select(Path.GetFileName)
-                .Where(name => !string.IsNullOrWhiteSpace(name))
-                .ToArray()!;
+            string[] installed =
+                Directory.GetDirectories(InstancesDirectory)
+                    .Where(path => File.Exists(
+                        Path.Combine(path, "instance.json")))
+                    .Select(Path.GetFileName)
+                    .Where(name =>
+                        !string.IsNullOrWhiteSpace(name))
+                    .ToArray()!;
 
             _installedVersionsText.Text =
                 installed.Length == 0
@@ -788,18 +894,29 @@ namespace OLBINOS.Laun4
         }
     }
 
+    // Модель версии Minecraft.
     public class MinecraftVersion
     {
         public string Id { get; set; } = "";
+
         public string Type { get; set; } = "";
+
         public string DisplayName { get; set; } = "";
+
         public string JsonUrl { get; set; } = "";
+
         public string Json { get; set; } = "";
+
         public string MainClass { get; set; } = "";
+
         public int? JavaMajorVersion { get; set; }
+
         public int LibraryCount { get; set; }
+
         public string ClientDownloadUrl { get; set; } = "";
+
         public string ClientSha1 { get; set; } = "";
+
         public long? ClientSize { get; set; }
     }
 }

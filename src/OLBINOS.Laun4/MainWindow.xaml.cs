@@ -111,6 +111,7 @@ namespace OLBINOS.Laun4
             }
         }
 
+
         // Получение официального списка версий Minecraft
         private async Task LoadMinecraftVersionsAsync()
         {
@@ -142,9 +143,66 @@ namespace OLBINOS.Laun4
                     string type =
                         version.GetProperty("type").GetString() ?? "";
 
-                    if (string.IsNullOrWhiteSpace(id))
+                    // Получаем URL JSON конкретной версии Minecraft
+                    string jsonUrl =
+                        version.GetProperty("url").GetString() ?? "";
+
+                    if (string.IsNullOrWhiteSpace(id)
+                        || string.IsNullOrWhiteSpace(jsonUrl))
                         continue;
 
+                    // Технические названия типов версий не переводим
+                    string typeName = type switch
+                    {
+                        "release" => "Release",
+                        "snapshot" => "Snapshot",
+                        "old_beta" => "Old Beta",
+                        "old_alpha" => "Old Alpha",
+                        _ => type
+                    };
+
+                    versions.Add(new MinecraftVersion
+                    {
+                        Id = id,
+                        Type = type,
+                        DisplayName = $"{id}  —  {typeName}",
+                        JsonUrl = jsonUrl
+                    });
+                }
+
+                VersionComboBox.ItemsSource = versions;
+
+                VersionComboBox.DisplayMemberPath =
+                    nameof(MinecraftVersion.DisplayName);
+
+                VersionComboBox.SelectedIndex = 0;
+                VersionComboBox.IsEnabled = versions.Count > 0;
+
+                // Сохраняем результат загрузки
+                _loadedVersionCount = versions.Count;
+                _versionsLoaded = true;
+                _versionStatusKey = "VersionCountFormat";
+
+                UpdateVersionStatusText();
+            }
+            catch (Exception ex)
+            {
+                _versionStatusKey = "VersionLoadFailed";
+                _versionsLoaded = false;
+
+                UpdateVersionStatusText();
+
+                MessageBox.Show(
+                    GetLanguageText("VersionErrorMessage") +
+                    "\n\n" +
+                    GetLanguageText("CheckInternet") +
+                    "\n\n" +
+                    GetLanguageText("ErrorDetails") + ex.Message,
+                    GetLanguageText("VersionErrorTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+         }
                     // Технические названия типов версий не переводим
                     string typeName = type switch
                     {
@@ -162,7 +220,6 @@ namespace OLBINOS.Laun4
                         DisplayName = $"{id}  —  {typeName}"
                     });
                 }
-
                 VersionComboBox.ItemsSource = versions;
 
                 VersionComboBox.DisplayMemberPath =
@@ -206,5 +263,8 @@ namespace OLBINOS.Laun4
         public string Type { get; set; } = "";
 
         public string DisplayName { get; set; } = "";
+
+        // Адрес JSON с подробной информацией о версии
+        public string JsonUrl { get; set; } = "";
     }
 }

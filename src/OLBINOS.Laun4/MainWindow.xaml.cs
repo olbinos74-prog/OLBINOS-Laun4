@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Win32;
 using OLBINOS.Laun4.Services;
 using OLBINOS.Laun4.Models;
 
@@ -281,6 +282,55 @@ namespace OLBINOS.Laun4
             }
 
             await InstallSelectedInstanceAsync(version, _selectedInstance);
+        }
+
+        private void SetInstanceIconButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_selectedInstance == null)
+            {
+                MessageBox.Show("Сначала выберите сборку.", "Мои сборки",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var picker = new OpenFileDialog
+            {
+                Title = "Выберите изображение сборки",
+                Filter = "Изображения|*.png;*.jpg;*.jpeg;*.bmp;*.gif",
+                CheckFileExists = true,
+                Multiselect = false
+            };
+
+            if (picker.ShowDialog(this) != true)
+                return;
+
+            try
+            {
+                _instanceService.SetIcon(_selectedInstance, picker.FileName);
+                RefreshInstancesList();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Не удалось изменить значок",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        private void ClearInstanceIconButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_selectedInstance == null)
+                return;
+
+            try
+            {
+                _instanceService.ClearIcon(_selectedInstance);
+                RefreshInstancesList();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Не удалось сбросить значок",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private void DeleteInstanceButton_Click(object sender, RoutedEventArgs e)

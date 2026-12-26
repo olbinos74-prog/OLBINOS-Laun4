@@ -1,9 +1,11 @@
+
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
+using OLBINOS.Laun4.Services;
 
 namespace OLBINOS.Laun4
 {
@@ -16,6 +18,9 @@ namespace OLBINOS.Laun4
 
         public MainWindow()
         {
+            // Загружаем сохранённый язык до создания интерфейса
+            LanguageService.Initialize();
+
             InitializeComponent();
         }
 
@@ -32,7 +37,6 @@ namespace OLBINOS.Laun4
             try
             {
                 string json = await Http.GetStringAsync(VersionManifestUrl);
-
                 using JsonDocument document = JsonDocument.Parse(json);
 
                 JsonElement versionsElement =
@@ -66,6 +70,7 @@ namespace OLBINOS.Laun4
                 }
 
                 VersionComboBox.ItemsSource = versions;
+
                 VersionComboBox.DisplayMemberPath =
                     nameof(MinecraftVersion.DisplayName);
 
@@ -100,5 +105,4 @@ namespace OLBINOS.Laun4
         public string DisplayName { get; set; } = "";
     }
 }
-
 

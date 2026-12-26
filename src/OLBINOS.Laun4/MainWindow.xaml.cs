@@ -17,7 +17,7 @@ namespace OLBINOS.Laun4
         private const string VersionManifestUrl =
             "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 
-        // Защита от преждевременного переключения языка при запуске
+        // Защита от переключения языка до загрузки окна
         private bool _languageSelectorReady = false;
 
         public MainWindow()
@@ -31,7 +31,7 @@ namespace OLBINOS.Laun4
         // Выполняется после загрузки главного окна
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // Восстанавливаем выбранный язык в переключателе
+            // Восстанавливаем сохранённый язык в переключателе
             if (FindName("LanguageComboBox") is ComboBox languageComboBox)
             {
                 languageComboBox.SelectedItem =
@@ -48,7 +48,7 @@ namespace OLBINOS.Laun4
             await LoadMinecraftVersionsAsync();
         }
 
-        // Обработка выбора нового языка
+        // Обработка выбора языка
         private void LanguageComboBox_SelectionChanged(
             object sender,
             SelectionChangedEventArgs e)
@@ -70,7 +70,7 @@ namespace OLBINOS.Laun4
                 _ => "ru-RU"
             };
 
-            // Меняем язык только при выборе другого варианта
+            // Сохраняем язык только при изменении выбора
             if (language != LanguageService.CurrentLanguage)
             {
                 LanguageService.ChangeLanguage(language);

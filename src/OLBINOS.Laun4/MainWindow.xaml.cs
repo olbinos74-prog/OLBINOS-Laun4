@@ -2,10 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
-using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
@@ -16,10 +14,12 @@ namespace OLBINOS.Laun4
 {
     public partial class MainWindow : Window
     {
-        private static readonly HttpClient Http = new HttpClient();
+        private static readonly HttpClient Http = new();
 
         private const string ManifestUrl =
             "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
+
+        private readonly MinecraftInstallationService _installationService = new();
 
         private bool _languageSelectorReady;
         private bool _versionsLoaded;
@@ -154,6 +154,9 @@ namespace OLBINOS.Laun4
             if (!_versionsLoaded)
                 return;
 
+            if (_installButton != null)
+                _installButton.IsEnabled = false;
+
             await LoadSelectedMinecraftVersionDetailsAsync();
         }
 
@@ -169,7 +172,6 @@ namespace OLBINOS.Laun4
                 string json = await Http.GetStringAsync(ManifestUrl);
 
                 using JsonDocument document = JsonDocument.Parse(json);
-
                 JsonElement root = document.RootElement;
 
                 if (!root.TryGetProperty(
@@ -188,9 +190,7 @@ namespace OLBINOS.Laun4
                     string url = GetJsonString(version, "url");
 
                     if (string.IsNullOrWhiteSpace(id) ||
-                        !Uri.TryCreate(url, UriKind.Absolute,
-                            out Uri? parsedUrl) ||
-                        parsedUrl.Scheme != Uri.UriSchemeHttps)
+                        !IsHttpsUrl(url))
                         continue;
 
                     string typeName = type switch
@@ -259,6 +259,13 @@ namespace OLBINOS.Laun4
                 : "";
         }
 
+        private static bool IsHttpsUrl(string url)
+        {
+            return Uri.TryCreate(
+                url, UriKind.Absolute, out Uri? uri) &&
+                uri.Scheme == Uri.UriSchemeHttps;
+        }
+
         private async Task LoadSelectedMinecraftVersionDetailsAsync()
         {
             if (VersionComboBox.SelectedItem
@@ -317,9 +324,10 @@ namespace OLBINOS.Laun4
                         version.ClientSize = clientSize;
                 }
 
-                if (string.IsNullOrWhiteSpace(version.MainClass))
+                if (string.IsNullOrWhiteSpace(version.MainClass) ||
+                    !IsHttpsUrl(version.ClientDownloadUrl))
                     throw new InvalidDataException(
-                        "Не указан MainClass.");
+                        "Данные выбранной версии неполные.");
 
                 VersionStatusText.Text =
                     $"Minecraft {version.Id} | Java: " +
@@ -327,7 +335,7 @@ namespace OLBINOS.Laun4
                     $"Библиотек: {version.LibraryCount}";
 
                 if (_installButton != null)
-                    _installButton.IsEnabled = true;
+                    _installButton.IsEnabled = !_installationRunning;
             }
             catch (Exception ex)
             {
@@ -368,7 +376,13 @@ namespace OLBINOS.Laun4
                     throw new InvalidDataException(
                         "Данные выбранной версии неполные.");
 
-                await InstallMinecraftAsync(version);
+                var progress = new Progress<string>(status =>
+                {
+                    VersionStatusText.Text = status;
+                });
+
+                await _installationService.InstallAsync(
+                    version, InstancesDirectory, progress);
 
                 UpdateInstalledVersionsText();
 
@@ -380,7 +394,8 @@ namespace OLBINOS.Laun4
             }
             catch (Exception ex)
             {
-                VersionStatusText.Text = "Ошибка установки Minecraft.";
+                VersionStatusText.Text =
+                    "Ошибка установки Minecraft.";
 
                 MessageBox.Show(
                     ex.Message, "Ошибка установки",
@@ -392,371 +407,9 @@ namespace OLBINOS.Laun4
                 _installationRunning = false;
 
                 if (_installButton != null)
-                    _installButton.IsEnabled = _versionsLoaded;
-            }
-        }
-
-        private async Task InstallMinecraftAsync(MinecraftVersion version)
-        {
-            string instance = Path.Combine(InstancesDirectory, version.Id);
-            string game = Path.Combine(instance, ".minecraft");
-            string versionFolder = Path.Combine(
-                game, "versions", version.Id);
-
-            Directory.CreateDirectory(versionFolder);
-            Directory.CreateDirectory(Path.Combine(game, "libraries"));
-            Directory.CreateDirectory(Path.Combine(game, "assets"));
-            Directory.CreateDirectory(Path.Combine(game, "natives"));
-
-            string jsonPath = Path.Combine(
-                versionFolder, version.Id + ".json");
-
-            string clientPath = Path.Combine(
-                versionFolder, version.Id + ".jar");
-
-            await File.WriteAllTextAsync(jsonPath, version.Json);
-
-            VersionStatusText.Text = "Скачивание игрового клиента...";
-
-            await DownloadFileAsync(
-                version.ClientDownloadUrl,
-                clientPath, version.ClientSha1);
-
-            using JsonDocument document =
-                JsonDocument.Parse(version.Json);
-
-            JsonElement root = document.RootElement;
-
-            JsonElement libraries = root.GetProperty("libraries");
-            int libraryNumber = 0;
-
-            foreach (JsonElement library in libraries.EnumerateArray())
-            {
-                if (!IsLibraryAllowed(library))
-                    continue;
-
-                if (library.TryGetProperty(
-                    "downloads", out JsonElement downloads) &&
-                    downloads.TryGetProperty(
-                    "artifact", out JsonElement artifact))
-                {
-                    await DownloadLibraryAsync(
-                        artifact, game, "Библиотеки");
-                }
-
-                if (library.TryGetProperty(
-                    "natives", out JsonElement natives))
-                {
-                    string osKey = GetNativeOsKey();
-
-                    if (natives.TryGetProperty(
-                        osKey, out JsonElement nativeElement))
-                    {
-                        string classifier = nativeElement.GetString() ?? "";
-
-                        if (classifier.Length > 0 &&
-                            library.TryGetProperty(
-                            "downloads", out downloads) &&
-                            downloads.TryGetProperty(
-                            "classifiers", out JsonElement classifiers))
-                        {
-                            classifier = classifier.Replace(
-                                "${arch}",
-                                Environment.Is64BitOperatingSystem ? "64" : "32");
-
-                            if (classifiers.TryGetProperty(
-                                classifier, out JsonElement nativeArtifact))
-                            {
-                                string nativeFile = await DownloadLibraryAsync(
-                                    nativeArtifact, game, "Natives");
-
-                                ExtractNativeFiles(
-                                    nativeFile,
-                                    Path.Combine(game, "natives"));
-                            }
-                        }
-                    }
-                }
-
-                libraryNumber++;
-
-                if (libraryNumber % 5 == 0)
-                    VersionStatusText.Text =
-                        $"Загрузка библиотек: {libraryNumber}";
-            }
-
-            if (root.TryGetProperty(
-                "assetIndex", out JsonElement assetIndex))
-            {
-                string indexId = GetJsonString(assetIndex, "id");
-                string indexUrl = GetJsonString(assetIndex, "url");
-
-                if (!string.IsNullOrWhiteSpace(indexId) &&
-                    IsHttpsUrl(indexUrl))
-                {
-                    VersionStatusText.Text =
-                        "Загрузка списка игровых ресурсов...";
-
-                    string indexes = Path.Combine(
-                        game, "assets", "indexes");
-
-                    Directory.CreateDirectory(indexes);
-
-                    string indexPath = Path.Combine(
-                        indexes, indexId + ".json");
-
-                    await DownloadFileAsync(indexUrl, indexPath, "");
-
-                    using JsonDocument assetDocument =
-                        JsonDocument.Parse(
-                            await File.ReadAllTextAsync(indexPath));
-
-                    JsonElement objects =
-                        assetDocument.RootElement.GetProperty("objects");
-
-                    int total = objects.EnumerateObject().Count();
-                    int completed = 0;
-
-                    foreach (JsonProperty asset in objects.EnumerateObject())
-                    {
-                        string hash = GetJsonString(
-                            asset.Value, "hash");
-
-                        if (hash.Length != 40 ||
-                            !hash.All(Uri.IsHexDigit))
-                            continue;
-
-                        string relative = Path.Combine(
-                            hash[..2], hash);
-
-                        string objectPath = Path.Combine(
-                            game, "assets", "objects", relative);
-
-                        string objectUrl =
-                            "https://resources.download.minecraft.net/" +
-                            hash[..2] + "/" + hash;
-
-                        await DownloadFileAsync(
-                            objectUrl, objectPath, hash);
-
-                        completed++;
-
-                        if (completed % 100 == 0)
-                            VersionStatusText.Text =
-                                $"Ресурсы: {completed} / {total}";
-                    }
-                }
-            }
-
-            string instanceInfo = JsonSerializer.Serialize(
-                new
-                {
-                    Id = version.Id,
-                    Type = version.Type,
-                    Installed = DateTime.UtcNow,
-                    MainClass = version.MainClass,
-                    JavaMajorVersion = version.JavaMajorVersion
-                },
-                new JsonSerializerOptions
-                {
-                    WriteIndented = true
-                });
-
-            await File.WriteAllTextAsync(
-                Path.Combine(instance, "instance.json"),
-                instanceInfo);
-
-            VersionStatusText.Text =
-                $"Minecraft {version.Id} установлен.";
-        }
-
-        private static bool IsHttpsUrl(string url)
-        {
-            return Uri.TryCreate(
-                url, UriKind.Absolute, out Uri? uri) &&
-                uri.Scheme == Uri.UriSchemeHttps;
-        }
-
-        private async Task<string> DownloadLibraryAsync(
-            JsonElement artifact, string game, string status)
-        {
-            string url = GetJsonString(artifact, "url");
-            string path = GetJsonString(artifact, "path");
-            string sha1 = GetJsonString(artifact, "sha1");
-
-            if (!IsHttpsUrl(url) || string.IsNullOrWhiteSpace(path))
-                throw new InvalidDataException(
-                    "Некорректные данные библиотеки.");
-
-            string destination = Path.GetFullPath(
-                Path.Combine(game, "libraries", path));
-
-            string libraryRoot = Path.GetFullPath(
-                Path.Combine(game, "libraries")) +
-                Path.DirectorySeparatorChar;
-
-            if (!destination.StartsWith(
-                libraryRoot, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException(
-                    "Недопустимый путь библиотеки.");
-
-            VersionStatusText.Text = "Загрузка: " + status;
-
-            await DownloadFileAsync(url, destination, sha1);
-
-            return destination;
-        }
-
-        private async Task DownloadFileAsync(
-            string url, string destination, string expectedSha1)
-        {
-            if (!IsHttpsUrl(url))
-                throw new InvalidDataException(
-                    "Разрешены только HTTPS-ссылки.");
-
-            Directory.CreateDirectory(
-                Path.GetDirectoryName(destination)!);
-
-            if (File.Exists(destination))
-            {
-                if (string.IsNullOrWhiteSpace(expectedSha1) ||
-                    string.Equals(
-                        GetFileSha1(destination), expectedSha1,
-                        StringComparison.OrdinalIgnoreCase))
-                    return;
-
-                File.Delete(destination);
-            }
-
-            string temporary = destination + ".download";
-
-            try
-            {
-                using HttpResponseMessage response =
-                    await Http.GetAsync(
-                        url, HttpCompletionOption.ResponseHeadersRead);
-
-                response.EnsureSuccessStatusCode();
-
-                await using Stream input =
-                    await response.Content.ReadAsStreamAsync();
-
-                await using FileStream output = new FileStream(
-                    temporary, FileMode.Create,
-                    FileAccess.Write, FileShare.None);
-
-                await input.CopyToAsync(output);
-                await output.FlushAsync();
-                output.Close();
-
-                if (!string.IsNullOrWhiteSpace(expectedSha1) &&
-                    !string.Equals(
-                        GetFileSha1(temporary), expectedSha1,
-                        StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException(
-                        "Проверка SHA-1 не пройдена: " + destination);
-
-                File.Move(temporary, destination, true);
-            }
-            finally
-            {
-                if (File.Exists(temporary))
-                    File.Delete(temporary);
-            }
-        }
-
-        private static string GetFileSha1(string path)
-        {
-            using SHA1 sha1 = SHA1.Create();
-            using FileStream stream = File.OpenRead(path);
-
-            return Convert.ToHexString(
-                sha1.ComputeHash(stream)).ToLowerInvariant();
-        }
-
-        private static string GetNativeOsKey()
-        {
-            if (OperatingSystem.IsWindows())
-                return "windows";
-
-            if (OperatingSystem.IsLinux())
-                return "linux";
-
-            if (OperatingSystem.IsMacOS())
-                return "osx";
-
-            return "";
-        }
-
-        private static bool IsLibraryAllowed(JsonElement library)
-        {
-            if (!library.TryGetProperty(
-                "rules", out JsonElement rules))
-                return true;
-
-            bool allowed = false;
-            string currentOs = GetNativeOsKey();
-
-            foreach (JsonElement rule in rules.EnumerateArray())
-            {
-                string action = GetJsonString(rule, "action");
-
-                bool matches = true;
-
-                if (rule.TryGetProperty(
-                    "os", out JsonElement os) &&
-                    os.TryGetProperty(
-                    "name", out JsonElement name))
-                {
-                    matches = name.GetString() == currentOs;
-                }
-
-                if (rule.TryGetProperty(
-                    "features", out _))
-                    matches = false;
-
-                if (matches)
-                    allowed = action == "allow";
-            }
-
-            return allowed;
-        }
-
-        private static void ExtractNativeFiles(
-            string archivePath, string destination)
-        {
-            Directory.CreateDirectory(destination);
-
-            using ZipArchive archive =
-                ZipFile.OpenRead(archivePath);
-
-            string root = Path.GetFullPath(destination) +
-                Path.DirectorySeparatorChar;
-
-            foreach (ZipArchiveEntry entry in archive.Entries)
-            {
-                if (entry.FullName.StartsWith(
-                    "META-INF/", StringComparison.OrdinalIgnoreCase))
-                    continue;
-
-                string target = Path.GetFullPath(
-                    Path.Combine(destination, entry.FullName));
-
-                if (!target.StartsWith(
-                    root, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException(
-                        "Недопустимый путь в архиве natives.");
-
-                if (string.IsNullOrEmpty(entry.Name))
-                {
-                    Directory.CreateDirectory(target);
-                    continue;
-                }
-
-                Directory.CreateDirectory(
-                    Path.GetDirectoryName(target)!);
-
-                entry.ExtractToFile(target, true);
+                    _installButton.IsEnabled =
+                        _versionsLoaded &&
+                        VersionComboBox.SelectedItem is MinecraftVersion;
             }
         }
 

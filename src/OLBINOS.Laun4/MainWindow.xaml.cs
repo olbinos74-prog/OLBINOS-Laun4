@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -47,7 +46,6 @@ namespace OLBINOS.Laun4
                 VersionComboBox_SelectionChanged;
 
             Loaded += Window_Loaded;
-
             ConnectInstallationButton();
         }
 
@@ -59,8 +57,7 @@ namespace OLBINOS.Laun4
 
         private void ConnectInstallationButton()
         {
-            _installButton = FindButton(
-                this, "ИГРАТЬ");
+            _installButton = FindButton(this, "ИГРАТЬ");
 
             if (_installButton != null)
             {
@@ -246,9 +243,8 @@ namespace OLBINOS.Laun4
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
-        }
-
-        private static string GetJsonString(
+        } 
+                private static string GetJsonString(
             JsonElement element, string propertyName)
         {
             if (!element.TryGetProperty(
@@ -510,8 +506,7 @@ namespace OLBINOS.Laun4
                             $"Загрузка библиотек: {count}";
                 }
             }
-
-            if (root.TryGetProperty(
+                        if (root.TryGetProperty(
                 "assetIndex", out JsonElement assetIndex))
             {
                 await DownloadAssetsAsync(assetIndex, game);
@@ -685,8 +680,7 @@ namespace OLBINOS.Laun4
                     File.Delete(temporary);
             }
         }
-
-        private static string GetFileSha1(string path)
+                private static string GetFileSha1(string path)
         {
             using SHA1 sha1 = SHA1.Create();
             using FileStream stream = File.OpenRead(path);
@@ -819,3 +813,4 @@ namespace OLBINOS.Laun4
         public string ClientSha1 { get; set; } = "";
         public long? ClientSize { get; set; }
     }
+}

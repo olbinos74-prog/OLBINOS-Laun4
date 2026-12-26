@@ -96,6 +96,12 @@ namespace OLBINOS.Laun4
         }
 
 
+        private void HomeButton_Click(object sender, RoutedEventArgs e)
+        {
+            BuildManagerPanel.Visibility = Visibility.Collapsed;
+            HomeContentScroll.Visibility = Visibility.Visible;
+        }
+
         private void MyBuildsButton_Click(object sender, RoutedEventArgs e)
         {
             HomeContentScroll.Visibility = Visibility.Collapsed;
@@ -187,7 +193,7 @@ namespace OLBINOS.Laun4
 
             var loaderBox = new ComboBox
             {
-                ItemsSource = new[] { "Vanilla", "Forge", "Fabric", "NeoForge", "Quilt" },
+                ItemsSource = new[] { "Vanilla" },
                 SelectedIndex = 0,
                 Height = 38,
                 Margin = new Thickness(0, 0, 0, 18)
@@ -1133,26 +1139,14 @@ namespace OLBINOS.Laun4
             if (_installedVersionsText == null)
                 return;
 
-            if (!Directory.Exists(InstancesDirectory))
-            {
-                _installedVersionsText.Text =
-                    "Установленных версий пока нет.";
-                return;
-            }
-
-            string[] installed =
-                Directory.GetDirectories(InstancesDirectory)
-                    .Where(path => File.Exists(
-                        Path.Combine(path, "instance.json")))
-                    .Select(Path.GetFileName)
-                    .Where(name =>
-                        !string.IsNullOrWhiteSpace(name))
-                    .ToArray()!;
+            string[] installed = _instanceService.GetAll()
+                .Select(item => $"{item.Name} ({item.MinecraftVersion})")
+                .ToArray();
 
             _installedVersionsText.Text =
                 installed.Length == 0
-                    ? "Установленных версий пока нет."
-                    : "Установленные версии: " +
+                    ? "Установленных сборок пока нет."
+                    : "Установленные сборки: " +
                       string.Join(", ", installed);
         }
     }

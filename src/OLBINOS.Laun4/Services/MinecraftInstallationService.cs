@@ -10,133 +10,154 @@ using System.Threading.Tasks;
 
 namespace OLBINOS.Laun4.Services
 {
-    public sealed class MinecraftInstallationService
+    public class MinecraftInstallationService
     {
-        private static readonly HttpClient Http = new HttpClient();
-
-        private readonly string _instancesDirectory;
-
-        public MinecraftInstallationService()
-        {
-            _instancesDirectory = Path.Combine(
-                Environment.GetFolderPath(
-                    Environment.SpecialFolder.ApplicationData),
-                "OLBINOS-Laun4",
-                "Instances");
-        }
+        private static readonly HttpClient Http = new();
 
         public async Task InstallAsync(
-            string versionId,
-            string versionJson,
+            OLBINOS.Laun4.MinecraftVersion version,
+            string instancesDirectory,
             IProgress<string>? progress = null)
         {
-            if (string.IsNullOrWhiteSpace(versionId) ||
-                string.IsNullOrWhiteSpace(versionJson))
-                throw new ArgumentException(
+            if (version == null)
+                throw new ArgumentNullException(nameof(version));
+
+            if (string.IsNullOrWhiteSpace(version.Id) ||
+                string.IsNullOrWhiteSpace(version.Json))
+                throw new InvalidDataException(
                     "Данные версии Minecraft отсутствуют.");
 
             using JsonDocument document =
-                JsonDocument.Parse(versionJson);
+                JsonDocument.Parse(version.Json);
 
             JsonElement root = document.RootElement;
 
-            if (GetString(root, "id") != versionId)
+            if (GetString(root, "id") != version.Id)
                 throw new InvalidDataException(
                     "Идентификатор версии не совпадает.");
 
+            string clientUrl = "";
+            string clientSha1 = "";
+            long? clientSize = null;
+
+            if (root.TryGetProperty("downloads", out var downloads) &&
+                downloads.TryGetProperty("client", out var client))
+            {
+                clientUrl = GetString(client, "url");
+                clientSha1 = GetString(client, "sha1");
+
+                if (client.TryGetProperty("size", out var size) &&
+                    size.TryGetInt64(out long value))
+                    clientSize = value;
+            }
+
+            if (!IsHttps(clientUrl))
+                throw new InvalidDataException(
+                    "Ссылка игрового клиента недействительна.");
+
             string instance = Path.Combine(
-                _instancesDirectory, versionId);
+                instancesDirectory, version.Id);
 
             string game = Path.Combine(instance, ".minecraft");
 
             string versionFolder = Path.Combine(
-                game, "versions", versionId);
-
-            string libraryFolder = Path.Combine(
-                game, "libraries");
-
-            string assetFolder = Path.Combine(
-                game, "assets");
+                game, "versions", version.Id);
 
             Directory.CreateDirectory(versionFolder);
-            Directory.CreateDirectory(libraryFolder);
-            Directory.CreateDirectory(assetFolder);
-            Directory.CreateDirectory(
-                Path.Combine(game, "natives"));
-
-            string jsonPath = Path.Combine(
-                versionFolder, versionId + ".json");
-
-            string clientPath = Path.Combine(
-                versionFolder, versionId + ".jar");
-
-            if (!root.TryGetProperty(
-                "downloads", out JsonElement downloads) ||
-                !downloads.TryGetProperty(
-                "client", out JsonElement client))
-                throw new InvalidDataException(
-                    "Клиентский файл отсутствует.");
-
-            string clientUrl = GetString(client, "url");
-            string clientSha1 = GetString(client, "sha1");
-
-            progress?.Report("Скачивание Minecraft " + versionId);
-
-            await DownloadFileAsync(
-                clientUrl, clientPath, clientSha1);
+            Directory.CreateDirectory(Path.Combine(game, "libraries"));
+            Directory.CreateDirectory(Path.Combine(game, "assets"));
+            Directory.CreateDirectory(Path.Combine(game, "natives"));
 
             await File.WriteAllTextAsync(
-                jsonPath, versionJson);
+                Path.Combine(versionFolder, version.Id + ".json"),
+                version.Json);
 
-            if (root.TryGetProperty(
-                "libraries", out JsonElement libraries))
+            progress?.Report("Скачивание игрового клиента...");
+
+            await DownloadAsync(
+                clientUrl,
+                Path.Combine(versionFolder, version.Id + ".jar"),
+                clientSha1,
+                clientSize);
+
+            if (root.TryGetProperty("libraries", out var libraries))
             {
                 if (libraries.ValueKind != JsonValueKind.Array)
                     throw new InvalidDataException(
                         "Неправильный список библиотек.");
 
-                int completed = 0;
+                int count = 0;
 
-                foreach (JsonElement library in libraries.EnumerateArray())
+                foreach (var library in libraries.EnumerateArray())
                 {
                     if (!IsLibraryAllowed(library))
                         continue;
 
                     if (library.TryGetProperty(
-                        "downloads", out JsonElement libraryDownloads) &&
-                        libraryDownloads.TryGetProperty(
-                        "artifact", out JsonElement artifact))
+                        "downloads", out var libDownloads))
                     {
-                        await DownloadArtifactAsync(
-                            artifact, libraryFolder);
+                        if (libDownloads.TryGetProperty(
+                            "artifact", out var artifact))
+                        {
+                            await DownloadLibraryAsync(artifact, game);
+                        }
+
+                        if (libDownloads.TryGetProperty(
+                            "classifiers", out var classifiers) &&
+                            library.TryGetProperty(
+                            "natives", out var natives))
+                        {
+                            string os = GetNativeOsKey();
+
+                            if (natives.TryGetProperty(
+                                os, out var native))
+                            {
+                                string classifier =
+                                    native.GetString() ?? "";
+
+                                classifier = classifier.Replace(
+                                    "${arch}",
+                                    Environment.Is64BitOperatingSystem
+                                        ? "64" : "32");
+
+                                if (classifiers.TryGetProperty(
+                                    classifier, out var nativeArtifact))
+                                {
+                                    string file =
+                                        await DownloadLibraryAsync(
+                                            nativeArtifact, game);
+
+                                    ExtractNatives(
+                                        file,
+                                        Path.Combine(game, "natives"));
+                                }
+                            }
+                        }
                     }
 
-                    if (library.TryGetProperty(
-                        "natives", out JsonElement natives))
-                    {
-                        await DownloadNativesAsync(
-                            library, natives, libraryDownloads,
-                            game);
-                    }
+                    count++;
 
-                    completed++;
-
-                    if (completed % 5 == 0)
+                    if (count % 5 == 0)
                         progress?.Report(
-                            "Загрузка библиотек: " + completed);
+                            $"Загрузка библиотек: {count}");
                 }
             }
 
-            await DownloadAssetsAsync(root, game, progress);
+            if (root.TryGetProperty(
+                "assetIndex", out var assetIndex))
+            {
+                await InstallAssetsAsync(
+                    assetIndex, game, progress);
+            }
 
-            string instanceInfo = JsonSerializer.Serialize(
+            string info = JsonSerializer.Serialize(
                 new
                 {
-                    Id = versionId,
+                    Id = version.Id,
+                    Type = version.Type,
                     Installed = DateTime.UtcNow,
-                    GameDirectory = game,
-                    VersionJson = jsonPath,
-                    ClientJar = clientPath
+                    MainClass = version.MainClass,
+                    JavaMajorVersion = version.JavaMajorVersion
                 },
                 new JsonSerializerOptions
                 {
@@ -144,153 +165,112 @@ namespace OLBINOS.Laun4.Services
                 });
 
             await File.WriteAllTextAsync(
-                Path.Combine(instance, "instance.json"),
-                instanceInfo);
+                Path.Combine(instance, "instance.json"), info);
 
             progress?.Report(
-                "Minecraft " + versionId + " установлен.");
+                $"Minecraft {version.Id} установлен.");
         }
 
-        private async Task DownloadNativesAsync(
-            JsonElement library,
-            JsonElement natives,
-            JsonElement downloads,
-            string game)
-        {
-            string os = GetOsKey();
-
-            if (string.IsNullOrEmpty(os) ||
-                !natives.TryGetProperty(
-                    os, out JsonElement nativeElement))
-                return;
-
-            string classifier =
-                nativeElement.GetString() ?? "";
-
-            classifier = classifier.Replace(
-                "${arch}",
-                Environment.Is64BitOperatingSystem ? "64" : "32");
-
-            if (!downloads.TryGetProperty(
-                "classifiers", out JsonElement classifiers) ||
-                !classifiers.TryGetProperty(
-                classifier, out JsonElement artifact))
-                return;
-
-            string file = await DownloadArtifactAsync(
-                artifact,
-                Path.Combine(game, "libraries"));
-
-            ExtractNatives(
-                file,
-                Path.Combine(game, "natives"));
-        }
-
-        private async Task DownloadAssetsAsync(
-            JsonElement root,
+        private async Task InstallAssetsAsync(
+            JsonElement index,
             string game,
             IProgress<string>? progress)
         {
-            if (!root.TryGetProperty(
-                "assetIndex", out JsonElement index))
-                return;
+            string id = GetString(index, "id");
+            string url = GetString(index, "url");
 
-            string indexId = GetString(index, "id");
-            string indexUrl = GetString(index, "url");
-
-            if (string.IsNullOrWhiteSpace(indexId) ||
-                !IsHttps(indexUrl))
+            if (string.IsNullOrWhiteSpace(id) || !IsHttps(url))
                 throw new InvalidDataException(
                     "Некорректный индекс ресурсов.");
 
-            string indexFolder = Path.Combine(
+            string indexes = Path.Combine(
                 game, "assets", "indexes");
 
-            Directory.CreateDirectory(indexFolder);
-
             string indexPath = Path.Combine(
-                indexFolder, indexId + ".json");
+                indexes, id + ".json");
 
-            progress?.Report("Загрузка индекса ресурсов...");
+            await DownloadAsync(
+                url, indexPath, GetString(index, "sha1"));
 
-            await DownloadFileAsync(indexUrl, indexPath, "");
-
-            using JsonDocument assetsDocument =
+            using JsonDocument document =
                 JsonDocument.Parse(
                     await File.ReadAllTextAsync(indexPath));
 
-            if (!assetsDocument.RootElement.TryGetProperty(
-                "objects", out JsonElement objects))
+            if (!document.RootElement.TryGetProperty(
+                "objects", out var objects))
                 throw new InvalidDataException(
-                    "Индекс ресурсов не содержит objects.");
+                    "В индексе отсутствуют ресурсы.");
 
             int total = objects.EnumerateObject().Count();
             int completed = 0;
 
-            foreach (JsonProperty asset in objects.EnumerateObject())
+            foreach (var asset in objects.EnumerateObject())
             {
                 string hash = GetString(asset.Value, "hash");
 
                 if (hash.Length != 40 ||
                     !hash.All(Uri.IsHexDigit))
-                    throw new InvalidDataException(
-                        "Некорректная контрольная сумма ресурса.");
-
-                string relative = Path.Combine(
-                    hash[..2], hash);
+                    continue;
 
                 string destination = Path.Combine(
-                    game, "assets", "objects", relative);
+                    game, "assets", "objects",
+                    hash[..2], hash);
 
-                string url =
+                string assetUrl =
                     "https://resources.download.minecraft.net/" +
                     hash[..2] + "/" + hash;
 
-                await DownloadFileAsync(
-                    url, destination, hash);
+                await DownloadAsync(
+                    assetUrl, destination, hash);
 
                 completed++;
 
                 if (completed % 100 == 0)
                     progress?.Report(
-                        $"Ресурсы: {completed} / {total}");
+                        $"Игровые ресурсы: {completed}/{total}");
             }
         }
 
-        private async Task<string> DownloadArtifactAsync(
-            JsonElement artifact,
-            string libraryFolder)
+        private async Task<string> DownloadLibraryAsync(
+            JsonElement artifact, string game)
         {
             string url = GetString(artifact, "url");
             string path = GetString(artifact, "path");
             string sha1 = GetString(artifact, "sha1");
 
-            if (!IsHttps(url) ||
-                string.IsNullOrWhiteSpace(path))
+            if (!IsHttps(url) || string.IsNullOrWhiteSpace(path))
                 throw new InvalidDataException(
                     "Некорректные данные библиотеки.");
 
-            string root = Path.GetFullPath(libraryFolder) +
-                Path.DirectorySeparatorChar;
+            string libraryRoot = Path.GetFullPath(
+                Path.Combine(game, "libraries"));
 
             string destination = Path.GetFullPath(
-                Path.Combine(libraryFolder, path));
+                Path.Combine(libraryRoot, path));
 
             if (!destination.StartsWith(
-                root, StringComparison.OrdinalIgnoreCase))
+                libraryRoot + Path.DirectorySeparatorChar,
+                StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException(
                     "Недопустимый путь библиотеки.");
 
-            await DownloadFileAsync(
-                url, destination, sha1);
+            long? size = null;
+
+            if (artifact.TryGetProperty(
+                "size", out var sizeElement) &&
+                sizeElement.TryGetInt64(out long length))
+                size = length;
+
+            await DownloadAsync(url, destination, sha1, size);
 
             return destination;
         }
 
-        private async Task DownloadFileAsync(
+        private static async Task DownloadAsync(
             string url,
             string destination,
-            string expectedSha1)
+            string sha1,
+            long? expectedSize = null)
         {
             if (!IsHttps(url))
                 throw new InvalidDataException(
@@ -301,10 +281,18 @@ namespace OLBINOS.Laun4.Services
 
             if (File.Exists(destination))
             {
-                if (string.IsNullOrWhiteSpace(expectedSha1) ||
-                    GetSha1(destination).Equals(
-                        expectedSha1,
-                        StringComparison.OrdinalIgnoreCase))
+                bool valid = true;
+
+                if (!string.IsNullOrWhiteSpace(sha1))
+                    valid = string.Equals(
+                        GetSha1(destination), sha1,
+                        StringComparison.OrdinalIgnoreCase);
+
+                if (expectedSize.HasValue)
+                    valid &= new FileInfo(destination).Length ==
+                             expectedSize.Value;
+
+                if (valid)
                     return;
 
                 File.Delete(destination);
@@ -314,32 +302,33 @@ namespace OLBINOS.Laun4.Services
 
             try
             {
-                using HttpResponseMessage response =
-                    await Http.GetAsync(
-                        url,
-                        HttpCompletionOption.ResponseHeadersRead);
+                using var response = await Http.GetAsync(
+                    url, HttpCompletionOption.ResponseHeadersRead);
 
                 response.EnsureSuccessStatusCode();
 
-                await using Stream input =
+                await using var input =
                     await response.Content.ReadAsStreamAsync();
 
-                await using FileStream output = new FileStream(
-                    temporary,
-                    FileMode.Create,
-                    FileAccess.Write,
-                    FileShare.None);
+                await using var output = new FileStream(
+                    temporary, FileMode.Create,
+                    FileAccess.Write, FileShare.None);
 
                 await input.CopyToAsync(output);
                 await output.FlushAsync();
-                await output.DisposeAsync();
+                output.Close();
 
-                if (!string.IsNullOrWhiteSpace(expectedSha1) &&
-                    !GetSha1(temporary).Equals(
-                        expectedSha1,
+                if (expectedSize.HasValue &&
+                    new FileInfo(temporary).Length != expectedSize.Value)
+                    throw new InvalidDataException(
+                        "Размер скачанного файла не совпадает.");
+
+                if (!string.IsNullOrWhiteSpace(sha1) &&
+                    !string.Equals(
+                        GetSha1(temporary), sha1,
                         StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException(
-                        "Контрольная сумма SHA-1 не совпадает.");
+                        "Проверка SHA-1 не пройдена.");
 
                 File.Move(temporary, destination, true);
             }
@@ -350,43 +339,68 @@ namespace OLBINOS.Laun4.Services
             }
         }
 
-        private static bool IsLibraryAllowed(
-            JsonElement library)
+        private static string GetSha1(string path)
         {
-            if (!library.TryGetProperty(
-                "rules", out JsonElement rules))
+            using SHA1 sha = SHA1.Create();
+            using FileStream stream = File.OpenRead(path);
+
+            return Convert.ToHexString(
+                sha.ComputeHash(stream)).ToLowerInvariant();
+        }
+
+        private static bool IsHttps(string url)
+        {
+            return Uri.TryCreate(
+                url, UriKind.Absolute, out Uri? uri) &&
+                uri.Scheme == Uri.UriSchemeHttps;
+        }
+
+        private static string GetString(
+            JsonElement element, string property)
+        {
+            return element.TryGetProperty(
+                property, out var value) &&
+                value.ValueKind == JsonValueKind.String
+                ? value.GetString() ?? ""
+                : "";
+        }
+
+        private static string GetNativeOsKey()
+        {
+            if (OperatingSystem.IsWindows()) return "windows";
+            if (OperatingSystem.IsLinux()) return "linux";
+            if (OperatingSystem.IsMacOS()) return "osx";
+            return "";
+        }
+
+        private static bool IsLibraryAllowed(JsonElement library)
+        {
+            if (!library.TryGetProperty("rules", out var rules))
                 return true;
 
             bool allowed = false;
-            string currentOs = GetOsKey();
+            string os = GetNativeOsKey();
 
-            foreach (JsonElement rule in rules.EnumerateArray())
+            foreach (var rule in rules.EnumerateArray())
             {
-                string action = GetString(rule, "action");
-
                 bool matches = true;
 
-                if (rule.TryGetProperty(
-                    "os", out JsonElement os) &&
-                    os.TryGetProperty(
-                    "name", out JsonElement name))
-                    matches = name.GetString() == currentOs;
+                if (rule.TryGetProperty("os", out var osElement) &&
+                    osElement.TryGetProperty("name", out var name))
+                    matches = name.GetString() == os;
 
-                // До реализации поддержки features
-                // такие библиотеки не загружаем.
                 if (rule.TryGetProperty("features", out _))
                     matches = false;
 
                 if (matches)
-                    allowed = action == "allow";
+                    allowed = GetString(rule, "action") == "allow";
             }
 
             return allowed;
         }
 
         private static void ExtractNatives(
-            string archivePath,
-            string destination)
+            string archivePath, string destination)
         {
             Directory.CreateDirectory(destination);
 
@@ -396,11 +410,10 @@ namespace OLBINOS.Laun4.Services
             string root = Path.GetFullPath(destination) +
                 Path.DirectorySeparatorChar;
 
-            foreach (ZipArchiveEntry entry in archive.Entries)
+            foreach (var entry in archive.Entries)
             {
                 if (entry.FullName.StartsWith(
-                    "META-INF/",
-                    StringComparison.OrdinalIgnoreCase))
+                    "META-INF/", StringComparison.OrdinalIgnoreCase))
                     continue;
 
                 string target = Path.GetFullPath(
@@ -422,49 +435,6 @@ namespace OLBINOS.Laun4.Services
 
                 entry.ExtractToFile(target, true);
             }
-        }
-
-        private static string GetSha1(string path)
-        {
-            using SHA1 sha1 = SHA1.Create();
-            using FileStream stream = File.OpenRead(path);
-
-            return Convert.ToHexString(
-                sha1.ComputeHash(stream)).ToLowerInvariant();
-        }
-
-        private static bool IsHttps(string url)
-        {
-            return Uri.TryCreate(
-                url, UriKind.Absolute, out Uri? uri) &&
-                uri.Scheme == Uri.UriSchemeHttps;
-        }
-
-        private static string GetOsKey()
-        {
-            if (OperatingSystem.IsWindows())
-                return "windows";
-
-            if (OperatingSystem.IsLinux())
-                return "linux";
-
-            if (OperatingSystem.IsMacOS())
-                return "osx";
-
-            return "";
-        }
-
-        private static string GetString(
-            JsonElement element,
-            string property)
-        {
-            if (!element.TryGetProperty(
-                property, out JsonElement value))
-                return "";
-
-            return value.ValueKind == JsonValueKind.String
-                ? value.GetString() ?? ""
-                : "";
         }
     }
 }

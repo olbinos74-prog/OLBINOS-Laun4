@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using OLBINOS.Laun4.Services;
+using OLBINOS.Laun4.Models;
 
 namespace OLBINOS.Laun4
 {
@@ -28,6 +29,8 @@ namespace OLBINOS.Laun4
         private string _versionStatusKey = "VersionWaiting";
 
         private readonly List<MinecraftVersion> _versions = new();
+        private readonly InstanceService _instanceService = new();
+        private LauncherInstance? _selectedInstance;
 
         private Button? _playButton;
         private TextBlock? _installedVersionsText;
@@ -47,6 +50,7 @@ namespace OLBINOS.Laun4
                 VersionComboBox_SelectionChanged;
 
             CreateInstallationControls();
+            RefreshInstancesList();
         }
 
         private string GetLanguageText(string key)
@@ -89,6 +93,271 @@ namespace OLBINOS.Laun4
             }
 
             UpdateInstalledVersionsText();
+        }
+
+
+        private void MyBuildsButton_Click(object sender, RoutedEventArgs e)
+        {
+            HomeContentScroll.Visibility = Visibility.Collapsed;
+            BuildManagerPanel.Visibility = Visibility.Visible;
+            RefreshInstancesList();
+        }
+
+        private void RefreshInstancesList()
+        {
+            if (InstancesListBox == null)
+                return;
+
+            var instances = _instanceService.GetAll();
+            InstancesListBox.ItemsSource = instances;
+            if (_selectedInstance != null)
+            {
+                _selectedInstance = instances.FirstOrDefault(
+                    item => item.Id == _selectedInstance.Id);
+                InstancesListBox.SelectedItem = _selectedInstance;
+            }
+        }
+
+        private void InstancesListBox_SelectionChanged(
+            object sender, SelectionChangedEventArgs e)
+        {
+            _selectedInstance = InstancesListBox.SelectedItem as LauncherInstance;
+        }
+
+        private LauncherInstance? ShowCreateInstanceDialog(MinecraftVersion? preferredVersion = null)
+        {
+            if (_versions.Count == 0)
+            {
+                MessageBox.Show("Список версий Minecraft ещё не загружен.",
+                    "OLBINOS-Laun4", MessageBoxButton.OK, MessageBoxImage.Information);
+                return null;
+            }
+
+            var dialog = new Window
+            {
+                Title = "Создать сборку",
+                Owner = this,
+                Width = 430,
+                Height = 330,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                ResizeMode = ResizeMode.NoResize,
+                Background = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(32, 54, 56))
+            };
+
+            var layout = new StackPanel { Margin = new Thickness(22) };
+            layout.Children.Add(new TextBlock
+            {
+                Text = "Название сборки",
+                Foreground = System.Windows.Media.Brushes.White,
+                Margin = new Thickness(0, 0, 0, 6)
+            });
+
+            var nameBox = new TextBox
+            {
+                Text = "Моя сборка",
+                Height = 34,
+                FontSize = 15,
+                Padding = new Thickness(8),
+                Margin = new Thickness(0, 0, 0, 14)
+            };
+            layout.Children.Add(nameBox);
+            layout.Children.Add(new TextBlock
+            {
+                Text = "Версия Minecraft",
+                Foreground = System.Windows.Media.Brushes.White,
+                Margin = new Thickness(0, 0, 0, 6)
+            });
+
+            var versionBox = new ComboBox
+            {
+                ItemsSource = _versions,
+                DisplayMemberPath = nameof(MinecraftVersion.DisplayName),
+                SelectedItem = preferredVersion ?? VersionComboBox.SelectedItem ?? _versions[0],
+                Height = 38,
+                Margin = new Thickness(0, 0, 0, 14)
+            };
+            layout.Children.Add(versionBox);
+            layout.Children.Add(new TextBlock
+            {
+                Text = "Загрузчик",
+                Foreground = System.Windows.Media.Brushes.White,
+                Margin = new Thickness(0, 0, 0, 6)
+            });
+
+            var loaderBox = new ComboBox
+            {
+                ItemsSource = new[] { "Vanilla", "Forge", "Fabric", "NeoForge", "Quilt" },
+                SelectedIndex = 0,
+                Height = 38,
+                Margin = new Thickness(0, 0, 0, 18)
+            };
+            layout.Children.Add(loaderBox);
+
+            var buttons = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Right
+            };
+            var cancel = new Button
+            {
+                Content = "Отмена", Padding = new Thickness(14, 7, 14, 7),
+                Margin = new Thickness(0, 0, 8, 0)
+            };
+            cancel.Click += (_, _) => dialog.DialogResult = false;
+            var create = new Button
+            {
+                Content = "Создать", Padding = new Thickness(18, 7, 18, 7),
+                Background = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(66, 205, 181)),
+                FontWeight = FontWeights.Bold
+            };
+            create.Click += (_, _) =>
+            {
+                if (string.IsNullOrWhiteSpace(nameBox.Text))
+                {
+                    MessageBox.Show(dialog, "Введите название сборки.");
+                    return;
+                }
+                if (versionBox.SelectedItem == null)
+                {
+                    MessageBox.Show(dialog, "Выберите версию Minecraft.");
+                    return;
+                }
+                dialog.DialogResult = true;
+            };
+            buttons.Children.Add(cancel);
+            buttons.Children.Add(create);
+            layout.Children.Add(buttons);
+            dialog.Content = layout;
+
+            if (dialog.ShowDialog() != true ||
+                versionBox.SelectedItem is not MinecraftVersion selectedVersion)
+                return null;
+
+            return _instanceService.Create(
+                nameBox.Text, selectedVersion.Id,
+                loaderBox.SelectedItem?.ToString() ?? "Vanilla",
+                selectedVersion.MainClass,
+                selectedVersion.JavaMajorVersion);
+        }
+
+        private void CreateInstanceButton_Click(object sender, RoutedEventArgs e)
+        {
+            LauncherInstance? created = ShowCreateInstanceDialog();
+            if (created == null)
+                return;
+
+            _selectedInstance = created;
+            RefreshInstancesList();
+            InstancesListBox.SelectedItem = created;
+            MessageBox.Show(
+                $"Сборка «{created.Name}» создана. Её файлы будут храниться отдельно.",
+                "OLBINOS-Laun4", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private async void InstallInstanceButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_selectedInstance == null)
+            {
+                MessageBox.Show("Сначала выберите сборку или создайте новую.",
+                    "Мои сборки", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            MinecraftVersion? version = _versions.FirstOrDefault(
+                item => item.Id == _selectedInstance.MinecraftVersion);
+            if (version == null)
+            {
+                MessageBox.Show("Выбранная версия отсутствует в загруженном списке.",
+                    "Мои сборки", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            await InstallSelectedInstanceAsync(version, _selectedInstance);
+        }
+
+        private void DeleteInstanceButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_selectedInstance == null)
+                return;
+
+            MessageBoxResult answer = MessageBox.Show(
+                $"Удалить сборку «{_selectedInstance.Name}» вместе со всеми её мирами и файлами?",
+                "Удаление сборки", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (answer != MessageBoxResult.Yes)
+                return;
+
+            _instanceService.Delete(_selectedInstance, true);
+            _selectedInstance = null;
+            RefreshInstancesList();
+            UpdateInstalledVersionsText();
+        }
+
+        private async Task InstallSelectedInstanceAsync(
+            MinecraftVersion version, LauncherInstance instance)
+        {
+            if (_installationRunning)
+                return;
+
+            _installationRunning = true;
+            if (_playButton != null)
+                _playButton.IsEnabled = false;
+
+            try
+            {
+                if (string.IsNullOrWhiteSpace(version.Json) ||
+                    string.IsNullOrWhiteSpace(version.ClientDownloadUrl))
+                    await LoadSelectedVersionDetailsForInstanceAsync(version);
+
+                await InstallMinecraftAsync(version, instance);
+                RefreshInstancesList();
+                UpdateInstalledVersionsText();
+                MessageBox.Show(
+                    $"Minecraft {version.Id} установлен в сборку «{instance.Name}».",
+                    "OLBINOS-Laun4", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка установки",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            finally
+            {
+                _installationRunning = false;
+                if (_playButton != null)
+                    _playButton.IsEnabled = _versionsLoaded &&
+                        VersionComboBox.SelectedItem is MinecraftVersion selected &&
+                        !string.IsNullOrWhiteSpace(selected.ClientDownloadUrl);
+            }
+        }
+
+        private async Task LoadSelectedVersionDetailsForInstanceAsync(
+            MinecraftVersion version)
+        {
+            string json = await Http.GetStringAsync(version.JsonUrl);
+            using JsonDocument document = JsonDocument.Parse(json);
+            JsonElement root = document.RootElement;
+            if (GetJsonString(root, "id") != version.Id)
+                throw new InvalidDataException("Идентификатор версии не совпадает.");
+            version.MainClass = GetJsonString(root, "mainClass");
+            version.Json = json;
+            if (root.TryGetProperty("javaVersion", out JsonElement java) &&
+                java.TryGetProperty("majorVersion", out JsonElement majorElement) &&
+                majorElement.TryGetInt32(out int major))
+                version.JavaMajorVersion = major;
+            if (root.TryGetProperty("libraries", out JsonElement libs) &&
+                libs.ValueKind == JsonValueKind.Array)
+                version.LibraryCount = libs.GetArrayLength();
+            if (root.TryGetProperty("downloads", out JsonElement downloads) &&
+                downloads.TryGetProperty("client", out JsonElement client))
+            {
+                version.ClientDownloadUrl = GetJsonString(client, "url");
+                version.ClientSha1 = GetJsonString(client, "sha1");
+            }
+            if (string.IsNullOrWhiteSpace(version.MainClass) ||
+                string.IsNullOrWhiteSpace(version.ClientDownloadUrl))
+                throw new InvalidDataException("Не удалось получить данные клиента Minecraft.");
         }
 
         private void UpdateVersionStatusText()
@@ -398,12 +667,20 @@ namespace OLBINOS.Laun4
                         "Данные выбранной версии неполные.");
                 }
 
-                await InstallMinecraftAsync(version);
+                LauncherInstance? target = _selectedInstance;
+                if (target == null)
+                    target = ShowCreateInstanceDialog(version);
 
+                if (target == null)
+                    return;
+
+                _selectedInstance = target;
+                await InstallMinecraftAsync(version, target);
+                RefreshInstancesList();
                 UpdateInstalledVersionsText();
 
                 MessageBox.Show(
-                    $"Minecraft {version.Id} успешно установлен.",
+                    $"Minecraft {version.Id} успешно установлен в сборку «{target.Name}».",
                     "OLBINOS-Laun4",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
@@ -435,13 +712,13 @@ namespace OLBINOS.Laun4
         }
 
         private async Task InstallMinecraftAsync(
-            MinecraftVersion version)
+            MinecraftVersion version, LauncherInstance launcherInstance)
         {
-            string instance = Path.Combine(
-                InstancesDirectory, version.Id);
+            string instance = launcherInstance.InstanceDirectory;
+            if (string.IsNullOrWhiteSpace(instance))
+                throw new InvalidDataException("У сборки не задана папка экземпляра.");
 
-            string game = Path.Combine(
-                instance, ".minecraft");
+            string game = launcherInstance.GameDirectory;
 
             string versionFolder = Path.Combine(
                 game, "versions", version.Id);
@@ -621,25 +898,11 @@ namespace OLBINOS.Laun4
                 }
             }
 
-            // Информация об установленном экземпляре.
-            string instanceInfo = JsonSerializer.Serialize(
-                new
-                {
-                    Id = version.Id,
-                    Type = version.Type,
-                    Installed = DateTime.UtcNow,
-                    MainClass = version.MainClass,
-                    JavaMajorVersion =
-                        version.JavaMajorVersion
-                },
-                new JsonSerializerOptions
-                {
-                    WriteIndented = true
-                });
-
-            await File.WriteAllTextAsync(
-                Path.Combine(instance, "instance.json"),
-                instanceInfo);
+            // Обновляем метаданные именно выбранной сборки.
+            launcherInstance.MinecraftVersion = version.Id;
+            launcherInstance.MainClass = version.MainClass;
+            launcherInstance.JavaMajorVersion = version.JavaMajorVersion;
+            _instanceService.Save(launcherInstance);
 
             VersionStatusText.Text =
                 $"Minecraft {version.Id} установлен.";

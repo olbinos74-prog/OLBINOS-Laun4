@@ -193,7 +193,7 @@
                     <TextBlock Text="ГЛАВНОЕ МЕНЮ"
                                Foreground="#A0BDB8" FontSize="11"
                                FontWeight="SemiBold" Margin="12,5,0,12"/>
-                    <Button Content="⌂ Главная" Style="{StaticResource MenuButtonStyle}"/>
+                    <Button Content="⌂ Главная" Style="{StaticResource MenuButtonStyle}" Click="HomeButton_Click"/>
                     <Button x:Name="MyBuildsButton" Content="▣ Мои сборки" Style="{StaticResource MenuButtonStyle}" Click="MyBuildsButton_Click"/>
                     <Button Content="◈ Версии Minecraft" Style="{StaticResource MenuButtonStyle}"/>
                     <Button Content="✦ Менеджер модов" Style="{StaticResource MenuButtonStyle}"/>

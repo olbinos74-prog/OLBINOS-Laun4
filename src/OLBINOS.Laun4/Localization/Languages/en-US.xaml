@@ -24,7 +24,7 @@
     <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Loader: {1}  |  ID: {2}</sys:String>
     <sys:String x:Key="InstalledVersionsHeading">INSTALLED VERSIONS</sys:String>
     <sys:String x:Key="InstancesPageTitle">MY INSTANCES</sys:String>
-    <sys:String x:Key="InstancesPageSubtitle">All installed Minecraft instances are listed here. Select one to make it active.</sys:String>
+    <sys:String x:Key="InstancesPageSubtitle">Click the instance icon to customize it (right-click).</sys:String>
     <sys:String x:Key="InstanceCardDetails">Minecraft: {0}  |  Loader: {1}</sys:String>
     <sys:String x:Key="SelectInstance">SELECT INSTANCE</sys:String>
     <sys:String x:Key="OpenInstanceFolder">OPEN INSTANCE FOLDER</sys:String>

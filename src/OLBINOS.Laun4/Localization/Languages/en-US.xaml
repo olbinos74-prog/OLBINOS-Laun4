@@ -27,6 +27,8 @@
     <sys:String x:Key="InstancesPageSubtitle">All installed Minecraft instances are listed here. Select one to make it active.</sys:String>
     <sys:String x:Key="InstanceCardDetails">Minecraft: {0}  |  Loader: {1}</sys:String>
     <sys:String x:Key="SelectInstance">SELECT INSTANCE</sys:String>
+    <sys:String x:Key="OpenInstanceFolder">OPEN INSTANCE FOLDER</sys:String>
+    <sys:String x:Key="OpenInstanceFolderError">Could not open the instance folder.</sys:String>
     <sys:String x:Key="InstanceSelected">SELECTED</sys:String>
     <sys:String x:Key="ChangeInstanceIcon">CHANGE ICON</sys:String>
     <sys:String x:Key="ChooseInstanceIcon">Choose an image for this instance</sys:String>

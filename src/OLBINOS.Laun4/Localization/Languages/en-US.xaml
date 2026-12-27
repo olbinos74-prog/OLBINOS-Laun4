@@ -87,5 +87,12 @@
     <sys:String x:Key="RenameInstanceError">Could not save the new instance name.</sys:String>
     <sys:String x:Key="Save">Save</sys:String>
     <sys:String x:Key="Cancel">Cancel</sys:String>
+    <!-- Instance duplication -->
+    <sys:String x:Key="DuplicateInstance">CREATE DUPLICATE</sys:String>
+    <sys:String x:Key="DuplicateInstanceTitle">Duplicate instance</sys:String>
+    <sys:String x:Key="DuplicateInstancePrompt">Enter a name for the new independent instance:</sys:String>
+    <sys:String x:Key="DuplicateNameSuffix"> (Copy)</sys:String>
+    <sys:String x:Key="DuplicateInstanceSuccess">The independent instance duplicate was created successfully.</sys:String>
+    <sys:String x:Key="DuplicateInstanceError">Could not create the instance duplicate.</sys:String>
 </ResourceDictionary>
 

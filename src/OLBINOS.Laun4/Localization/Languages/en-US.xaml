@@ -42,7 +42,8 @@
     <sys:String x:Key="LauncherSubtitle">MINECRAFT LAUNCHER</sys:String>
     <sys:String x:Key="AdventureTitle">YOUR ADVENTURE STARTS HERE</sys:String>
     <sys:String x:Key="SelectVersion">Choose your Minecraft version</sys:String>
-    <sys:String x:Key="PlayButton">PLAY</sys:String>
+    <sys:String x:Key="PlayButton">INSTALL</sys:String>
+    <sys:String x:Key="InstallButton">INSTALL</sys:String>
     <sys:String x:Key="PrepareModpack">Prepare your first modpack!</sys:String>
 
     <!-- ВЕРСИИ MINECRAFT -->
@@ -68,5 +69,12 @@
     <sys:String x:Key="LanguageGerman">🇩🇪 Deutsch</sys:String>
 
     <sys:String x:Key="InstanceLaunchNotReady">Game launching for instances is not connected yet. The double-click is detected, but launching will be added after the per-instance Java and launch settings are implemented.</sys:String>
+    <sys:String x:Key="RenameInstance">RENAME</sys:String>
+    <sys:String x:Key="RenameInstanceTitle">Instance name</sys:String>
+    <sys:String x:Key="RenameInstancePrompt">Enter a new name for this instance:</sys:String>
+    <sys:String x:Key="RenameInstanceEmpty">The name cannot be empty.</sys:String>
+    <sys:String x:Key="RenameInstanceError">Could not save the new instance name.</sys:String>
+    <sys:String x:Key="Save">Save</sys:String>
+    <sys:String x:Key="Cancel">Cancel</sys:String>
 </ResourceDictionary>
 

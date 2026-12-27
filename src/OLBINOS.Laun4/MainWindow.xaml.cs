@@ -1663,7 +1663,9 @@ namespace OLBINOS.Laun4
         {
             try
             {
-                string gameDirectory = Path.Combine(instance.Directory, ".minecraft");
+                string gameDirectory = string.IsNullOrWhiteSpace(instance.GameDirectory)
+                    ? Path.Combine(instance.Directory, ".minecraft")
+                    : instance.GameDirectory;
                 Directory.CreateDirectory(Path.Combine(gameDirectory, "mods"));
                 Process.Start(new ProcessStartInfo
                 {
@@ -1691,17 +1693,47 @@ namespace OLBINOS.Laun4
                 if (!instanceDirectory.StartsWith(root, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("Недопустимый путь сборки.");
 
-                string gameDirectory = Path.Combine(instanceDirectory, ".minecraft");
+                string gameDirectory = string.IsNullOrWhiteSpace(instance.GameDirectory)
+                    ? Path.Combine(instanceDirectory, ".minecraft")
+                    : Path.GetFullPath(instance.GameDirectory);
                 if (!Directory.Exists(gameDirectory))
-                    throw new DirectoryNotFoundException("Папка игры сборки не найдена.");
+                    throw new DirectoryNotFoundException("Папка установленной игры не найдена.");
 
                 string launchVersion = string.IsNullOrWhiteSpace(instance.LaunchVersion)
                     ? instance.MinecraftVersion
                     : instance.LaunchVersion;
 
-                // Microsoft authentication is handled by the official CmlLib flow.
-                var loginHandler = JELoginHandlerBuilder.BuildDefault();
-                var session = await loginHandler.Authenticate();
+                string mode = ShowLaunchModeDialog();
+                if (string.IsNullOrEmpty(mode))
+                    return;
+
+                CmlLib.Core.Auth.MSession session;
+                if (mode == "offline")
+                {
+                    string username = Microsoft.VisualBasic.Interaction.InputBox(
+                        GetLanguageText("OfflineUsernamePrompt"),
+                        GetLanguageText("OfflineUsernameTitle"),
+                        Environment.UserName);
+                    username = username.Trim();
+                    if (string.IsNullOrWhiteSpace(username))
+                        return;
+                    if (username.Length > 16 ||
+                        !username.All(ch => char.IsLetterOrDigit(ch) || ch == '_'))
+                    {
+                        MessageBox.Show(
+                            GetLanguageText("OfflineUsernameInvalid"),
+                            GetLanguageText("LaunchModeTitle"),
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+                        return;
+                    }
+                    session = CmlLib.Core.Auth.MSession.GetOfflineSession(username);
+                }
+                else
+                {
+                    var loginHandler = JELoginHandlerBuilder.BuildDefault();
+                    session = await loginHandler.Authenticate();
+                }
 
                 var launcher = new MinecraftLauncher(new MinecraftPath(gameDirectory));
                 await launcher.InstallAsync(launchVersion);
@@ -1721,6 +1753,177 @@ namespace OLBINOS.Laun4
                 MessageBox.Show(
                     ex.Message,
                     instance.Name,
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+
+        private string ShowLaunchModeDialog()
+        {
+            string selectedMode = "";
+            Window dialog = new Window
+            {
+                Title = GetLanguageText("LaunchModeTitle"),
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                SizeToContent = SizeToContent.WidthAndHeight,
+                ResizeMode = ResizeMode.NoResize,
+                Background = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(23, 31, 34)),
+                Foreground = System.Windows.Media.Brushes.White,
+                Padding = new Thickness(22)
+            };
+
+            StackPanel panel = new StackPanel { Width = 340 };
+            panel.Children.Add(new TextBlock
+            {
+                Text = GetLanguageText("LaunchModePrompt"),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 16),
+                Foreground = System.Windows.Media.Brushes.White,
+                FontSize = 14
+            });
+
+            void AddChoice(string labelKey, string mode)
+            {
+                Button button = new Button
+                {
+                    Content = GetLanguageText(labelKey),
+                    Tag = mode,
+                    Height = 42,
+                    Margin = new Thickness(0, 4, 0, 4),
+                    Padding = new Thickness(12, 6, 12, 6),
+                    Background = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(41, 70, 72)),
+                    Foreground = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(255, 166, 77)),
+                    BorderThickness = new Thickness(0),
+                    FontWeight = FontWeights.SemiBold,
+                    Cursor = System.Windows.Input.Cursors.Hand
+                };
+                button.Click += (_, _) =>
+                {
+                    selectedMode = mode;
+                    dialog.DialogResult = true;
+                };
+                panel.Children.Add(button);
+            }
+
+            AddChoice("LaunchWithMicrosoft", "microsoft");
+            AddChoice("LaunchOffline", "offline");
+
+            Button cancel = new Button
+            {
+                Content = GetLanguageText("Cancel"),
+                Height = 36,
+                Margin = new Thickness(0, 10, 0, 0),
+                Background = System.Windows.Media.Brushes.Transparent,
+                Foreground = System.Windows.Media.Brushes.White,
+                BorderBrush = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(66, 205, 181))
+            };
+            cancel.Click += (_, _) => dialog.DialogResult = false;
+            panel.Children.Add(cancel);
+
+            dialog.Content = panel;
+            dialog.ShowDialog();
+            return selectedMode;
+        }
+
+        private async void ImportLocalMinecraft_Click(object sender, RoutedEventArgs e)
+        {
+            var picker = new Microsoft.Win32.OpenFolderDialog
+            {
+                Title = GetLanguageText("ImportMinecraftFolderTitle"),
+                Multiselect = false
+            };
+
+            if (picker.ShowDialog(this) != true)
+                return;
+
+            string gameDirectory = Path.GetFullPath(picker.FolderName);
+            string versionsDirectory = Path.Combine(gameDirectory, "versions");
+            if (!Directory.Exists(versionsDirectory))
+            {
+                MessageBox.Show(
+                    GetLanguageText("ImportMinecraftFolderInvalid"),
+                    GetLanguageText("ImportMinecraftTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            int imported = 0;
+            try
+            {
+                UpdateInstalledVersionsText();
+                foreach (string versionDirectory in Directory.GetDirectories(versionsDirectory))
+                {
+                    string profileName = Path.GetFileName(versionDirectory);
+                    string jsonPath = Path.Combine(versionDirectory, profileName + ".json");
+                    if (!File.Exists(jsonPath))
+                        continue;
+
+                    string versionId;
+                    using (JsonDocument profile = JsonDocument.Parse(
+                        await File.ReadAllTextAsync(jsonPath)))
+                    {
+                        versionId = GetJsonString(profile.RootElement, "id");
+                    }
+                    if (string.IsNullOrWhiteSpace(versionId))
+                        versionId = profileName;
+
+                    bool alreadyImported = _installedInstances.Any(existing =>
+                        string.Equals(existing.GameDirectory, gameDirectory,
+                            StringComparison.OrdinalIgnoreCase) &&
+                        string.Equals(existing.LaunchVersion, versionId,
+                            StringComparison.OrdinalIgnoreCase));
+                    if (alreadyImported)
+                        continue;
+
+                    string lower = versionId.ToLowerInvariant();
+                    string loader = lower.Contains("neoforge") ? "NeoForge" :
+                        lower.Contains("forge") ? "Forge" :
+                        lower.Contains("fabric") ? "Fabric" :
+                        lower.Contains("quilt") ? "Quilt" : "Vanilla";
+
+                    string id = Guid.NewGuid().ToString("N");
+                    string instanceDirectory = Path.Combine(InstancesDirectory, id);
+                    Directory.CreateDirectory(instanceDirectory);
+
+                    var metadata = new
+                    {
+                        Id = id,
+                        Name = versionId,
+                        MinecraftVersion = versionId,
+                        Loader = loader,
+                        LoaderVersion = "",
+                        LaunchVersion = versionId,
+                        GameDirectory = gameDirectory,
+                        IsImported = true,
+                        Installed = DateTime.UtcNow
+                    };
+                    await File.WriteAllTextAsync(
+                        Path.Combine(instanceDirectory, "instance.json"),
+                        JsonSerializer.Serialize(metadata,
+                            new JsonSerializerOptions { WriteIndented = true }));
+                    imported++;
+                }
+
+                UpdateInstalledVersionsText();
+                MessageBox.Show(
+                    imported > 0
+                        ? string.Format(GetLanguageText("ImportMinecraftSuccess"), imported)
+                        : GetLanguageText("ImportMinecraftNothing"),
+                    GetLanguageText("ImportMinecraftTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    GetLanguageText("ImportMinecraftError") + "\n\n" + ex.Message,
+                    GetLanguageText("ImportMinecraftTitle"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
@@ -1763,6 +1966,9 @@ namespace OLBINOS.Laun4
                             string version = GetJsonString(root, "MinecraftVersion");
                             string loader = GetJsonString(root, "Loader");
                             string launchVersion = GetJsonString(root, "LaunchVersion");
+                            string gameDirectory = GetJsonString(root, "GameDirectory");
+                            if (string.IsNullOrWhiteSpace(gameDirectory))
+                                gameDirectory = Path.Combine(directory, ".minecraft");
 
                             if (string.IsNullOrWhiteSpace(id))
                                 id = Path.GetFileName(directory);
@@ -1786,6 +1992,7 @@ namespace OLBINOS.Laun4
                                     Loader = loader,
                                     LaunchVersion = string.IsNullOrWhiteSpace(launchVersion)
                                         ? version : launchVersion,
+                                    GameDirectory = gameDirectory,
                                     IconPath = Directory.GetFiles(
                                         directory, "instance-icon.*").FirstOrDefault() ?? "",
                                     DisplayName = $"{name}  ·  {shortId}"
@@ -1869,6 +2076,7 @@ namespace OLBINOS.Laun4
         public string MinecraftVersion { get; set; } = "";
         public string Loader { get; set; } = "";
         public string LaunchVersion { get; set; } = "";
+        public string GameDirectory { get; set; } = "";
         public string DisplayName { get; set; } = "";
         public string IconPath { get; set; } = "";
     }

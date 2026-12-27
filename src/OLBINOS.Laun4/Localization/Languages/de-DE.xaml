@@ -41,7 +41,15 @@
     <sys:String x:Key="WelcomeSubtitle">Es ist Zeit für ein neues Abenteuer.</sys:String>
     <sys:String x:Key="LauncherSubtitle">MINECRAFT LAUNCHER</sys:String>
     <sys:String x:Key="AdventureTitle">DEIN ABENTEUER BEGINNT HIER</sys:String>
-    <sys:String x:Key="SelectVersion">Wähle deine Minecraft-Version</sys:String>
+    <sys:String x:Key="SelectVersion">MINECRAFT-VERSION</sys:String>
+    <sys:String x:Key="SelectEngine">ENGINE / LOADER</sys:String>
+    <sys:String x:Key="EngineVanilla">Vanilla — unverändertes Spiel</sys:String>
+    <sys:String x:Key="EngineForge">Forge</sys:String>
+    <sys:String x:Key="EngineNeoForge">NeoForge</sys:String>
+    <sys:String x:Key="EngineFabric">Fabric</sys:String>
+    <sys:String x:Key="EngineQuilt">Quilt</sys:String>
+    <sys:String x:Key="EngineInstallerComingSoon">Die Installation dieses Loaders ist noch nicht angebunden. Derzeit ist nur Vanilla verfügbar.</sys:String>
+    <sys:String x:Key="EngineInstallerTitle">Minecraft-Loader</sys:String>
     <sys:String x:Key="PlayButton">INSTALLIEREN</sys:String>
     <sys:String x:Key="InstallButton">INSTALLIEREN</sys:String>
     <sys:String x:Key="PrepareModpack">Erstelle dein erstes Modpack!</sys:String>

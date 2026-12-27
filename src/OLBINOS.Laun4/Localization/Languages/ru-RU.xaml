@@ -87,5 +87,12 @@
     <sys:String x:Key="RenameInstanceError">Не удалось сохранить новое название сборки.</sys:String>
     <sys:String x:Key="Save">Сохранить</sys:String>
     <sys:String x:Key="Cancel">Отмена</sys:String>
+    <!-- Instance duplication -->
+    <sys:String x:Key="DuplicateInstance">СОЗДАТЬ ДУБЛИКАТ</sys:String>
+    <sys:String x:Key="DuplicateInstanceTitle">Дубликат сборки</sys:String>
+    <sys:String x:Key="DuplicateInstancePrompt">Укажи название новой независимой сборки:</sys:String>
+    <sys:String x:Key="DuplicateNameSuffix"> (копия)</sys:String>
+    <sys:String x:Key="DuplicateInstanceSuccess">Рабочий дубликат сборки успешно создан.</sys:String>
+    <sys:String x:Key="DuplicateInstanceError">Не удалось создать дубликат сборки.</sys:String>
 </ResourceDictionary>
 

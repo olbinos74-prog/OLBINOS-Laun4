@@ -27,6 +27,8 @@
     <sys:String x:Key="InstancesPageSubtitle">Hier findest du alle installierten Minecraft-Instanzen. Wähle eine aus, um sie zu aktivieren.</sys:String>
     <sys:String x:Key="InstanceCardDetails">Minecraft: {0}  |  Loader: {1}</sys:String>
     <sys:String x:Key="SelectInstance">INSTANZ AUSWÄHLEN</sys:String>
+    <sys:String x:Key="OpenInstanceFolder">INSTANZORDNER ÖFFNEN</sys:String>
+    <sys:String x:Key="OpenInstanceFolderError">Der Instanzordner konnte nicht geöffnet werden.</sys:String>
     <sys:String x:Key="InstanceSelected">AUSGEWÄHLT</sys:String>
     <sys:String x:Key="ChangeInstanceIcon">SYMBOL ÄNDERN</sys:String>
     <sys:String x:Key="ChooseInstanceIcon">Bild für diese Instanz auswählen</sys:String>

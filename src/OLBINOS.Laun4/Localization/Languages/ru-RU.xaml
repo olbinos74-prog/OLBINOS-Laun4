@@ -27,6 +27,8 @@
     <sys:String x:Key="InstancesPageSubtitle">Все установленные сборки Minecraft находятся здесь. Выбери сборку, чтобы сделать её активной.</sys:String>
     <sys:String x:Key="InstanceCardDetails">Minecraft: {0}  |  Загрузчик: {1}</sys:String>
     <sys:String x:Key="SelectInstance">ВЫБРАТЬ СБОРКУ</sys:String>
+    <sys:String x:Key="OpenInstanceFolder">ОТКРЫТЬ ПАПКУ СБОРКИ</sys:String>
+    <sys:String x:Key="OpenInstanceFolderError">Не удалось открыть папку сборки.</sys:String>
     <sys:String x:Key="InstanceSelected">ВЫБРАНА</sys:String>
     <sys:String x:Key="ChangeInstanceIcon">ИЗМЕНИТЬ ЗНАЧОК</sys:String>
     <sys:String x:Key="ChooseInstanceIcon">Выберите изображение для сборки</sys:String>

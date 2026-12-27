@@ -89,6 +89,9 @@ namespace OLBINOS.Laun4
             object sender, SelectionChangedEventArgs e)
         {
             UpdateInstallButtonState();
+            if (VersionStatusText == null)
+                return;
+
             if (EngineComboBox.SelectedItem is ComboBoxItem selected &&
                 selected.Tag?.ToString() != "Vanilla")
             {
@@ -136,7 +139,7 @@ namespace OLBINOS.Laun4
             SidebarColumn.Width = new GridLength(255 * widthScale);
             BrandLogoImage.Width = 153 * contentScale;
             BrandLogoImage.Height = 102 * contentScale;
-            MainContentPanel.Width = 440 * widthScale;
+            MainContentPanel.Width = 560 * widthScale;
             MainContentPanel.LayoutTransform = new System.Windows.Media.ScaleTransform(
                 contentScale, contentScale);
             if (InstancesPagePanel != null)
@@ -217,7 +220,10 @@ namespace OLBINOS.Laun4
             if (language != LanguageService.CurrentLanguage)
             {
                 LanguageService.ChangeLanguage(language);
-                UpdateVersionStatusText();
+                if (SelectedEngine == "Vanilla")
+                    UpdateVersionStatusText();
+                else
+                    VersionStatusText.Text = GetLanguageText("EngineInstallerComingSoon");
                 UpdateInstalledVersionsText();
                 if (InstalledInstancesComboBox.SelectedItem is InstalledMinecraftInstance selected)
                     ShowSelectedInstanceDetails(selected);

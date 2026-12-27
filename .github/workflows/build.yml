@@ -27,6 +27,30 @@ jobs:
       - name: Сборка OLBINOS-Laun4
         run: dotnet publish src/OLBINOS.Laun4/OLBINOS.Laun4.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 
+      - name: Проверка встроенного логотипа
+        shell: pwsh
+        run: |
+          $resourceFiles = Get-ChildItem "src/OLBINOS.Laun4/obj/Release/net10.0-windows" -Recurse -Filter "*.g.resources"
+          if (-not $resourceFiles) { throw "WPF resource file was not generated." }
+          $found = $false
+          foreach ($file in $resourceFiles) {
+            $reader = [System.Resources.ResourceReader]::new($file.FullName)
+            try {
+              $enumerator = $reader.GetEnumerator()
+              while ($enumerator.MoveNext()) {
+                if ([string]$enumerator.Key -ieq "assets/images/olbinos-launcher-logo.jpg") {
+                  $stream = [System.IO.MemoryStream]::new()
+                  $bytes = [byte[]]$enumerator.Value
+                  if ($bytes.Length -gt 3 -and $bytes[0] -eq 255 -and $bytes[1] -eq 216 -and $bytes[2] -eq 255) {
+                    $found = $true
+                  }
+                }
+              }
+            } finally { $reader.Dispose() }
+          }
+          if (-not $found) { throw "Logo JPEG is missing from compiled WPF resources." }
+          Write-Host "Verified: launcher logo is embedded in WPF resources."
+          
       - name: Сохранение EXE
         uses: actions/upload-artifact@v4
         with:

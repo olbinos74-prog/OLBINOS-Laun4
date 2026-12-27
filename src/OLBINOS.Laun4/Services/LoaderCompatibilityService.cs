@@ -8,123 +8,115 @@ using System.Xml.Linq;
 
 namespace OLBINOS.Laun4.Services
 {
-    /// <summary>
-    /// Checks loader support against each loader's public version catalog.
-    /// A null result means the catalog could not be verified; it is not treated
-    /// as proof that a loader is incompatible.
-    /// </summary>
+    public sealed class LoaderOption
+    {
+        public string Engine { get; init; } = "";
+        public string Version { get; init; } = "";
+        public string DisplayName { get; init; } = "";
+    }
+
     public static class LoaderCompatibilityService
     {
         private static readonly HttpClient Http = new HttpClient
         {
-            Timeout = TimeSpan.FromSeconds(15)
+            Timeout = TimeSpan.FromSeconds(20)
         };
 
-        public static async Task<Dictionary<string, bool>?> CheckAsync(
-            string minecraftVersion)
+        public static async Task<List<LoaderOption>> GetOptionsAsync(string minecraftVersion)
         {
-            try
+            var options = new List<LoaderOption>
             {
-                var results = await Task.WhenAll(
-                    CheckForgeAsync(minecraftVersion),
-                    CheckNeoForgeAsync(minecraftVersion),
-                    CheckFabricAsync(minecraftVersion),
-                    CheckQuiltAsync(minecraftVersion));
+                new LoaderOption { Engine = "Vanilla", Version = "", DisplayName = "Vanilla" }
+            };
 
-                return new Dictionary<string, bool>
+            var tasks = new[]
+            {
+                GetForgeVersionsAsync(minecraftVersion),
+                GetNeoForgeVersionsAsync(minecraftVersion),
+                GetFabricVersionsAsync(minecraftVersion),
+                GetQuiltVersionsAsync(minecraftVersion)
+            };
+
+            var results = await Task.WhenAll(tasks);
+            foreach (var group in results)
+                options.AddRange(group);
+
+            return options;
+        }
+
+        private static async Task<List<LoaderOption>> GetForgeVersionsAsync(string mc)
+        {
+            string json = await Http.GetStringAsync("https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json");
+            using var doc = JsonDocument.Parse(json);
+            var result = new List<LoaderOption>();
+            if (!doc.RootElement.TryGetProperty("promos", out var promos)) return result;
+
+            foreach (var item in promos.EnumerateObject())
+            {
+                string prefix = mc + "-";
+                if (!item.Name.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                string build = item.Name.Substring(prefix.Length);
+                if (build.EndsWith("-latest", StringComparison.Ordinal) ||
+                    build.EndsWith("-recommended", StringComparison.Ordinal))
                 {
-                    ["Forge"] = results[0],
-                    ["NeoForge"] = results[1],
-                    ["Fabric"] = results[2],
-                    ["Quilt"] = results[3]
-                };
+                    string kind = build.EndsWith("-latest", StringComparison.Ordinal) ? "-latest" : "-recommended";
+                    string forgeVersion = build.Substring(0, build.Length - kind.Length);
+                    result.Add(new LoaderOption { Engine = "Forge", Version = forgeVersion, DisplayName = "Forge — " + forgeVersion });
+                }
             }
-            catch
-            {
-                // Keep choices available when an upstream catalog is offline.
-                return null;
-            }
+            return result.GroupBy(x => x.Version).Select(g => g.First())
+                .OrderByDescending(x => x.Version, StringComparer.Ordinal).ToList();
         }
 
-        private static async Task<bool> CheckForgeAsync(string mcVersion)
+        private static async Task<List<LoaderOption>> GetNeoForgeVersionsAsync(string mc)
         {
-            string json = await Http.GetStringAsync(
-                "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json");
-
-            using JsonDocument document = JsonDocument.Parse(json);
-            if (!document.RootElement.TryGetProperty(
-                "promos", out JsonElement promos) ||
-                promos.ValueKind != JsonValueKind.Object)
-                throw new InvalidOperationException("Forge catalog format changed.");
-
-            return promos.EnumerateObject().Any(p =>
-                p.Name.StartsWith(mcVersion + "-", StringComparison.Ordinal));
+            string artifact = mc == "1.20.1" ? "forge" : "neoforge";
+            string xml = await Http.GetStringAsync($"https://maven.neoforged.net/releases/net/neoforged/{artifact}/maven-metadata.xml");
+            var doc = XDocument.Parse(xml);
+            string prefix = GetNeoForgePrefix(mc);
+            if (string.IsNullOrEmpty(prefix)) return new();
+            return doc.Descendants("version").Select(x => x.Value)
+                .Where(v => v.StartsWith(prefix, StringComparison.Ordinal))
+                .Distinct().OrderByDescending(v => v, StringComparer.Ordinal)
+                .Select(v => new LoaderOption { Engine = "NeoForge", Version = v, DisplayName = "NeoForge — " + v }).ToList();
         }
 
-        private static async Task<bool> CheckNeoForgeAsync(string mcVersion)
+        private static string GetNeoForgePrefix(string mc)
         {
-            // NeoForge 1.20.1 is published under the legacy "forge" Maven
-            // artifact, while 1.20.2+ uses the "neoforge" artifact.
-            string artifact = mcVersion == "1.20.1" ? "forge" : "neoforge";
-            string xml = await Http.GetStringAsync(
-                $"https://maven.neoforged.net/releases/net/neoforged/{artifact}/maven-metadata.xml");
-
-            XDocument document = XDocument.Parse(xml);
-            string prefix = GetNeoForgeVersionPrefix(mcVersion);
-            if (string.IsNullOrEmpty(prefix))
-                return false;
-
-            return document.Descendants("version").Any(element =>
-                (element.Value ?? "").StartsWith(
-                    prefix, StringComparison.Ordinal));
-        }
-
-        private static string GetNeoForgeVersionPrefix(string mcVersion)
-        {
-            string[] parts = mcVersion.Split('.');
-            if (parts.Length < 3 ||
-                !int.TryParse(parts[0], out int major) ||
-                !int.TryParse(parts[1], out int minor))
+            string[] p = mc.Split('.');
+            if (p.Length < 3 || !int.TryParse(p[0], out int major) ||
+                !int.TryParse(p[1], out int minor) || !int.TryParse(p[2], out int patch) || major != 1)
                 return "";
-
-            // NeoForge's version line follows MC 1.20.2+ as 20.x / 21.x.
-            // 1.20.1 uses the legacy 47.1 line.
-            if (major == 1 && minor == 20)
-            {
-                if (int.TryParse(parts[2], out int patch) && patch == 1)
-                    return "47.1.";
-                return "20." + (parts.Length > 2 ? parts[2] : "") + ".";
-            }
-
-            if (major == 1 && minor >= 21 &&
-                int.TryParse(parts[2], out int neoForgePatch))
-                return "21." + neoForgePatch + ".";
-
+            if (minor == 20 && patch == 1) return "47.1.";
+            if (minor == 20) return "20." + patch + ".";
+            if (minor >= 21) return "21." + patch + ".";
             return "";
         }
 
-        private static async Task<bool> CheckFabricAsync(string mcVersion)
+        private static async Task<List<LoaderOption>> GetFabricVersionsAsync(string mc)
         {
-            string json = await Http.GetStringAsync(
-                "https://meta.fabricmc.net/v2/versions/game");
-
-            using JsonDocument document = JsonDocument.Parse(json);
-            return document.RootElement.ValueKind == JsonValueKind.Array &&
-                document.RootElement.EnumerateArray().Any(item =>
-                    item.TryGetProperty("version", out JsonElement version) &&
-                    version.GetString() == mcVersion);
+            string json = await Http.GetStringAsync($"https://meta.fabricmc.net/v2/versions/loader/{Uri.EscapeDataString(mc)}");
+            using var doc = JsonDocument.Parse(json);
+            var versions = new List<string>();
+            foreach (var item in doc.RootElement.EnumerateArray())
+                if (item.TryGetProperty("loader", out var loader) &&
+                    loader.TryGetProperty("version", out var version) &&
+                    version.ValueKind == JsonValueKind.String)
+                    versions.Add(version.GetString()!);
+            return versions.Distinct().Select(v => new LoaderOption { Engine = "Fabric", Version = v, DisplayName = "Fabric — " + v }).ToList();
         }
 
-        private static async Task<bool> CheckQuiltAsync(string mcVersion)
+        private static async Task<List<LoaderOption>> GetQuiltVersionsAsync(string mc)
         {
-            string json = await Http.GetStringAsync(
-                "https://meta.quiltmc.org/v3/versions/game");
-
-            using JsonDocument document = JsonDocument.Parse(json);
-            return document.RootElement.ValueKind == JsonValueKind.Array &&
-                document.RootElement.EnumerateArray().Any(item =>
-                    item.TryGetProperty("version", out JsonElement version) &&
-                    version.GetString() == mcVersion);
+            string json = await Http.GetStringAsync($"https://meta.quiltmc.org/v3/versions/loader/{Uri.EscapeDataString(mc)}");
+            using var doc = JsonDocument.Parse(json);
+            var versions = new List<string>();
+            foreach (var item in doc.RootElement.EnumerateArray())
+                if (item.TryGetProperty("loader", out var loader) &&
+                    loader.TryGetProperty("version", out var version) &&
+                    version.ValueKind == JsonValueKind.String)
+                    versions.Add(version.GetString()!);
+            return versions.Distinct().Select(v => new LoaderOption { Engine = "Quilt", Version = v, DisplayName = "Quilt — " + v }).ToList();
         }
     }
 }

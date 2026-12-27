@@ -94,4 +94,9 @@
     <sys:String x:Key="DuplicateNameSuffix"> (Kopie)</sys:String>
     <sys:String x:Key="DuplicateInstanceSuccess">Die unabhängige Instanz wurde erfolgreich dupliziert.</sys:String>
     <sys:String x:Key="DuplicateInstanceError">Die Instanz konnte nicht dupliziert werden.</sys:String>
+    <!-- Instance deletion -->
+    <sys:String x:Key="DeleteInstance">INSTANZ LÖSCHEN</sys:String>
+    <sys:String x:Key="DeleteInstanceConfirm">Instanz „{0}“ in den Windows-Papierkorb verschieben? Die Dateien können aus dem Papierkorb wiederhergestellt werden.</sys:String>
+    <sys:String x:Key="DeleteInstanceBusy">Warte, bis das Duplizieren dieser Instanz abgeschlossen ist.</sys:String>
+    <sys:String x:Key="DeleteInstanceError">Die Instanz konnte nicht in den Papierkorb verschoben werden.</sys:String>
 </ResourceDictionary>

@@ -99,5 +99,22 @@
     <sys:String x:Key="DeleteInstanceConfirm">Move instance “{0}” to the Windows Recycle Bin? Its files can be restored from the Recycle Bin.</sys:String>
     <sys:String x:Key="DeleteInstanceBusy">Wait until duplication of this instance is complete.</sys:String>
     <sys:String x:Key="DeleteInstanceError">Could not move the instance to the Recycle Bin.</sys:String>
+
+    <!-- Local launch and existing installations -->
+    <sys:String x:Key="LaunchModeTitle">Launch method</sys:String>
+    <sys:String x:Key="LaunchModePrompt">Choose how to sign in for this instance.</sys:String>
+    <sys:String x:Key="LaunchWithMicrosoft">Sign in with Microsoft (official account)</sys:String>
+    <sys:String x:Key="LaunchOffline">Local offline launch</sys:String>
+    <sys:String x:Key="OfflineUsernameTitle">Minecraft offline username</sys:String>
+    <sys:String x:Key="OfflineUsernamePrompt">Enter a player name (up to 16 characters: Latin letters, digits and _):</sys:String>
+    <sys:String x:Key="OfflineUsernameInvalid">The name must contain up to 16 Latin letters, digits or underscores.</sys:String>
+    <sys:String x:Key="ImportMinecraftButton">ADD EXISTING MINECRAFT</sys:String>
+    <sys:String x:Key="ImportMinecraftTitle">Import Minecraft</sys:String>
+    <sys:String x:Key="ImportMinecraftFolderTitle">Select the .minecraft folder containing the installed game</sys:String>
+    <sys:String x:Key="ImportMinecraftFolderInvalid">The versions folder was not found. Select the actual .minecraft folder.</sys:String>
+    <sys:String x:Key="ImportMinecraftSuccess">Imported local profiles: {0}. Game files were not copied.</sys:String>
+    <sys:String x:Key="ImportMinecraftNothing">No new installed versions found. They may already be imported.</sys:String>
+    <sys:String x:Key="ImportMinecraftError">Could not import local Minecraft versions.</sys:String>
+
 </ResourceDictionary>
 

@@ -64,7 +64,7 @@ namespace OLBINOS.Laun4
             if (_playButton == null)
                 return;
 
-            _playButton.Content = "ИГРАТЬ";
+            _playButton.SetResourceReference(ContentControl.ContentProperty, "PlayButton");
             _playButton.IsEnabled = false;
             _playButton.Click += InstallButton_Click;
 

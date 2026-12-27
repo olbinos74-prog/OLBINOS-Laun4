@@ -20,6 +20,8 @@
     <sys:String x:Key="NavSettings">⚙   Einstellungen</sys:String>
 
 <sys:String x:Key="NavHistory">◷   Verbindungsverlauf</sys:String>
+    <sys:String x:Key="NoInstalledInstances">Noch keine Instanzen installiert.</sys:String>
+    <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Loader: {1}  |  ID: {2}</sys:String>
     <sys:String x:Key="InstalledVersionsHeading">INSTALLIERTE VERSIONEN</sys:String>
 
     <!-- ГЛАВНАЯ СТРАНИЦА -->

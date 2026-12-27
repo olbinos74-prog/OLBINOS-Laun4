@@ -1123,6 +1123,12 @@ namespace OLBINOS.Laun4
                     Tag = instance.Id
                 };
                 openFolderMenuItem.Click += (_, _) => OpenInstanceFolder(instance);
+                MenuItem openGameFolderMenuItem = new MenuItem
+                {
+                    Header = GetLanguageText("OpenGameFolder"),
+                    Tag = instance.Id
+                };
+                openGameFolderMenuItem.Click += (_, _) => OpenGameFolder(instance);
                 MenuItem renameMenuItem = new MenuItem
                 {
                     Header = GetLanguageText("RenameInstance"),
@@ -1142,6 +1148,7 @@ namespace OLBINOS.Laun4
                 };
                 duplicateMenuItem.Click += DuplicateInstance_Click;
                 iconMenu.Items.Add(openFolderMenuItem);
+                iconMenu.Items.Add(openGameFolderMenuItem);
                 iconMenu.Items.Add(renameMenuItem);
                 iconMenu.Items.Add(duplicateMenuItem);
                 iconMenu.Items.Add(changeMenuItem);
@@ -1679,6 +1686,36 @@ namespace OLBINOS.Laun4
             {
                 MessageBox.Show(
                     GetLanguageText("OpenInstanceFolderError") + "\n\n" + ex.Message,
+                    GetLanguageText("InstanceIconErrorTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+
+        private void OpenGameFolder(InstalledMinecraftInstance instance)
+        {
+            try
+            {
+                string gameDirectory = string.IsNullOrWhiteSpace(instance.GameDirectory)
+                    ? Path.Combine(instance.Directory, ".minecraft")
+                    : Path.GetFullPath(instance.GameDirectory);
+
+                if (!Directory.Exists(gameDirectory))
+                {
+                    throw new DirectoryNotFoundException(
+                        GetLanguageText("OpenGameFolderMissing"));
+                }
+
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = gameDirectory,
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    GetLanguageText("OpenGameFolderError") + "\n\n" + ex.Message,
                     GetLanguageText("InstanceIconErrorTitle"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);

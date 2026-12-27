@@ -27,6 +27,9 @@
     <sys:String x:Key="InstancesPageSubtitle">Klicke mit der rechten Maustaste auf das Instanzsymbol, um es anzupassen.</sys:String>
     <sys:String x:Key="InstanceCardDetails">Minecraft: {0}  |  Loader: {1}</sys:String>
     <sys:String x:Key="SelectInstance">INSTANZ AUSWÄHLEN</sys:String>
+    <sys:String x:Key="OpenGameFolder">SPIELORDNER ÖFFNEN</sys:String>
+    <sys:String x:Key="OpenGameFolderMissing">Der Spielordner wurde nicht gefunden.</sys:String>
+    <sys:String x:Key="OpenGameFolderError">Der Spielordner konnte nicht geöffnet werden.</sys:String>
     <sys:String x:Key="OpenInstanceFolder">INSTANZORDNER ÖFFNEN</sys:String>
     <sys:String x:Key="OpenInstanceFolderError">Der Instanzordner konnte nicht geöffnet werden.</sys:String>
     <sys:String x:Key="InstanceSelected">AUSGEWÄHLT</sys:String>

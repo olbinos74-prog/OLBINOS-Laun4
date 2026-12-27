@@ -1030,12 +1030,6 @@ namespace OLBINOS.Laun4
                 };
 
                 ContextMenu iconMenu = new ContextMenu();
-                MenuItem selectMenuItem = new MenuItem
-                {
-                    Header = GetLanguageText("SelectInstance"),
-                    Tag = instance.Id
-                };
-                selectMenuItem.Click += InstanceCardSelect_Click;
                 MenuItem openFolderMenuItem = new MenuItem
                 {
                     Header = GetLanguageText("OpenInstanceFolder"),
@@ -1048,7 +1042,6 @@ namespace OLBINOS.Laun4
                     Tag = instance.Id
                 };
                 changeMenuItem.Click += ChangeInstanceIcon_Click;
-                iconMenu.Items.Add(selectMenuItem);
                 iconMenu.Items.Add(openFolderMenuItem);
                 iconMenu.Items.Add(changeMenuItem);
                 iconFrame.ContextMenu = iconMenu;

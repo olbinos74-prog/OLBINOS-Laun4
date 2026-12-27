@@ -29,17 +29,27 @@ namespace OLBINOS.Laun4.Services
                 new LoaderOption { Engine = "Vanilla", Version = "", DisplayName = "Vanilla" }
             };
 
-            var tasks = new[]
+            var providers = new Func<Task<List<LoaderOption>>>[]
             {
-                GetForgeVersionsAsync(minecraftVersion),
-                GetNeoForgeVersionsAsync(minecraftVersion),
-                GetFabricVersionsAsync(minecraftVersion),
-                GetQuiltVersionsAsync(minecraftVersion)
+                () => GetForgeVersionsAsync(minecraftVersion),
+                () => GetNeoForgeVersionsAsync(minecraftVersion),
+                () => GetFabricVersionsAsync(minecraftVersion),
+                () => GetQuiltVersionsAsync(minecraftVersion)
             };
 
-            var results = await Task.WhenAll(tasks);
-            foreach (var group in results)
-                options.AddRange(group);
+            // A temporary outage of one provider must not hide loaders from
+            // the other providers.
+            foreach (var provider in providers)
+            {
+                try
+                {
+                    options.AddRange(await provider());
+                }
+                catch
+                {
+                    // Keep the successfully retrieved options.
+                }
+            }
 
             return options;
         }
@@ -74,7 +84,10 @@ namespace OLBINOS.Laun4.Services
 
         private static async Task<List<LoaderOption>> GetNeoForgeVersionsAsync(string mc)
         {
-            string artifact = mc == "1.20.1" ? "forge" : "neoforge";
+            if (mc == "1.20.1")
+                return new List<LoaderOption>();
+
+            const string artifact = "neoforge";
             string xml = await Http.GetStringAsync($"https://maven.neoforged.net/releases/net/neoforged/{artifact}/maven-metadata.xml");
             var doc = XDocument.Parse(xml);
             string prefix = GetNeoForgePrefix(mc);
@@ -91,7 +104,7 @@ namespace OLBINOS.Laun4.Services
             if (p.Length < 3 || !int.TryParse(p[0], out int major) ||
                 !int.TryParse(p[1], out int minor) || !int.TryParse(p[2], out int patch) || major != 1)
                 return "";
-            if (minor == 20 && patch == 1) return "1.20.1-47.1.";
+            if (minor == 20 && patch == 1) return "";
             if (minor == 20) return "20." + patch + ".";
             if (minor >= 21) return "21." + patch + ".";
             return "";

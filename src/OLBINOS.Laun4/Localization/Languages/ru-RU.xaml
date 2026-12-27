@@ -114,7 +114,7 @@
     <sys:String x:Key="OfflineUsernameTitle">Офлайн-ник Minecraft</sys:String>
     <sys:String x:Key="OfflineUsernamePrompt">Введи игровой ник (до 16 символов, латинские буквы, цифры и _):</sys:String>
     <sys:String x:Key="OfflineUsernameInvalid">Ник должен содержать не более 16 латинских букв, цифр или символов подчёркивания.</sys:String>
-    <sys:String x:Key="ImportMinecraftButton">ДОБАВИТЬ УСТАНОВЛЕННУЮ MINECRAFT</sys:String>
+    <sys:String x:Key="ImportMinecraftButton">ДОБАВИТЬ СБОРКУ</sys:String>
     <sys:String x:Key="ImportMinecraftTitle">Импорт Minecraft</sys:String>
     <sys:String x:Key="ImportMinecraftFolderTitle">Выбери папку .minecraft с установленной игрой</sys:String>
     <sys:String x:Key="ImportMinecraftFolderInvalid">В выбранной папке не найдена папка versions. Выбери именно папку .minecraft.</sys:String>
@@ -122,5 +122,11 @@
     <sys:String x:Key="ImportMinecraftNothing">Новые установленные версии не найдены. Возможно, они уже добавлены.</sys:String>
     <sys:String x:Key="ImportMinecraftError">Не удалось импортировать локальные версии Minecraft.</sys:String>
 
+    <sys:String x:Key="ImportSourcePrompt">Выбери готовую ZIP-сборку OLBINOS или импортируй установленную папку Minecraft.</sys:String>
+    <sys:String x:Key="ImportZipChoice">Импортировать ZIP-сборку</sys:String>
+    <sys:String x:Key="ImportFolderChoice">Импортировать папку Minecraft</sys:String>
+    <sys:String x:Key="ImportArchiveTitle">Импорт ZIP-сборки</sys:String>
+    <sys:String x:Key="ImportArchiveSuccess">Сборка успешно импортирована и добавлена в «Мои сборки».</sys:String>
+    <sys:String x:Key="ImportArchiveError">Не удалось импортировать ZIP-сборку.</sys:String>
 </ResourceDictionary>
 

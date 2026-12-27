@@ -1930,6 +1930,117 @@ namespace OLBINOS.Laun4
 
         private async void ImportLocalMinecraft_Click(object sender, RoutedEventArgs e)
         {
+            string source = ShowImportSourceDialog();
+            if (source == "zip")
+            {
+                OpenFileDialog archiveDialog = new OpenFileDialog
+                {
+                    Title = GetLanguageText("ImportArchiveTitle"),
+                    Filter = "OLBINOS Modpack (*.zip)|*.zip|ZIP archive (*.zip)|*.zip",
+                    CheckFileExists = true,
+                    Multiselect = false
+                };
+                if (archiveDialog.ShowDialog(this) != true)
+                    return;
+
+                try
+                {
+                    await InstanceArchiveService.ImportAsync(
+                        archiveDialog.FileName, InstancesDirectory);
+                    UpdateInstalledVersionsText();
+                    MessageBox.Show(
+                        GetLanguageText("ImportArchiveSuccess"),
+                        GetLanguageText("ImportMinecraftTitle"),
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        GetLanguageText("ImportArchiveError") + "\n\n" + ex.Message,
+                        GetLanguageText("ImportMinecraftTitle"),
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
+                return;
+            }
+
+            if (source == "folder")
+                ImportLocalMinecraftFolder_Click(sender, e);
+        }
+
+        private string ShowImportSourceDialog()
+        {
+            string selectedSource = "";
+            Window dialog = new Window
+            {
+                Title = GetLanguageText("ImportMinecraftTitle"),
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                SizeToContent = SizeToContent.WidthAndHeight,
+                ResizeMode = ResizeMode.NoResize,
+                Background = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(23, 31, 34)),
+                Foreground = System.Windows.Media.Brushes.White
+            };
+
+            StackPanel panel = new StackPanel { Width = 340, Margin = new Thickness(22) };
+            panel.Children.Add(new TextBlock
+            {
+                Text = GetLanguageText("ImportSourcePrompt"),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 14),
+                Foreground = System.Windows.Media.Brushes.White,
+                FontSize = 14
+            });
+
+            void AddChoice(string key, string value)
+            {
+                Button button = new Button
+                {
+                    Content = GetLanguageText(key),
+                    Height = 42,
+                    Margin = new Thickness(0, 4, 0, 4),
+                    Padding = new Thickness(12, 6, 12, 6),
+                    Background = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(41, 70, 72)),
+                    Foreground = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(66, 205, 181)),
+                    BorderThickness = new Thickness(0),
+                    FontWeight = FontWeights.SemiBold,
+                    Cursor = System.Windows.Input.Cursors.Hand
+                };
+                button.Click += (_, _) =>
+                {
+                    selectedSource = value;
+                    dialog.DialogResult = true;
+                };
+                panel.Children.Add(button);
+            }
+
+            AddChoice("ImportZipChoice", "zip");
+            AddChoice("ImportFolderChoice", "folder");
+
+            Button cancel = new Button
+            {
+                Content = GetLanguageText("Cancel"),
+                Height = 36,
+                Margin = new Thickness(0, 10, 0, 0),
+                Background = System.Windows.Media.Brushes.Transparent,
+                Foreground = System.Windows.Media.Brushes.White,
+                BorderBrush = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(66, 205, 181))
+            };
+            cancel.Click += (_, _) => dialog.DialogResult = false;
+            panel.Children.Add(cancel);
+
+            dialog.Content = panel;
+            dialog.ShowDialog();
+            return selectedSource;
+        }
+
+        private async void ImportLocalMinecraftFolder_Click(object sender, RoutedEventArgs e)
+        {
             // Открываем стандартную папку Minecraft, но принимаем также
             // папку отдельной версии или каталог versions.
             string defaultMinecraft = Path.Combine(

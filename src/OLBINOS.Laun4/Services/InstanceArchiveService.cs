@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
@@ -91,7 +92,7 @@ namespace OLBINOS.Laun4.Services
 
                     AddDirectoryContents(
                         archive, sourceDirectory, sourceDirectory, metadataPath,
-                        gameIsInsideInstance ? gameDirectory : null, null);
+                        null, null);
 
                     if (!gameIsInsideInstance)
                     {
@@ -161,6 +162,102 @@ namespace OLBINOS.Laun4.Services
                 AddDirectoryContents(
                     archive, child.FullName, archiveRoot, excludedFile, excludedDirectory,
                     archivePrefix == null ? null : childPrefix);
+            }
+        }
+
+        public static Task ImportAsync(string archivePath, string instancesDirectory)
+        {
+            if (string.IsNullOrWhiteSpace(archivePath))
+                throw new ArgumentException("Не указан ZIP-архив.", nameof(archivePath));
+            if (string.IsNullOrWhiteSpace(instancesDirectory))
+                throw new ArgumentException("Не указана папка экземпляров.", nameof(instancesDirectory));
+
+            return Task.Run(() => Import(archivePath, instancesDirectory));
+        }
+
+        private static void Import(string archivePath, string instancesDirectory)
+        {
+            string archiveFullPath = Path.GetFullPath(archivePath);
+            if (!File.Exists(archiveFullPath))
+                throw new FileNotFoundException("ZIP-архив не найден.", archiveFullPath);
+
+            string instancesRoot = Path.GetFullPath(instancesDirectory);
+            Directory.CreateDirectory(instancesRoot);
+
+            string id = Guid.NewGuid().ToString("N");
+            string temporaryDirectory = Path.Combine(instancesRoot, ".import-" + id);
+            string destinationDirectory = Path.Combine(instancesRoot, id);
+            Directory.CreateDirectory(temporaryDirectory);
+
+            try
+            {
+                using (ZipArchive archive = ZipFile.OpenRead(archiveFullPath))
+                {
+                    if (archive.GetEntry("instance.json") == null)
+                        throw new InvalidDataException(
+                            "В архиве не найден instance.json. Пока поддерживаются ZIP-сборки, экспортированные из OLBINOS.");
+
+                    foreach (ZipArchiveEntry entry in archive.Entries)
+                    {
+                        string normalizedName = entry.FullName.Replace('\\', '/');
+                        if (string.IsNullOrWhiteSpace(normalizedName) ||
+                            normalizedName.StartsWith("/", StringComparison.Ordinal) ||
+                            Path.IsPathRooted(normalizedName) ||
+                            normalizedName.Split('/').Any(part => part == ".." || part.Contains(':')))
+                            throw new InvalidDataException("В архиве обнаружен недопустимый путь.");
+
+                        string targetPath = Path.GetFullPath(Path.Combine(
+                            temporaryDirectory,
+                            normalizedName.Replace('/', Path.DirectorySeparatorChar)));
+                        if (!IsSameOrInside(temporaryDirectory, targetPath))
+                            throw new InvalidDataException("Путь файла выходит за пределы папки сборки.");
+
+                        if (normalizedName.EndsWith("/", StringComparison.Ordinal))
+                        {
+                            Directory.CreateDirectory(targetPath);
+                            continue;
+                        }
+
+                        string? parent = Path.GetDirectoryName(targetPath);
+                        if (!string.IsNullOrEmpty(parent))
+                            Directory.CreateDirectory(parent);
+                        using Stream input = entry.Open();
+                        using FileStream output = new FileStream(
+                            targetPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                        input.CopyTo(output);
+                    }
+                }
+
+                string metadataPath = Path.Combine(temporaryDirectory, "instance.json");
+                JsonObject metadata = JsonNode.Parse(File.ReadAllText(metadataPath)) as JsonObject
+                    ?? throw new InvalidDataException("Файл данных сборки повреждён.");
+
+                string gamePath = metadata["GameDirectory"]?.GetValue<string>() ?? PortableGameFolder;
+                gamePath = gamePath.Replace('\\', Path.DirectorySeparatorChar)
+                    .Replace('/', Path.DirectorySeparatorChar);
+                if (Path.IsPathRooted(gamePath))
+                    throw new InvalidDataException("В метаданных указан абсолютный путь к игре.");
+
+                string resolvedGamePath = Path.GetFullPath(Path.Combine(temporaryDirectory, gamePath));
+                if (!IsSameOrInside(temporaryDirectory, resolvedGamePath) ||
+                    !Directory.Exists(resolvedGamePath))
+                    throw new InvalidDataException("В архиве не найдена папка игры, указанная в instance.json.");
+
+                metadata["Id"] = id;
+                metadata["GameDirectory"] = Path.GetRelativePath(
+                    temporaryDirectory, resolvedGamePath).Replace(Path.DirectorySeparatorChar, '/');
+                File.WriteAllText(metadataPath, metadata.ToJsonString(new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                }));
+
+                Directory.Move(temporaryDirectory, destinationDirectory);
+            }
+            catch
+            {
+                if (Directory.Exists(temporaryDirectory))
+                    Directory.Delete(temporaryDirectory, true);
+                throw;
             }
         }
 

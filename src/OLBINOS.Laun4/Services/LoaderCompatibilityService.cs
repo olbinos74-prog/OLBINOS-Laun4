@@ -93,8 +93,9 @@ namespace OLBINOS.Laun4.Services
                 return "20." + (parts.Length > 2 ? parts[2] : "") + ".";
             }
 
-            if (major == 1 && minor >= 21)
-                return "21." + minor + ".";
+            if (major == 1 && minor >= 21 &&
+                int.TryParse(parts[2], out int patch))
+                return "21." + patch + ".";
 
             return "";
         }

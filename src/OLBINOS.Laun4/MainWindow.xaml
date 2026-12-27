@@ -177,23 +177,18 @@
         </Grid.ColumnDefinitions>
 
         <Border Grid.Column="0" Background="#203638">
-            <DockPanel LastChildFill="False">
-                <StackPanel DockPanel.Dock="Top" Margin="12,18,12,16">
-                    <Image Source="pack://application:,,,/Assets/Images/olbinos-launcher-logo.jpg"
-                           Width="220" Height="147"
-                           Stretch="Uniform"
-                           HorizontalAlignment="Center"/>
-                    <TextBlock Text="OLBINOS-Laun4"
-                               FontSize="20" FontWeight="Bold"
-                               Foreground="#A5E8D4"
-                               HorizontalAlignment="Center"
-                               Margin="0,6,0,2"/>
-                    <TextBlock Text="{DynamicResource BrandTagline}"
-                               FontSize="10" Foreground="#A0BDB8"
-                               HorizontalAlignment="Center"/>
-                </StackPanel>
+            <Grid ClipToBounds="True">
+                <DockPanel LastChildFill="False">
+                    <!-- Верхняя зона резервирует место для логотипа -->
+                    <Grid DockPanel.Dock="Top" Height="184" Margin="12,18,12,8">
+                        <TextBlock Text="{DynamicResource BrandTagline}"
+                                   Foreground="#A0BDB8" FontSize="10"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Bottom"
+                                   Margin="0,0,0,5"/>
+                    </Grid>
 
-                <StackPanel DockPanel.Dock="Top" Margin="10">
+                    <StackPanel DockPanel.Dock="Top" Margin="10">
                     <TextBlock Text="{DynamicResource MenuHeading}"
                                Foreground="#A0BDB8" FontSize="11"
                                FontWeight="SemiBold" Margin="12,5,0,12"/>
@@ -217,8 +212,20 @@
                            TextAlignment="Center"
                            TextWrapping="NoWrap"
                            Margin="0,15,0,20"/>
-            </DockPanel>
-        </Border>        <Grid Grid.Column="1" Margin="35">
+                </DockPanel>
+
+                <!-- Логотип расположен отдельным верхним слоем над фоном панели -->
+                <Image Source="pack://application:,,,/OLBINOS-Laun4;component/Assets/Images/olbinos-launcher-logo.jpg"
+                       Width="220" Height="147"
+                       Stretch="Uniform"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Top"
+                       Margin="0,18,0,0"
+                       Panel.ZIndex="10"
+                       IsHitTestVisible="False"/>
+            </Grid>
+        </Border>
+        <Grid Grid.Column="1" Margin="35">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>

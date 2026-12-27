@@ -263,8 +263,8 @@
                     <TextBlock Text="{DynamicResource MenuHeading}"
                                Foreground="#A0BDB8" FontSize="11"
                                FontWeight="SemiBold" Margin="12,5,0,12"/>
-                    <Button Content="{DynamicResource NavHome}" Style="{StaticResource MenuButtonStyle}"/>
-                    <Button Content="{DynamicResource NavModpacks}" Style="{StaticResource MenuButtonStyle}"/>
+                    <Button x:Name="NavHomeButton" Content="{DynamicResource NavHome}" Style="{StaticResource MenuButtonStyle}" Click="NavHomeButton_Click"/>
+                    <Button x:Name="NavInstancesButton" Content="{DynamicResource NavModpacks}" Style="{StaticResource MenuButtonStyle}" Click="NavInstancesButton_Click"/>
                     <Button Content="{DynamicResource NavVersions}" Style="{StaticResource MenuButtonStyle}"/>
                     <Button Content="{DynamicResource NavMods}" Style="{StaticResource MenuButtonStyle}"/>
                     <Button Content="{DynamicResource NavServers}" Style="{StaticResource MenuButtonStyle}"/>
@@ -333,6 +333,7 @@
             <ScrollViewer Grid.Row="1"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
+                <Grid>
                 <StackPanel x:Name="MainContentPanel"
                             VerticalAlignment="Center"
                             HorizontalAlignment="Center"
@@ -420,6 +421,32 @@
                         HorizontalAlignment="Center"
                         Margin="0,15,0,0"/>
                 </StackPanel>
+
+                <StackPanel x:Name="InstancesPagePanel"
+                            Visibility="Collapsed"
+                            VerticalAlignment="Top"
+                            HorizontalAlignment="Center"
+                            Width="440"
+                            Margin="0,20,0,20">
+                    <TextBlock Text="{DynamicResource InstancesPageTitle}"
+                               FontSize="28" FontWeight="Bold"
+                               Foreground="#42CDB5"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,8"/>
+                    <TextBlock Text="{DynamicResource InstancesPageSubtitle}"
+                               FontSize="13" Foreground="#A0BDB8"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               Margin="0,0,0,20"/>
+                    <StackPanel x:Name="InstalledInstancesCardsPanel"/>
+                    <TextBlock x:Name="InstancesEmptyText"
+                               Text="{DynamicResource NoInstalledInstances}"
+                               Foreground="#A0BDB8"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Margin="0,12,0,0"/>
+                </StackPanel>
+                </Grid>
             </ScrollViewer>
         </Grid>
     </Grid>

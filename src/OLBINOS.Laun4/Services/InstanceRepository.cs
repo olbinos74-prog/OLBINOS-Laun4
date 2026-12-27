@@ -55,6 +55,7 @@ namespace OLBINOS.Laun4.Services
                     string name = ReadString(root, "Name");
                     string version = ReadString(root, "MinecraftVersion");
                     string loader = ReadString(root, "Loader");
+                    string loaderVersion = ReadString(root, "LoaderVersion");
                     string launchVersion = ReadString(root, "LaunchVersion");
                     string gameDirectory = ReadString(root, "GameDirectory");
 
@@ -82,6 +83,7 @@ namespace OLBINOS.Laun4.Services
                         Name = name,
                         MinecraftVersion = version,
                         Loader = loader,
+                        LoaderVersion = loaderVersion,
                         LaunchVersion = string.IsNullOrWhiteSpace(launchVersion)
                             ? version : launchVersion,
                         GameDirectory = gameDirectory,

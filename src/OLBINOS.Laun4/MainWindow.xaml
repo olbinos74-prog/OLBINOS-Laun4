@@ -184,26 +184,26 @@
                     <TextBlock Text="OLBINOS-Laun4" FontSize="22"
                                FontWeight="Bold" Foreground="#A5E8D4"
                                HorizontalAlignment="Center" Margin="0,8,0,5"/>
-                    <TextBlock Text="ТВОЙ МИР MINECRAFT"
+                    <TextBlock Text="{DynamicResource BrandTagline}"
                                FontSize="10" Foreground="#A0BDB8"
                                HorizontalAlignment="Center"/>
                 </StackPanel>
 
                 <StackPanel DockPanel.Dock="Top" Margin="10">
-                    <TextBlock Text="ГЛАВНОЕ МЕНЮ"
+                    <TextBlock Text="{DynamicResource MenuHeading}"
                                Foreground="#A0BDB8" FontSize="11"
                                FontWeight="SemiBold" Margin="12,5,0,12"/>
-                    <Button Content="⌂ Главная" Style="{StaticResource MenuButtonStyle}"/>
-                    <Button Content="▣ Мои сборки" Style="{StaticResource MenuButtonStyle}"/>
-                    <Button Content="◈ Версии Minecraft" Style="{StaticResource MenuButtonStyle}"/>
-                    <Button Content="✦ Менеджер модов" Style="{StaticResource MenuButtonStyle}"/>
-                    <Button Content="☷ Мои серверы" Style="{StaticResource MenuButtonStyle}"/>
-                    <Button Content="◷ История подключений" Style="{StaticResource MenuButtonStyle}"/>
-                    <Button Content="♙ Аккаунты" Style="{StaticResource MenuButtonStyle}"/>
-                    <TextBlock Text="НАСТРОЙКИ" Foreground="#A0BDB8"
+                    <Button Content="{DynamicResource NavHome}" Style="{StaticResource MenuButtonStyle}"/>
+                    <Button Content="{DynamicResource NavModpacks}" Style="{StaticResource MenuButtonStyle}"/>
+                    <Button Content="{DynamicResource NavVersions}" Style="{StaticResource MenuButtonStyle}"/>
+                    <Button Content="{DynamicResource NavMods}" Style="{StaticResource MenuButtonStyle}"/>
+                    <Button Content="{DynamicResource NavServers}" Style="{StaticResource MenuButtonStyle}"/>
+                    <Button Content="{DynamicResource NavHistory}" Style="{StaticResource MenuButtonStyle}"/>
+                    <Button Content="{DynamicResource NavAccounts}" Style="{StaticResource MenuButtonStyle}"/>
+                    <TextBlock Text="{DynamicResource SettingsHeading}" Foreground="#A0BDB8"
                                FontSize="11" Margin="12,25,0,10"/>
-                    <Button Content="⚙ Java и RAM" Style="{StaticResource MenuButtonStyle}"/>
-                    <Button Content="⚙ Настройки" Style="{StaticResource MenuButtonStyle}"/>
+                    <Button Content="{DynamicResource NavJavaRam}" Style="{StaticResource MenuButtonStyle}"/>
+                    <Button Content="{DynamicResource NavSettings}" Style="{StaticResource MenuButtonStyle}"/>
                 </StackPanel>
 
                 <TextBlock DockPanel.Dock="Bottom"
@@ -228,11 +228,11 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="Добро пожаловать!"
+                    <TextBlock Text="{DynamicResource WelcomeTitle}"
                                FontSize="30" FontWeight="Bold"
                                Foreground="White"/>
                     <TextBlock
-                        Text="Пришло время отправиться в новое приключение."
+                        Text="{DynamicResource WelcomeSubtitle}"
                         FontSize="14" Foreground="#A0BDB8"
                         Margin="0,8,0,0"/>
                 </StackPanel>
@@ -241,7 +241,7 @@
                             Orientation="Horizontal"
                             VerticalAlignment="Top"
                             Margin="15,0,0,0">
-                    <TextBlock Text="ЯЗЫК"
+                    <TextBlock Text="{DynamicResource LanguageSelectorLabel}"
                                Foreground="#A5E8D4" FontSize="11"
                                FontWeight="Bold"
                                VerticalAlignment="Center"
@@ -270,7 +270,7 @@
                                FontSize="39" FontWeight="Bold"
                                Foreground="#42CDB5"
                                HorizontalAlignment="Center"/>
-                    <TextBlock Text="MINECRAFT LAUNCHER"
+                    <TextBlock Text="{DynamicResource LauncherSubtitle}"
                                FontSize="13" Foreground="#A0BDB8"
                                HorizontalAlignment="Center"
                                Margin="0,8,0,15"/>
@@ -283,14 +283,14 @@
                             <TextBlock Text="⛏️" FontSize="65"
                                        HorizontalAlignment="Center"/>
                             <TextBlock
-                                Text="ТВОЁ ПРИКЛЮЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ"
+                                Text="{DynamicResource AdventureTitle}"
                                 Foreground="#A5E8D4" FontSize="13"
                                 FontWeight="Bold"
                                 HorizontalAlignment="Center"
                                 TextAlignment="Center"
                                 Margin="0,12,0,20"/>
                             <TextBlock
-                                Text="Выбери свою версию Minecraft"
+                                Text="{DynamicResource SelectVersion}"
                                 Foreground="White" FontSize="17"
                                 FontWeight="SemiBold"
                                 HorizontalAlignment="Center"
@@ -303,7 +303,7 @@
                                       IsReadOnly="True"/>
 
                             <TextBlock x:Name="VersionStatusText"
-                                       Text="Ожидание загрузки списка версий..."
+                                       Text="{DynamicResource VersionWaiting}"
                                        Foreground="#A0BDB8"
                                        FontSize="12"
                                        TextWrapping="Wrap"
@@ -311,7 +311,7 @@
                                        Margin="0,8,0,0"/>
 
                             <TextBlock
-                                Text="УСТАНОВЛЕННЫЕ ВЕРСИИ"
+                                Text="{DynamicResource InstalledVersionsHeading}"
                                 Foreground="#A5E8D4"
                                 FontSize="13"
                                 FontWeight="Bold"
@@ -321,14 +321,14 @@
 
                     <!-- ИСПОЛЬЗУЕМ СУЩЕСТВУЮЩУЮ КНОПКУ -->
                     <Button x:Name="PlayButton"
-                            Content="ИГРАТЬ"
+                            Content="{DynamicResource PlayButton}"
                             Width="260"
                             Height="58"
                             IsEnabled="False"
                             Style="{StaticResource PlayButtonStyle}"/>
 
                     <TextBlock
-                        Text="Подготовь свою первую сборку!"
+                        Text="{DynamicResource PrepareModpack}"
                         Foreground="#A0BDB8"
                         FontSize="12"
                         HorizontalAlignment="Center"

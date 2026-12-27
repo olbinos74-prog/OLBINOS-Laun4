@@ -2047,10 +2047,14 @@ namespace OLBINOS.Laun4
         private void ShowSelectedInstanceDetails(
             InstalledMinecraftInstance instance)
         {
+            string loaderDetails = string.IsNullOrWhiteSpace(instance.LoaderVersion)
+                ? instance.Loader
+                : $"{instance.Loader} {instance.LoaderVersion}";
+
             SelectedInstanceDetailsText.Text = string.Format(
                 GetLanguageText("InstanceDetailsFormat"),
                 instance.MinecraftVersion,
-                instance.Loader,
+                loaderDetails,
                 instance.Id.Length > 8 ? instance.Id[..8] : instance.Id);
         }
     }

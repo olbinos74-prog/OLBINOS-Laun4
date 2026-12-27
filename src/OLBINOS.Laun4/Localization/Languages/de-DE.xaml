@@ -99,4 +99,21 @@
     <sys:String x:Key="DeleteInstanceConfirm">Instanz „{0}“ in den Windows-Papierkorb verschieben? Die Dateien können aus dem Papierkorb wiederhergestellt werden.</sys:String>
     <sys:String x:Key="DeleteInstanceBusy">Warte, bis das Duplizieren dieser Instanz abgeschlossen ist.</sys:String>
     <sys:String x:Key="DeleteInstanceError">Die Instanz konnte nicht in den Papierkorb verschoben werden.</sys:String>
+
+    <!-- Local launch and existing installations -->
+    <sys:String x:Key="LaunchModeTitle">Startmethode</sys:String>
+    <sys:String x:Key="LaunchModePrompt">Wähle die Anmeldemethode für diese Instanz.</sys:String>
+    <sys:String x:Key="LaunchWithMicrosoft">Mit Microsoft anmelden (offizielles Konto)</sys:String>
+    <sys:String x:Key="LaunchOffline">Lokaler Offline-Start</sys:String>
+    <sys:String x:Key="OfflineUsernameTitle">Minecraft-Offline-Spielername</sys:String>
+    <sys:String x:Key="OfflineUsernamePrompt">Gib einen Spielernamen ein (bis zu 16 Zeichen: lateinische Buchstaben, Ziffern und _):</sys:String>
+    <sys:String x:Key="OfflineUsernameInvalid">Der Name darf bis zu 16 lateinische Buchstaben, Ziffern oder Unterstriche enthalten.</sys:String>
+    <sys:String x:Key="ImportMinecraftButton">VORHANDENES MINECRAFT HINZUFÜGEN</sys:String>
+    <sys:String x:Key="ImportMinecraftTitle">Minecraft importieren</sys:String>
+    <sys:String x:Key="ImportMinecraftFolderTitle">Wähle den .minecraft-Ordner mit dem installierten Spiel</sys:String>
+    <sys:String x:Key="ImportMinecraftFolderInvalid">Der Ordner „versions“ wurde nicht gefunden. Wähle den tatsächlichen .minecraft-Ordner.</sys:String>
+    <sys:String x:Key="ImportMinecraftSuccess">Importierte lokale Profile: {0}. Spieldateien wurden nicht kopiert.</sys:String>
+    <sys:String x:Key="ImportMinecraftNothing">Keine neuen installierten Versionen gefunden. Sie sind möglicherweise bereits importiert.</sys:String>
+    <sys:String x:Key="ImportMinecraftError">Lokale Minecraft-Versionen konnten nicht importiert werden.</sys:String>
+
 </ResourceDictionary>

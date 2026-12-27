@@ -437,8 +437,11 @@ namespace OLBINOS.Laun4
         private async Task InstallMinecraftAsync(
             MinecraftVersion version)
         {
+            // Каждая установка получает отдельный идентификатор.
+            // Повторная установка той же версии не перезаписывает существующую сборку.
+            string instanceId = Guid.NewGuid().ToString("N");
             string instance = Path.Combine(
-                InstancesDirectory, version.Id);
+                InstancesDirectory, instanceId);
 
             string game = Path.Combine(
                 instance, ".minecraft");
@@ -621,11 +624,15 @@ namespace OLBINOS.Laun4
                 }
             }
 
-            // Информация об установленном экземпляре.
+            // Метаданные отдельной сборки. Папка имеет уникальный ID,
+            // поэтому несколько сборок одной версии не пересекаются.
             string instanceInfo = JsonSerializer.Serialize(
                 new
                 {
-                    Id = version.Id,
+                    Id = instanceId,
+                    Name = version.Id,
+                    MinecraftVersion = version.Id,
+                    Loader = "Vanilla",
                     Type = version.Type,
                     Installed = DateTime.UtcNow,
                     MainClass = version.MainClass,
@@ -877,19 +884,63 @@ namespace OLBINOS.Laun4
                 return;
             }
 
-            string[] installed =
-                Directory.GetDirectories(InstancesDirectory)
-                    .Where(path => File.Exists(
-                        Path.Combine(path, "instance.json")))
-                    .Select(Path.GetFileName)
-                    .Where(name =>
-                        !string.IsNullOrWhiteSpace(name))
-                    .ToArray()!;
+            var installed = new List<string>();
+
+            foreach (string directory in
+                Directory.GetDirectories(InstancesDirectory))
+            {
+                string metadataPath = Path.Combine(
+                    directory, "instance.json");
+
+                if (!File.Exists(metadataPath))
+                    continue;
+
+                try
+                {
+                    using JsonDocument metadata =
+                        JsonDocument.Parse(
+                            File.ReadAllText(metadataPath));
+
+                    JsonElement root = metadata.RootElement;
+                    string name = root.TryGetProperty(
+                        "Name", out JsonElement nameElement)
+                            ? nameElement.GetString() ?? ""
+                            : "";
+                    string minecraftVersion = root.TryGetProperty(
+                        "MinecraftVersion", out JsonElement versionElement)
+                            ? versionElement.GetString() ?? ""
+                            : "";
+                    string legacyId = root.TryGetProperty(
+                        "Id", out JsonElement idElement)
+                            ? idElement.GetString() ?? ""
+                            : "";
+
+                    string label = !string.IsNullOrWhiteSpace(name)
+                        ? name
+                        : !string.IsNullOrWhiteSpace(minecraftVersion)
+                            ? minecraftVersion
+                            : !string.IsNullOrWhiteSpace(legacyId)
+                                ? legacyId
+                                : Path.GetFileName(directory);
+
+                    installed.Add(label);
+                }
+                catch (JsonException)
+                {
+                    // Повреждённая запись не мешает отображать остальные сборки.
+                }
+                catch (IOException)
+                {
+                    // Пропускаем запись, которую временно нельзя прочитать.
+                }
+            }
+
+            installed.Sort(StringComparer.CurrentCultureIgnoreCase);
 
             _installedVersionsText.Text =
-                installed.Length == 0
+                installed.Count == 0
                     ? "Установленных версий пока нет."
-                    : "Установленные версии: " +
+                    : "Мои сборки: " +
                       string.Join(", ", installed);
         }
     }

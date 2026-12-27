@@ -22,14 +22,29 @@ namespace OLBINOS.Laun4.Services
         {
             string selected = Path.GetFullPath(selectedPath);
             var candidates = new List<PrismImportCandidate>();
-            string instancesPath = Path.Combine(selected, "instances");
 
+            // Accept the Prism data root, its instances directory, one
+            // particular instance, or that instance's minecraft subfolder.
+            string instanceRoot = selected;
+            if (!File.Exists(Path.Combine(instanceRoot, "instance.cfg")) ||
+                !File.Exists(Path.Combine(instanceRoot, "mmc-pack.json")))
+            {
+                string? parent = Directory.GetParent(selected)?.FullName;
+                if (!string.IsNullOrEmpty(parent) &&
+                    File.Exists(Path.Combine(parent, "instance.cfg")) &&
+                    File.Exists(Path.Combine(parent, "mmc-pack.json")))
+                    instanceRoot = parent;
+            }
+
+            string instancesPath = Path.Combine(selected, "instances");
             IEnumerable<string> instanceDirectories;
             if (Directory.Exists(instancesPath))
                 instanceDirectories = Directory.GetDirectories(instancesPath);
-            else if (File.Exists(Path.Combine(selected, "instance.cfg")) &&
-                     File.Exists(Path.Combine(selected, "mmc-pack.json")))
-                instanceDirectories = new[] { selected };
+            else if (Path.GetFileName(selected).Equals("instances", StringComparison.OrdinalIgnoreCase))
+                instanceDirectories = Directory.GetDirectories(selected);
+            else if (File.Exists(Path.Combine(instanceRoot, "instance.cfg")) &&
+                     File.Exists(Path.Combine(instanceRoot, "mmc-pack.json")))
+                instanceDirectories = new[] { instanceRoot };
             else
                 return candidates;
 

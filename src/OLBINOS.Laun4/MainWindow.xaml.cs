@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using OLBINOS.Laun4.Services;
 
@@ -1006,28 +1007,53 @@ namespace OLBINOS.Laun4
                 };
                 select.Click += InstanceCardSelect_Click;
 
-                Button changeIcon = new Button
+                // A short delay distinguishes a single click (change icon)
+                // from a double click (reserved for launching the instance).
+                DispatcherTimer iconClickTimer = new DispatcherTimer
                 {
-                    Content = GetLanguageText("ChangeInstanceIcon"),
-                    Tag = instance.Id,
-                    Background = new System.Windows.Media.SolidColorBrush(
-                        System.Windows.Media.Color.FromRgb(32, 54, 56)),
-                    Foreground = new System.Windows.Media.SolidColorBrush(
-                        System.Windows.Media.Color.FromRgb(66, 205, 181)),
-                    BorderBrush = new System.Windows.Media.SolidColorBrush(
-                        System.Windows.Media.Color.FromRgb(66, 205, 181)),
-                    BorderThickness = new Thickness(1),
-                    Padding = new Thickness(12, 7, 12, 7),
-                    Margin = new Thickness(0, 7, 0, 0),
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
-                    Cursor = System.Windows.Input.Cursors.Hand
+                    Interval = TimeSpan.FromMilliseconds(280)
                 };
-                changeIcon.Click += ChangeInstanceIcon_Click;
+                iconClickTimer.Tick += (_, _) =>
+                {
+                    iconClickTimer.Stop();
+                    ChangeInstanceIcon(instance.Id);
+                };
+                iconFrame.MouseLeftButtonDown += (_, e) =>
+                {
+                    if (e.ClickCount == 2)
+                    {
+                        iconClickTimer.Stop();
+                        ShowLaunchNotReady(instance);
+                        e.Handled = true;
+                    }
+                    else
+                    {
+                        iconClickTimer.Stop();
+                        iconClickTimer.Start();
+                        e.Handled = true;
+                    }
+                };
+
+                ContextMenu iconMenu = new ContextMenu();
+                MenuItem selectMenuItem = new MenuItem
+                {
+                    Header = GetLanguageText("SelectInstance"),
+                    Tag = instance.Id
+                };
+                selectMenuItem.Click += InstanceCardSelect_Click;
+                MenuItem changeMenuItem = new MenuItem
+                {
+                    Header = GetLanguageText("ChangeInstanceIcon"),
+                    Tag = instance.Id
+                };
+                changeMenuItem.Click += ChangeInstanceIcon_Click;
+                iconMenu.Items.Add(selectMenuItem);
+                iconMenu.Items.Add(changeMenuItem);
+                iconFrame.ContextMenu = iconMenu;
 
                 info.Children.Add(name);
                 info.Children.Add(details);
                 info.Children.Add(select);
-                info.Children.Add(changeIcon);
                 Grid.SetColumn(info, 1);
                 content.Children.Add(iconFrame);
                 content.Children.Add(info);
@@ -1070,9 +1096,15 @@ namespace OLBINOS.Laun4
 
         private void ChangeInstanceIcon_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is not Button button || button.Tag is not string instanceId)
+            if (sender is not FrameworkElement element ||
+                element.Tag is not string instanceId)
                 return;
 
+            ChangeInstanceIcon(instanceId);
+        }
+
+        private void ChangeInstanceIcon(string instanceId)
+        {
             InstalledMinecraftInstance? instance =
                 _installedInstances.FirstOrDefault(item => item.Id == instanceId);
             if (instance == null)
@@ -1131,9 +1163,15 @@ namespace OLBINOS.Laun4
 
         private void InstanceCardSelect_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is not Button button || button.Tag is not string instanceId)
+            if (sender is not FrameworkElement element ||
+                element.Tag is not string instanceId)
                 return;
 
+            SelectInstance(instanceId);
+        }
+
+        private void SelectInstance(string instanceId)
+        {
             _selectedInstanceId = instanceId;
             InstalledMinecraftInstance? selected =
                 _installedInstances.FirstOrDefault(item => item.Id == instanceId);
@@ -1145,6 +1183,15 @@ namespace OLBINOS.Laun4
             }
 
             UpdateInstalledInstanceCards();
+        }
+
+        private void ShowLaunchNotReady(InstalledMinecraftInstance instance)
+        {
+            MessageBox.Show(
+                GetLanguageText("InstanceLaunchNotReady"),
+                instance.Name,
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
 
         private void UpdateInstalledVersionsText()

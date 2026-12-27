@@ -29,6 +29,7 @@ namespace OLBINOS.Laun4
         private bool _versionsLoaded;
         private bool _installationRunning;
         private int _versionDetailsRequestId;
+        private int _loaderCompatibilityRequestId;
         private int _loadedVersionCount;
         private string _versionStatusKey = "VersionWaiting";
 
@@ -101,6 +102,38 @@ namespace OLBINOS.Laun4
             {
                 UpdateVersionStatusText();
             }
+        }
+
+        private async Task UpdateLoaderCompatibilityAsync(string minecraftVersion)
+        {
+            int requestId = ++_loaderCompatibilityRequestId;
+            VersionStatusText.Text = GetLanguageText("LoadersCompatibilityChecking");
+
+            Dictionary<string, bool>? supported =
+                await LoaderCompatibilityService.CheckAsync(minecraftVersion);
+
+            if (requestId != _loaderCompatibilityRequestId ||
+                VersionComboBox.SelectedItem is not MinecraftVersion selected ||
+                selected.Id != minecraftVersion)
+                return;
+
+            EngineForgeItem.IsEnabled = supported == null || supported["Forge"];
+            EngineNeoForgeItem.IsEnabled = supported == null || supported["NeoForge"];
+            EngineFabricItem.IsEnabled = supported == null || supported["Fabric"];
+            EngineQuiltItem.IsEnabled = supported == null || supported["Quilt"];
+
+            if (EngineComboBox.SelectedItem is ComboBoxItem selectedEngine &&
+                !selectedEngine.IsEnabled)
+            {
+                EngineComboBox.SelectedIndex = 0;
+            }
+
+            VersionStatusText.Text = GetLanguageText(
+                supported == null
+                    ? "LoadersCompatibilityUnknown"
+                    : "LoadersCompatibilityVerified");
+
+            UpdateInstallButtonState();
         }
 
         private void UpdateInstallButtonState()
@@ -431,6 +464,7 @@ namespace OLBINOS.Laun4
                     $"{version.JavaMajorVersion?.ToString() ?? "—"} | " +
                     $"Библиотек: {version.LibraryCount}";
 
+                await UpdateLoaderCompatibilityAsync(version.Id);
                 UpdateInstallButtonState();
             }
             catch (Exception ex)

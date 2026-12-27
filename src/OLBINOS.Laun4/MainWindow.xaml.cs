@@ -102,6 +102,7 @@ namespace OLBINOS.Laun4
             MainContentPanel.LayoutTransform = new System.Windows.Media.ScaleTransform(
                 contentScale, contentScale);
 
+            // Keep menu controls compact when the window is shortened.
             foreach (UIElement element in SidebarMenuPanel.Children)
             {
                 if (element is Button menuButton)

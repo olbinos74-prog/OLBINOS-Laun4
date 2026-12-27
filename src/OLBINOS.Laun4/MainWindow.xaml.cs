@@ -16,6 +16,10 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using Microsoft.VisualBasic.FileIO;
 using OLBINOS.Laun4.Services;
+using CmlLib.Core;
+using CmlLib.Core.Auth.Microsoft;
+using CmlLib.Core.Auth;
+using CmlLib.Core.ProcessBuilder;
 
 namespace OLBINOS.Laun4
 {
@@ -153,7 +157,7 @@ namespace OLBINOS.Laun4
                 _versionsLoaded &&
                 VersionComboBox.SelectedItem is MinecraftVersion version &&
                 !string.IsNullOrWhiteSpace(version.ClientDownloadUrl) &&
-                SelectedEngine == "Vanilla";
+                LoaderComboBox.SelectedItem is LoaderOption;
         }
 
         private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -500,15 +504,8 @@ namespace OLBINOS.Laun4
                 is not MinecraftVersion version)
                 return;
 
-            if (SelectedEngine != "Vanilla")
-            {
-                MessageBox.Show(
-                    GetLanguageText("EngineInstallerComingSoon"),
-                    GetLanguageText("EngineInstallerTitle"),
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+            if (LoaderComboBox.SelectedItem is not LoaderOption selectedLoader)
                 return;
-            }
 
             _installationRunning = true;
 
@@ -527,7 +524,7 @@ namespace OLBINOS.Laun4
                         "Данные выбранной версии неполные.");
                 }
 
-                await InstallMinecraftAsync(version);
+                await InstallMinecraftAsync(version, selectedLoader);
 
                 UpdateInstalledVersionsText();
 
@@ -559,7 +556,8 @@ namespace OLBINOS.Laun4
         }
 
         private async Task InstallMinecraftAsync(
-            MinecraftVersion version)
+            MinecraftVersion version,
+            LoaderOption selectedLoader)
         {
             // Каждая установка получает отдельный идентификатор.
             // Повторная установка той же версии не перезаписывает существующую сборку.
@@ -748,15 +746,22 @@ namespace OLBINOS.Laun4
                 }
             }
 
-            // Метаданные отдельной сборки. Папка имеет уникальный ID,
-            // поэтому несколько сборок одной версии не пересекаются.
+            // Устанавливаем выбранный загрузчик в каталог только этой сборки.
+            // Профиль и зависимости остаются внутри instance/.minecraft.
+            VersionStatusText.Text = $"Установка {selectedLoader.Engine}...";
+            string launchVersion = await LoaderInstallationService.InstallAsync(
+                game, version.Id, selectedLoader);
+
+            // Метаданные отдельной сборки.
             string instanceInfo = JsonSerializer.Serialize(
                 new
                 {
                     Id = instanceId,
                     Name = version.Id,
                     MinecraftVersion = version.Id,
-                    Loader = "Vanilla",
+                    Loader = selectedLoader.Engine,
+                    LoaderVersion = selectedLoader.Version,
+                    LaunchVersion = launchVersion,
                     Type = version.Type,
                     Installed = DateTime.UtcNow,
                     MainClass = version.MainClass,
@@ -1095,14 +1100,13 @@ namespace OLBINOS.Laun4
                     OpenInstanceFolder(instance);
                 };
 
-                // Single click selects this instance; double click is reserved
-                // for launching this exact instance once the launch engine is connected.
-                iconFrame.MouseLeftButtonDown += (_, e) =>
+                // Single click selects; double click launches this exact isolated instance.
+                iconFrame.MouseLeftButtonDown += async (_, e) =>
                 {
                     if (e.ClickCount == 2)
                     {
-                        ShowLaunchNotReady(instance);
                         e.Handled = true;
+                        await LaunchInstanceAsync(instance);
                     }
                     else
                     {
@@ -1677,13 +1681,49 @@ namespace OLBINOS.Laun4
             }
         }
 
-        private void ShowLaunchNotReady(InstalledMinecraftInstance instance)
+        private async Task LaunchInstanceAsync(InstalledMinecraftInstance instance)
         {
-            MessageBox.Show(
-                GetLanguageText("InstanceLaunchNotReady"),
-                instance.Name,
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+            try
+            {
+                string root = Path.GetFullPath(InstancesDirectory) +
+                    Path.DirectorySeparatorChar;
+                string instanceDirectory = Path.GetFullPath(instance.Directory);
+                if (!instanceDirectory.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Недопустимый путь сборки.");
+
+                string gameDirectory = Path.Combine(instanceDirectory, ".minecraft");
+                if (!Directory.Exists(gameDirectory))
+                    throw new DirectoryNotFoundException("Папка игры сборки не найдена.");
+
+                string launchVersion = string.IsNullOrWhiteSpace(instance.LaunchVersion)
+                    ? instance.MinecraftVersion
+                    : instance.LaunchVersion;
+
+                // Microsoft authentication is handled by the official CmlLib flow.
+                var loginHandler = JELoginHandlerBuilder.BuildDefault();
+                var session = await loginHandler.Authenticate();
+
+                var launcher = new MinecraftLauncher(new MinecraftPath(gameDirectory));
+                await launcher.InstallAsync(launchVersion);
+
+                var process = await launcher.BuildProcessAsync(launchVersion, new MLaunchOption
+                {
+                    Session = session,
+                    MaximumRamMb = 4096,
+                    GameLauncherName = "OLBINOS-Laun4",
+                    GameLauncherVersion = "1"
+                });
+
+                process.Start();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    instance.Name,
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
         }
 
         private void UpdateInstalledVersionsText()
@@ -1722,6 +1762,7 @@ namespace OLBINOS.Laun4
                             string name = GetJsonString(root, "Name");
                             string version = GetJsonString(root, "MinecraftVersion");
                             string loader = GetJsonString(root, "Loader");
+                            string launchVersion = GetJsonString(root, "LaunchVersion");
 
                             if (string.IsNullOrWhiteSpace(id))
                                 id = Path.GetFileName(directory);
@@ -1743,6 +1784,8 @@ namespace OLBINOS.Laun4
                                     Name = name,
                                     MinecraftVersion = version,
                                     Loader = loader,
+                                    LaunchVersion = string.IsNullOrWhiteSpace(launchVersion)
+                                        ? version : launchVersion,
                                     IconPath = Directory.GetFiles(
                                         directory, "instance-icon.*").FirstOrDefault() ?? "",
                                     DisplayName = $"{name}  ·  {shortId}"
@@ -1825,6 +1868,7 @@ namespace OLBINOS.Laun4
         public string Name { get; set; } = "";
         public string MinecraftVersion { get; set; } = "";
         public string Loader { get; set; } = "";
+        public string LaunchVersion { get; set; } = "";
         public string DisplayName { get; set; } = "";
         public string IconPath { get; set; } = "";
     }

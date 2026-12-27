@@ -7,6 +7,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -71,7 +72,7 @@ namespace OLBINOS.Laun4
             if (_playButton == null)
                 return;
 
-            _playButton.SetResourceReference(ContentControl.ContentProperty, "PlayButton");
+            _playButton.SetResourceReference(ContentControl.ContentProperty, "InstallButton");
             _playButton.IsEnabled = false;
             _playButton.Click += InstallButton_Click;
 
@@ -1036,6 +1037,12 @@ namespace OLBINOS.Laun4
                     Tag = instance.Id
                 };
                 openFolderMenuItem.Click += (_, _) => OpenInstanceFolder(instance);
+                MenuItem renameMenuItem = new MenuItem
+                {
+                    Header = GetLanguageText("RenameInstance"),
+                    Tag = instance.Id
+                };
+                renameMenuItem.Click += RenameInstance_Click;
                 MenuItem changeMenuItem = new MenuItem
                 {
                     Header = GetLanguageText("ChangeInstanceIcon"),
@@ -1043,6 +1050,7 @@ namespace OLBINOS.Laun4
                 };
                 changeMenuItem.Click += ChangeInstanceIcon_Click;
                 iconMenu.Items.Add(openFolderMenuItem);
+                iconMenu.Items.Add(renameMenuItem);
                 iconMenu.Items.Add(changeMenuItem);
                 iconFrame.ContextMenu = iconMenu;
 
@@ -1087,6 +1095,105 @@ namespace OLBINOS.Laun4
             }
 
             return image;
+        }
+
+        private void RenameInstance_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not FrameworkElement element || element.Tag is not string instanceId)
+                return;
+            RenameInstance(instanceId);
+        }
+
+        private void RenameInstance(string instanceId)
+        {
+            InstalledMinecraftInstance? instance =
+                _installedInstances.FirstOrDefault(item => item.Id == instanceId);
+            if (instance == null) return;
+
+            TextBox nameInput = new TextBox
+            {
+                Text = instance.Name, MinWidth = 280, FontSize = 15,
+                Padding = new Thickness(9, 7, 9, 7),
+                Background = System.Windows.Media.Brushes.White,
+                Foreground = System.Windows.Media.Brushes.Black,
+                BorderBrush = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(66, 205, 181))
+            };
+            Window dialog = new Window
+            {
+                Title = GetLanguageText("RenameInstanceTitle"),
+                Width = 390, Height = 190,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Owner = this, ResizeMode = ResizeMode.NoResize,
+                Background = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(32, 54, 56)),
+                Foreground = System.Windows.Media.Brushes.White,
+                ShowInTaskbar = false
+            };
+            Button saveButton = new Button
+            {
+                Content = GetLanguageText("Save"), Width = 105,
+                Padding = new Thickness(10, 7, 10, 7),
+                Margin = new Thickness(0, 0, 8, 0), IsDefault = true
+            };
+            Button cancelButton = new Button
+            {
+                Content = GetLanguageText("Cancel"), Width = 105,
+                Padding = new Thickness(10, 7, 10, 7), IsCancel = true
+            };
+            saveButton.Click += (_, _) => dialog.DialogResult = true;
+
+            StackPanel panel = new StackPanel { Margin = new Thickness(18) };
+            panel.Children.Add(new TextBlock
+            {
+                Text = GetLanguageText("RenameInstancePrompt"),
+                Foreground = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(165, 232, 212)),
+                Margin = new Thickness(0, 0, 0, 10), TextWrapping = TextWrapping.Wrap
+            });
+            panel.Children.Add(nameInput);
+            StackPanel buttons = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Margin = new Thickness(0, 15, 0, 0)
+            };
+            buttons.Children.Add(saveButton);
+            buttons.Children.Add(cancelButton);
+            panel.Children.Add(buttons);
+            dialog.Content = panel;
+            dialog.Loaded += (_, _) => { nameInput.Focus(); nameInput.SelectAll(); };
+
+            if (dialog.ShowDialog() != true) return;
+            string newName = nameInput.Text.Trim();
+            if (string.IsNullOrWhiteSpace(newName))
+            {
+                MessageBox.Show(GetLanguageText("RenameInstanceEmpty"),
+                    GetLanguageText("RenameInstanceTitle"),
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            try
+            {
+                string metadataPath = Path.Combine(instance.Directory, "instance.json");
+                JsonObject metadata = JsonNode.Parse(File.ReadAllText(metadataPath))
+                    as JsonObject ?? throw new InvalidDataException("Invalid instance metadata.");
+                metadata["Name"] = newName;
+                File.WriteAllText(metadataPath, metadata.ToJsonString(
+                    new JsonSerializerOptions { WriteIndented = true }));
+                instance.Name = newName;
+                instance.DisplayName = $"{newName}  ·  " +
+                    (instance.Id.Length > 6 ? instance.Id[..6] : instance.Id);
+                UpdateInstalledInstanceCards();
+                ShowSelectedInstanceDetails(instance);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(GetLanguageText("RenameInstanceError") + "\n\n" + ex.Message,
+                    GetLanguageText("RenameInstanceTitle"),
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private void ChangeInstanceIcon_Click(object sender, RoutedEventArgs e)

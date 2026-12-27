@@ -14,6 +14,7 @@ using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using Microsoft.VisualBasic.FileIO;
 using OLBINOS.Laun4.Services;
 
 namespace OLBINOS.Laun4
@@ -1139,6 +1140,14 @@ namespace OLBINOS.Laun4
                 iconMenu.Items.Add(renameMenuItem);
                 iconMenu.Items.Add(duplicateMenuItem);
                 iconMenu.Items.Add(changeMenuItem);
+                iconMenu.Items.Add(new Separator());
+                MenuItem deleteMenuItem = new MenuItem
+                {
+                    Header = GetLanguageText("DeleteInstance"),
+                    Tag = instance.Id
+                };
+                deleteMenuItem.Click += DeleteInstance_Click;
+                iconMenu.Items.Add(deleteMenuItem);
                 iconFrame.ContextMenu = iconMenu;
 
                 info.Children.Add(name);
@@ -1485,6 +1494,74 @@ namespace OLBINOS.Laun4
                 CopyInstanceDirectory(
                     directory.FullName,
                     Path.Combine(destination, directory.Name));
+            }
+        }
+
+        private void DeleteInstance_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not FrameworkElement element ||
+                element.Tag is not string instanceId)
+                return;
+
+            DeleteInstance(instanceId);
+        }
+
+        private void DeleteInstance(string instanceId)
+        {
+            InstalledMinecraftInstance? instance =
+                _installedInstances.FirstOrDefault(item => item.Id == instanceId);
+            if (instance == null)
+                return;
+
+            if (_duplicatingInstanceIds.Contains(instanceId))
+            {
+                MessageBox.Show(
+                    GetLanguageText("DeleteInstanceBusy"),
+                    GetLanguageText("DeleteInstance"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            MessageBoxResult confirmation = MessageBox.Show(
+                string.Format(GetLanguageText("DeleteInstanceConfirm"), instance.Name),
+                GetLanguageText("DeleteInstance"),
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+
+            if (confirmation != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                string instancesRoot = Path.GetFullPath(InstancesDirectory);
+                string instanceDirectory = Path.GetFullPath(instance.Directory);
+                string? parent = Path.GetDirectoryName(instanceDirectory);
+
+                if (!string.Equals(
+                    parent?.TrimEnd(Path.DirectorySeparatorChar),
+                    instancesRoot.TrimEnd(Path.DirectorySeparatorChar),
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidDataException("Invalid instance directory.");
+                }
+
+                // Send the complete instance to the Windows Recycle Bin, not permanent deletion.
+                FileSystem.DeleteDirectory(
+                    instanceDirectory,
+                    UIOption.OnlyErrorDialogs,
+                    RecycleOption.SendToRecycleBin);
+
+                UpdateInstalledVersionsText();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    GetLanguageText("DeleteInstanceError") + "\n\n" + ex.Message,
+                    GetLanguageText("DeleteInstance"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
         }
 

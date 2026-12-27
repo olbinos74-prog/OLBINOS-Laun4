@@ -79,6 +79,38 @@ namespace OLBINOS.Laun4
             InstalledInstancesComboBox.DisplayMemberPath =
                 nameof(InstalledMinecraftInstance.DisplayName);
             UpdateInstalledVersionsText();
+            UpdateInstallButtonState();
+        }
+
+        private string SelectedEngine =>
+            (EngineComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "Vanilla";
+
+        private void EngineComboBox_SelectionChanged(
+            object sender, SelectionChangedEventArgs e)
+        {
+            UpdateInstallButtonState();
+            if (EngineComboBox.SelectedItem is ComboBoxItem selected &&
+                selected.Tag?.ToString() != "Vanilla")
+            {
+                VersionStatusText.Text = GetLanguageText("EngineInstallerComingSoon");
+            }
+            else if (_versionsLoaded)
+            {
+                UpdateVersionStatusText();
+            }
+        }
+
+        private void UpdateInstallButtonState()
+        {
+            if (_playButton == null)
+                return;
+
+            _playButton.IsEnabled =
+                !_installationRunning &&
+                _versionsLoaded &&
+                VersionComboBox.SelectedItem is MinecraftVersion version &&
+                !string.IsNullOrWhiteSpace(version.ClientDownloadUrl) &&
+                SelectedEngine == "Vanilla";
         }
 
         private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -393,10 +425,7 @@ namespace OLBINOS.Laun4
                     $"{version.JavaMajorVersion?.ToString() ?? "—"} | " +
                     $"Библиотек: {version.LibraryCount}";
 
-                if (_playButton != null)
-                    _playButton.IsEnabled =
-                        !string.IsNullOrWhiteSpace(
-                            version.ClientDownloadUrl);
+                UpdateInstallButtonState();
             }
             catch (Exception ex)
             {
@@ -423,6 +452,16 @@ namespace OLBINOS.Laun4
                 VersionComboBox.SelectedItem
                 is not MinecraftVersion version)
                 return;
+
+            if (SelectedEngine != "Vanilla")
+            {
+                MessageBox.Show(
+                    GetLanguageText("EngineInstallerComingSoon"),
+                    GetLanguageText("EngineInstallerTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
 
             _installationRunning = true;
 
@@ -467,12 +506,7 @@ namespace OLBINOS.Laun4
 
                 if (_playButton != null)
                 {
-                    _playButton.IsEnabled =
-                        _versionsLoaded &&
-                        VersionComboBox.SelectedItem
-                            is MinecraftVersion selected &&
-                        !string.IsNullOrWhiteSpace(
-                            selected.ClientDownloadUrl);
+                    UpdateInstallButtonState();
                 }
             }
         }

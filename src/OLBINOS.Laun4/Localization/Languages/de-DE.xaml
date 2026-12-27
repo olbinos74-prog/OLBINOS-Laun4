@@ -50,6 +50,9 @@
     <sys:String x:Key="EngineQuilt">Quilt</sys:String>
     <sys:String x:Key="EngineInstallerComingSoon">Die Installation dieses Loaders ist noch nicht angebunden. Derzeit ist nur Vanilla verfügbar.</sys:String>
     <sys:String x:Key="EngineInstallerTitle">Minecraft-Loader</sys:String>
+    <sys:String x:Key="LoadersCompatibilityChecking">Loader-Kompatibilität wird geprüft...</sys:String>
+    <sys:String x:Key="LoadersCompatibilityVerified">Loader-Kompatibilität wurde geprüft.</sys:String>
+    <sys:String x:Key="LoadersCompatibilityUnknown">Loader-Kataloge konnten nicht geprüft werden. Kompatibilität ist unbestätigt.</sys:String>
     <sys:String x:Key="PlayButton">INSTALLIEREN</sys:String>
     <sys:String x:Key="InstallButton">INSTALLIEREN</sys:String>
     <sys:String x:Key="PrepareModpack">Erstelle dein erstes Modpack!</sys:String>

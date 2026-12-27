@@ -63,8 +63,11 @@ namespace OLBINOS.Laun4.Services
 
         private static async Task<bool> CheckNeoForgeAsync(string mcVersion)
         {
+            // NeoForge 1.20.1 is published under the legacy "forge" Maven
+            // artifact, while 1.20.2+ uses the "neoforge" artifact.
+            string artifact = mcVersion == "1.20.1" ? "forge" : "neoforge";
             string xml = await Http.GetStringAsync(
-                "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml");
+                $"https://maven.neoforged.net/releases/net/neoforged/{artifact}/maven-metadata.xml");
 
             XDocument document = XDocument.Parse(xml);
             string prefix = GetNeoForgeVersionPrefix(mcVersion);

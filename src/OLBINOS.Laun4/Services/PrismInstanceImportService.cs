@@ -187,7 +187,7 @@ namespace OLBINOS.Laun4.Services
 
         private static string ReadConfigValue(string config, string key)
         {
-            foreach (string line in config.Split(new[] { '\\r', '\\n' },
+            foreach (string line in config.Split(new[] { '\r', '\n' },
                          StringSplitOptions.RemoveEmptyEntries))
             {
                 int separator = line.IndexOf('=');

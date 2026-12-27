@@ -126,9 +126,11 @@ namespace OLBINOS.Laun4.Services
                 string.Equals(sourceRoot, destinationRoot, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Import destination must be separate from the source instance.");
 
-            Directory.CreateDirectory(destinationRoot);
-            CopyDirectory(sourceRoot, destinationRoot, isRoot: true);
-            return Task.CompletedTask;
+            return Task.Run(() =>
+            {
+                Directory.CreateDirectory(destinationRoot);
+                CopyDirectory(sourceRoot, destinationRoot, isRoot: true);
+            });
         }
 
         private static void CopyDirectory(string source, string destination, bool isRoot)

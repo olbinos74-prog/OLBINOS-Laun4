@@ -28,6 +28,11 @@
     <sys:String x:Key="InstanceCardDetails">Minecraft: {0}  |  Загрузчик: {1}</sys:String>
     <sys:String x:Key="SelectInstance">ВЫБРАТЬ СБОРКУ</sys:String>
     <sys:String x:Key="InstanceSelected">ВЫБРАНА</sys:String>
+    <sys:String x:Key="ChangeInstanceIcon">ИЗМЕНИТЬ ЗНАЧОК</sys:String>
+    <sys:String x:Key="ChooseInstanceIcon">Выберите изображение для сборки</sys:String>
+    <sys:String x:Key="InstanceIconTooLarge">Файл изображения должен быть меньше 15 МБ.</sys:String>
+    <sys:String x:Key="InstanceIconError">Не удалось установить изображение.</sys:String>
+    <sys:String x:Key="InstanceIconErrorTitle">Изображение сборки</sys:String>
 
     <!-- ГЛАВНАЯ СТРАНИЦА -->
     <sys:String x:Key="WelcomeTitle">Добро пожаловать!</sys:String>

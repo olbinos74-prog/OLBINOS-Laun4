@@ -1664,13 +1664,14 @@ namespace OLBINOS.Laun4
         {
             try
             {
-                string gameDirectory = string.IsNullOrWhiteSpace(instance.GameDirectory)
-                    ? Path.Combine(instance.Directory, ".minecraft")
-                    : instance.GameDirectory;
-                Directory.CreateDirectory(Path.Combine(gameDirectory, "mods"));
+                if (!Directory.Exists(instance.Directory))
+                {
+                    throw new DirectoryNotFoundException("Папка экземпляра не найдена.");
+                }
+
                 Process.Start(new ProcessStartInfo
                 {
-                    FileName = gameDirectory,
+                    FileName = instance.Directory,
                     UseShellExecute = true
                 });
             }

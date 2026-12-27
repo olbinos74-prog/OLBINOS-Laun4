@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Diagnostics;
 using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -184,6 +185,9 @@ namespace OLBINOS.Laun4
             {
                 LanguageService.ChangeLanguage(language);
                 UpdateVersionStatusText();
+                UpdateInstalledVersionsText();
+                if (InstalledInstancesComboBox.SelectedItem is InstalledMinecraftInstance selected)
+                    ShowSelectedInstanceDetails(selected);
             }
         }
 
@@ -992,9 +996,7 @@ namespace OLBINOS.Laun4
                 };
                 Button select = new Button
                 {
-                    Content = GetLanguageText(
-                        instance.Id == _selectedInstanceId
-                            ? "InstanceSelected" : "SelectInstance"),
+                    Content = GetLanguageText("OpenInstanceFolder"),
                     Tag = instance.Id,
                     Background = new System.Windows.Media.SolidColorBrush(
                         System.Windows.Media.Color.FromRgb(41, 70, 72)),
@@ -1005,7 +1007,11 @@ namespace OLBINOS.Laun4
                     HorizontalAlignment = HorizontalAlignment.Stretch,
                     Cursor = System.Windows.Input.Cursors.Hand
                 };
-                select.Click += InstanceCardSelect_Click;
+                select.Click += (_, _) =>
+                {
+                    SelectInstance(instance.Id);
+                    OpenInstanceFolder(instance);
+                };
 
                 // Single click selects this instance; double click is reserved
                 // for launching this exact instance once the launch engine is connected.
@@ -1030,6 +1036,12 @@ namespace OLBINOS.Laun4
                     Tag = instance.Id
                 };
                 selectMenuItem.Click += InstanceCardSelect_Click;
+                MenuItem openFolderMenuItem = new MenuItem
+                {
+                    Header = GetLanguageText("OpenInstanceFolder"),
+                    Tag = instance.Id
+                };
+                openFolderMenuItem.Click += (_, _) => OpenInstanceFolder(instance);
                 MenuItem changeMenuItem = new MenuItem
                 {
                     Header = GetLanguageText("ChangeInstanceIcon"),
@@ -1037,6 +1049,7 @@ namespace OLBINOS.Laun4
                 };
                 changeMenuItem.Click += ChangeInstanceIcon_Click;
                 iconMenu.Items.Add(selectMenuItem);
+                iconMenu.Items.Add(openFolderMenuItem);
                 iconMenu.Items.Add(changeMenuItem);
                 iconFrame.ContextMenu = iconMenu;
 
@@ -1172,6 +1185,28 @@ namespace OLBINOS.Laun4
             }
 
             UpdateInstalledInstanceCards();
+        }
+
+        private void OpenInstanceFolder(InstalledMinecraftInstance instance)
+        {
+            try
+            {
+                string gameDirectory = Path.Combine(instance.Directory, ".minecraft");
+                Directory.CreateDirectory(Path.Combine(gameDirectory, "mods"));
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = gameDirectory,
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    GetLanguageText("OpenInstanceFolderError") + "\n\n" + ex.Message,
+                    GetLanguageText("InstanceIconErrorTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
         }
 
         private void ShowLaunchNotReady(InstalledMinecraftInstance instance)

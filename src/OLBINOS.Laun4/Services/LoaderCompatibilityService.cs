@@ -53,16 +53,20 @@ namespace OLBINOS.Laun4.Services
 
             foreach (var item in promos.EnumerateObject())
             {
-                string prefix = mc + "-";
-                if (!item.Name.StartsWith(prefix, StringComparison.Ordinal)) continue;
-                string build = item.Name.Substring(prefix.Length);
-                if (build.EndsWith("-latest", StringComparison.Ordinal) ||
-                    build.EndsWith("-recommended", StringComparison.Ordinal))
+                if (!item.Name.StartsWith(mc + "-", StringComparison.Ordinal) ||
+                    item.Value.ValueKind != JsonValueKind.String)
+                    continue;
+
+                string forgeVersion = item.Value.GetString() ?? "";
+                if (string.IsNullOrWhiteSpace(forgeVersion))
+                    continue;
+
+                result.Add(new LoaderOption
                 {
-                    string kind = build.EndsWith("-latest", StringComparison.Ordinal) ? "-latest" : "-recommended";
-                    string forgeVersion = build.Substring(0, build.Length - kind.Length);
-                    result.Add(new LoaderOption { Engine = "Forge", Version = forgeVersion, DisplayName = "Forge — " + forgeVersion });
-                }
+                    Engine = "Forge",
+                    Version = forgeVersion,
+                    DisplayName = "Forge — " + forgeVersion
+                });
             }
             return result.GroupBy(x => x.Version).Select(g => g.First())
                 .OrderByDescending(x => x.Version, StringComparer.Ordinal).ToList();
@@ -87,7 +91,7 @@ namespace OLBINOS.Laun4.Services
             if (p.Length < 3 || !int.TryParse(p[0], out int major) ||
                 !int.TryParse(p[1], out int minor) || !int.TryParse(p[2], out int patch) || major != 1)
                 return "";
-            if (minor == 20 && patch == 1) return "47.1.";
+            if (minor == 20 && patch == 1) return "1.20.1-47.1.";
             if (minor == 20) return "20." + patch + ".";
             if (minor >= 21) return "21." + patch + ".";
             return "";

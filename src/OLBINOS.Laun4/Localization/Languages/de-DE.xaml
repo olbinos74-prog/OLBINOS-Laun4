@@ -24,7 +24,7 @@
     <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Loader: {1}  |  ID: {2}</sys:String>
     <sys:String x:Key="InstalledVersionsHeading">INSTALLIERTE VERSIONEN</sys:String>
     <sys:String x:Key="InstancesPageTitle">MEINE INSTANZEN</sys:String>
-    <sys:String x:Key="InstancesPageSubtitle">Hier findest du alle installierten Minecraft-Instanzen. Wähle eine aus, um sie zu aktivieren.</sys:String>
+    <sys:String x:Key="InstancesPageSubtitle">Klicke mit der rechten Maustaste auf das Instanzsymbol, um es anzupassen.</sys:String>
     <sys:String x:Key="InstanceCardDetails">Minecraft: {0}  |  Loader: {1}</sys:String>
     <sys:String x:Key="SelectInstance">INSTANZ AUSWÄHLEN</sys:String>
     <sys:String x:Key="OpenInstanceFolder">INSTANZORDNER ÖFFNEN</sys:String>

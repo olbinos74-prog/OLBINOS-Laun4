@@ -69,8 +69,33 @@ namespace OLBINOS.Laun4.Services
                         name = version;
                     if (string.IsNullOrWhiteSpace(loader))
                         loader = "Vanilla";
+
                     if (string.IsNullOrWhiteSpace(gameDirectory))
+                    {
                         gameDirectory = Path.Combine(directory, ".minecraft");
+                    }
+                    else
+                    {
+                        try
+                        {
+                            gameDirectory = Path.GetFullPath(gameDirectory, directory);
+                        }
+                        catch (ArgumentException)
+                        {
+                            // Ignore an invalid game path without hiding other instances.
+                            continue;
+                        }
+                        catch (NotSupportedException)
+                        {
+                            // Ignore an invalid game path without hiding other instances.
+                            continue;
+                        }
+                        catch (PathTooLongException)
+                        {
+                            // Ignore an invalid game path without hiding other instances.
+                            continue;
+                        }
+                    }
 
                     string iconPath = Directory.GetFiles(directory, "instance-icon.*")
                         .FirstOrDefault() ?? "";

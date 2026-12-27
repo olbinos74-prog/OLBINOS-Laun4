@@ -394,7 +394,7 @@
                 <StackPanel x:Name="MainContentPanel"
                             VerticalAlignment="Center"
                             HorizontalAlignment="Center"
-                            Width="440"
+                            Width="560"
                             MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
                             Margin="0,20,0,20">
 
@@ -421,18 +421,40 @@
                                 HorizontalAlignment="Center"
                                 TextAlignment="Center"
                                 Margin="0,12,0,20"/>
-                            <TextBlock
-                                Text="{DynamicResource SelectVersion}"
-                                Foreground="White" FontSize="17"
-                                FontWeight="SemiBold"
-                                HorizontalAlignment="Center"
-                                Margin="0,0,0,12"/>
-
-                            <ComboBox x:Name="VersionComboBox"
-                                      Height="46"
-                                      IsEnabled="False"
-                                      IsEditable="False"
-                                      IsReadOnly="True"/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{DynamicResource SelectVersion}"
+                                               Foreground="White" FontSize="15"
+                                               FontWeight="SemiBold"
+                                               Margin="0,0,0,8"/>
+                                    <ComboBox x:Name="VersionComboBox"
+                                              Height="46"
+                                              IsEnabled="False"
+                                              IsEditable="False"
+                                              IsReadOnly="True"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{DynamicResource SelectEngine}"
+                                               Foreground="White" FontSize="15"
+                                               FontWeight="SemiBold"
+                                               Margin="0,0,0,8"/>
+                                    <ComboBox x:Name="EngineComboBox"
+                                              Height="46"
+                                              SelectedIndex="0"
+                                              SelectionChanged="EngineComboBox_SelectionChanged">
+                                        <ComboBoxItem Content="{DynamicResource EngineVanilla}" Tag="Vanilla"/>
+                                        <ComboBoxItem Content="{DynamicResource EngineForge}" Tag="Forge"/>
+                                        <ComboBoxItem Content="{DynamicResource EngineNeoForge}" Tag="NeoForge"/>
+                                        <ComboBoxItem Content="{DynamicResource EngineFabric}" Tag="Fabric"/>
+                                        <ComboBoxItem Content="{DynamicResource EngineQuilt}" Tag="Quilt"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Grid>
 
                             <TextBlock x:Name="VersionStatusText"
                                        Text="{DynamicResource VersionWaiting}"

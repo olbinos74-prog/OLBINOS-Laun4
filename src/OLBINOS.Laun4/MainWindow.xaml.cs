@@ -1007,29 +1007,18 @@ namespace OLBINOS.Laun4
                 };
                 select.Click += InstanceCardSelect_Click;
 
-                // A short delay distinguishes a single click (change icon)
-                // from a double click (reserved for launching the instance).
-                DispatcherTimer iconClickTimer = new DispatcherTimer
-                {
-                    Interval = TimeSpan.FromMilliseconds(280)
-                };
-                iconClickTimer.Tick += (_, _) =>
-                {
-                    iconClickTimer.Stop();
-                    ChangeInstanceIcon(instance.Id);
-                };
+                // Single click selects this instance; double click is reserved
+                // for launching this exact instance once the launch engine is connected.
                 iconFrame.MouseLeftButtonDown += (_, e) =>
                 {
                     if (e.ClickCount == 2)
                     {
-                        iconClickTimer.Stop();
                         ShowLaunchNotReady(instance);
                         e.Handled = true;
                     }
                     else
                     {
-                        iconClickTimer.Stop();
-                        iconClickTimer.Start();
+                        SelectInstance(instance.Id);
                         e.Handled = true;
                     }
                 };

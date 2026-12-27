@@ -55,6 +55,19 @@ jobs:
           if (-not $found) { throw "Logo.png is missing from compiled WPF resources or is not a valid PNG." }
           Write-Host "Verified: Logo.png is embedded in WPF resources."
           
+      - name: Проверка списка независимых сборок
+        shell: pwsh
+        run: |
+          $window = Get-Content "src/OLBINOS.Laun4/MainWindow.xaml" -Raw
+          $code = Get-Content "src/OLBINOS.Laun4/MainWindow.xaml.cs" -Raw
+          if ($window -notmatch 'x:Name="InstalledInstancesComboBox"' -or $window -notmatch 'SelectionChanged="InstalledInstancesComboBox_SelectionChanged"') { throw "Installed instance selector is missing its event hookup." }
+          if ($code -notmatch 'private void UpdateInstalledVersionsText\(' -or $code -notmatch 'private void ShowSelectedInstanceDetails\(') { throw "Installed instance list or selection details implementation is missing." }
+          foreach ($language in @("ru-RU", "en-US", "de-DE")) {
+            $dictionary = Get-Content "src/OLBINOS.Laun4/Localization/Languages/$language.xaml" -Raw
+            if ($dictionary -notmatch 'x:Key="NoInstalledInstances"' -or $dictionary -notmatch 'x:Key="InstanceDetailsFormat"') { throw "Instance labels are missing from $language localization." }
+          }
+          Write-Host "Verified: selectable instance list and RU/EN/DE labels are present."
+
       - name: Сохранение EXE
         uses: actions/upload-artifact@v4
         with:

@@ -65,4 +65,5 @@
     <sys:String x:Key="LanguageEnglish">🇬🇧 English</sys:String>
     <sys:String x:Key="LanguageGerman">🇩🇪 Deutsch</sys:String>
 
+    <sys:String x:Key="InstanceLaunchNotReady">Der Spielstart für Instanzen ist noch nicht angebunden. Der Doppelklick wird erkannt; der Start folgt nach der Einrichtung der Java- und Startparameter je Instanz.</sys:String>
 </ResourceDictionary>

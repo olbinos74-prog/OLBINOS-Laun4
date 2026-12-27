@@ -173,7 +173,7 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="255"/>
+            <ColumnDefinition x:Name="SidebarColumn" Width="255"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 

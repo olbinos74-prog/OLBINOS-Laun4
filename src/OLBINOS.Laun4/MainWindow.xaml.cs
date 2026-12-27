@@ -87,13 +87,20 @@ namespace OLBINOS.Laun4
                 return;
 
             double windowWidth = ActualWidth > 0 ? ActualWidth : 1200;
-            // Keep the layout proportional without letting labels become unusably narrow.
-            double scale = Math.Clamp(windowWidth / 1200.0, 0.85, 1.0);
+            double windowHeight = ActualHeight > 0 ? ActualHeight : 760;
 
-            SidebarColumn.Width = new GridLength(255 * scale);
-            BrandLogoImage.Width = 153 * scale;
-            BrandLogoImage.Height = 102 * scale;
-            MainContentPanel.Width = 440 * scale;
+            // Horizontal resizing controls the sidebar/content width.
+            // Vertical resizing also scales the logo and central content.
+            double widthScale = Math.Clamp(windowWidth / 1200.0, 0.85, 1.0);
+            double heightScale = Math.Clamp(windowHeight / 760.0, 0.75, 1.0);
+            double contentScale = Math.Min(widthScale, heightScale);
+
+            SidebarColumn.Width = new GridLength(255 * widthScale);
+            BrandLogoImage.Width = 153 * contentScale;
+            BrandLogoImage.Height = 102 * contentScale;
+            MainContentPanel.Width = 440 * widthScale;
+            MainContentPanel.LayoutTransform = new System.Windows.Media.ScaleTransform(
+                contentScale, contentScale);
         }
 
         private void UpdateVersionStatusText()

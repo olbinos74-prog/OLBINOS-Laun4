@@ -39,10 +39,14 @@ jobs:
               $enumerator = $reader.GetEnumerator()
               while ($enumerator.MoveNext()) {
                 if ([string]$enumerator.Key -ieq "assets/images/olbinos-launcher-logo.jpg") {
-                  $stream = [System.IO.MemoryStream]::new()
-                  $bytes = [byte[]]$enumerator.Value
-                  if ($bytes.Length -gt 3 -and $bytes[0] -eq 255 -and $bytes[1] -eq 216 -and $bytes[2] -eq 255) {
-                    $found = $true
+                  $resourceStream = $enumerator.Value
+                  if ($resourceStream -is [System.IO.Stream]) {
+                    $first = $resourceStream.ReadByte()
+                    $second = $resourceStream.ReadByte()
+                    $third = $resourceStream.ReadByte()
+                    if ($first -eq 255 -and $second -eq 216 -and $third -eq 255) {
+                      $found = $true
+                    }
                   }
                 }
               }

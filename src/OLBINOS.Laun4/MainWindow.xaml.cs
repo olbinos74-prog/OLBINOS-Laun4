@@ -48,6 +48,7 @@ namespace OLBINOS.Laun4
                 VersionComboBox_SelectionChanged;
 
             CreateInstallationControls();
+            UpdateResponsiveLayout();
         }
 
         private string GetLanguageText(string key)
@@ -72,6 +73,24 @@ namespace OLBINOS.Laun4
             InstalledInstancesComboBox.DisplayMemberPath =
                 nameof(InstalledMinecraftInstance.DisplayName);
             UpdateInstalledVersionsText();
+        }
+
+        private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            UpdateResponsiveLayout();
+        }
+
+        private void UpdateResponsiveLayout()
+        {
+            if (BrandLogoImage == null || MainContentPanel == null)
+                return;
+
+            double windowWidth = ActualWidth > 0 ? ActualWidth : 1200;
+            double scale = Math.Clamp(windowWidth / 1200.0, 0.75, 1.0);
+
+            BrandLogoImage.Width = 153 * scale;
+            BrandLogoImage.Height = 102 * scale;
+            MainContentPanel.Width = 440 * scale;
         }
 
         private void UpdateVersionStatusText()
@@ -107,6 +126,7 @@ namespace OLBINOS.Laun4
                 _languageSelectorReady = true;
             }
 
+            UpdateResponsiveLayout();
             await LoadMinecraftVersionsAsync();
         }
 

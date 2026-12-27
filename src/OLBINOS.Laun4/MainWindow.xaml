@@ -319,6 +319,18 @@
                                 FontSize="13"
                                 FontWeight="Bold"
                                 Margin="0,22,0,8"/>
+                            <ComboBox x:Name="InstalledInstancesComboBox"
+                                      Height="42"
+                                      IsEnabled="False"
+                                      IsEditable="False"
+                                      SelectionChanged="InstalledInstancesComboBox_SelectionChanged"/>
+                            <TextBlock x:Name="SelectedInstanceDetailsText"
+                                       Text="{DynamicResource NoInstalledInstances}"
+                                       Foreground="#A0BDB8"
+                                       FontSize="11"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       Margin="0,8,0,0"/>
                         </StackPanel>
                     </Border>
 

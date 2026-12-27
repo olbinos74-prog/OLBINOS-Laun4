@@ -179,7 +179,7 @@
         <Border Grid.Column="0" Background="#203638">
             <DockPanel LastChildFill="False">
                 <StackPanel DockPanel.Dock="Top" Margin="12,18,12,16">
-                    <Image Source="pack://application:,,,/Assets/olbinos-launcher-logo.jpg"
+                    <Image Source="pack://application:,,,/Assets/Images/olbinos-launcher-logo.jpg"
                            Width="220" Height="147"
                            Stretch="Uniform"
                            HorizontalAlignment="Center"/>

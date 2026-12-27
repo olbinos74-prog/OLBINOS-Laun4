@@ -94,5 +94,10 @@
     <sys:String x:Key="DuplicateNameSuffix"> (копия)</sys:String>
     <sys:String x:Key="DuplicateInstanceSuccess">Рабочий дубликат сборки успешно создан.</sys:String>
     <sys:String x:Key="DuplicateInstanceError">Не удалось создать дубликат сборки.</sys:String>
+    <!-- Instance deletion -->
+    <sys:String x:Key="DeleteInstance">УДАЛИТЬ СБОРКУ</sys:String>
+    <sys:String x:Key="DeleteInstanceConfirm">Отправить сборку «{0}» в корзину Windows? Её файлы можно будет восстановить из корзины.</sys:String>
+    <sys:String x:Key="DeleteInstanceBusy">Дождись завершения копирования этой сборки.</sys:String>
+    <sys:String x:Key="DeleteInstanceError">Не удалось отправить сборку в корзину.</sys:String>
 </ResourceDictionary>
 

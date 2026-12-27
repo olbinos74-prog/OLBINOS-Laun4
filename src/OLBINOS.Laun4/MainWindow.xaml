@@ -442,30 +442,21 @@
                                        TextAlignment="Center"
                                        Margin="0,8,0,0"/>
 
-                            <TextBlock
-                                Text="{DynamicResource InstalledVersionsHeading}"
-                                Foreground="#A5E8D4"
-                                FontSize="13"
-                                FontWeight="Bold"
-                                Margin="0,22,0,8"/>
-                            <ComboBox x:Name="InstalledInstancesComboBox"
-                                      Height="42"
-                                      IsEnabled="False"
-                                      IsEditable="False"
-                                      SelectionChanged="InstalledInstancesComboBox_SelectionChanged"/>
-                            <TextBlock x:Name="SelectedInstanceDetailsText"
-                                       Text="{DynamicResource NoInstalledInstances}"
-                                       Foreground="#A0BDB8"
-                                       FontSize="11"
-                                       TextWrapping="Wrap"
-                                       TextAlignment="Center"
-                                       Margin="0,8,0,0"/>
+                            <!-- Hidden compatibility controls; installed instances live on their own page. -->
+                            <StackPanel Visibility="Collapsed">
+                                <ComboBox x:Name="InstalledInstancesComboBox"
+                                          IsEnabled="False"
+                                          IsEditable="False"
+                                          SelectionChanged="InstalledInstancesComboBox_SelectionChanged"/>
+                                <TextBlock x:Name="SelectedInstanceDetailsText"
+                                           Text="{DynamicResource NoInstalledInstances}"/>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
 
                     <!-- ИСПОЛЬЗУЕМ СУЩЕСТВУЮЩУЮ КНОПКУ -->
                     <Button x:Name="PlayButton"
-                            Content="{DynamicResource PlayButton}"
+                            Content="{DynamicResource InstallButton}"
                             Width="240"
                             Height="54"
                             IsEnabled="False"

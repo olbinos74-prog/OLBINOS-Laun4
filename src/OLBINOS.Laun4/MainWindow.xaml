@@ -6,7 +6,8 @@
         MinHeight="480" MinWidth="780"
         WindowStartupLocation="CenterScreen"
         Background="#171F22"
-        Loaded="Window_Loaded">
+        Loaded="Window_Loaded"
+        SizeChanged="Window_SizeChanged">
 
     <Window.Resources>
         <SolidColorBrush x:Key="AccentColor" Color="#42CDB5"/>
@@ -181,8 +182,9 @@
                           HorizontalScrollBarVisibility="Disabled">
                 <DockPanel LastChildFill="False">
                 <StackPanel DockPanel.Dock="Top" Margin="12,25,12,20">
-                    <Image Source="pack://application:,,,/OLBINOS-Laun4;component/Assets/Images/Logo.png"
-                           Width="180" Height="120"
+                    <Image x:Name="BrandLogoImage"
+                           Source="pack://application:,,,/OLBINOS-Laun4;component/Assets/Images/Logo.png"
+                           Width="153" Height="102"
                            Stretch="Uniform"
                            HorizontalAlignment="Center"/>
                     <TextBlock Text="OLBINOS-Laun4" FontSize="22"
@@ -267,14 +269,15 @@
             <ScrollViewer Grid.Row="1"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
-                <StackPanel VerticalAlignment="Center"
+                <StackPanel x:Name="MainContentPanel"
+                            VerticalAlignment="Center"
                             HorizontalAlignment="Center"
-                            Width="500"
+                            Width="440"
                             MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
                             Margin="0,20,0,20">
 
                     <TextBlock Text="OLBINOS-Laun4"
-                               FontSize="36" FontWeight="Bold"
+                               FontSize="32" FontWeight="Bold"
                                Foreground="#42CDB5"
                                HorizontalAlignment="Center"/>
                     <TextBlock Text="{DynamicResource LauncherSubtitle}"

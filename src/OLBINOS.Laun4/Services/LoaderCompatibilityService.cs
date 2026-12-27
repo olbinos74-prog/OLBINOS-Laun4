@@ -94,8 +94,8 @@ namespace OLBINOS.Laun4.Services
             }
 
             if (major == 1 && minor >= 21 &&
-                int.TryParse(parts[2], out int patch))
-                return "21." + patch + ".";
+                int.TryParse(parts[2], out int neoForgePatch))
+                return "21." + neoForgePatch + ".";
 
             return "";
         }

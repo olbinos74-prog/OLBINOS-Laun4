@@ -50,6 +50,9 @@
     <sys:String x:Key="EngineQuilt">Quilt</sys:String>
     <sys:String x:Key="EngineInstallerComingSoon">Installation for this loader is not connected yet. Vanilla installation is currently available.</sys:String>
     <sys:String x:Key="EngineInstallerTitle">Minecraft loader</sys:String>
+    <sys:String x:Key="LoadersCompatibilityChecking">Checking loader compatibility...</sys:String>
+    <sys:String x:Key="LoadersCompatibilityVerified">Loader compatibility checked.</sys:String>
+    <sys:String x:Key="LoadersCompatibilityUnknown">Could not verify loader catalogs. Compatibility is unconfirmed.</sys:String>
     <sys:String x:Key="PlayButton">INSTALL</sys:String>
     <sys:String x:Key="InstallButton">INSTALL</sys:String>
     <sys:String x:Key="PrepareModpack">Prepare your first modpack!</sys:String>

@@ -35,6 +35,8 @@ namespace OLBINOS.Laun4.Services
                 return instances;
             }
 
+            var knownIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
             foreach (string directory in directories)
             {
                 string metadataPath = Path.Combine(directory, "instance.json");
@@ -58,6 +60,8 @@ namespace OLBINOS.Laun4.Services
 
                     if (string.IsNullOrWhiteSpace(id))
                         id = Path.GetFileName(directory);
+                    if (!knownIds.Add(id))
+                        continue;
                     if (string.IsNullOrWhiteSpace(version))
                         version = name;
                     if (string.IsNullOrWhiteSpace(name))

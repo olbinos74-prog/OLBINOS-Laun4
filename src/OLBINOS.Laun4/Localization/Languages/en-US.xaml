@@ -65,5 +65,6 @@
     <sys:String x:Key="LanguageEnglish">🇬🇧 English</sys:String>
     <sys:String x:Key="LanguageGerman">🇩🇪 Deutsch</sys:String>
 
+    <sys:String x:Key="InstanceLaunchNotReady">Game launching for instances is not connected yet. The double-click is detected, but launching will be added after the per-instance Java and launch settings are implemented.</sys:String>
 </ResourceDictionary>
 

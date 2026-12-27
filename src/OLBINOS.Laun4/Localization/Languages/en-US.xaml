@@ -28,6 +28,11 @@
     <sys:String x:Key="InstanceCardDetails">Minecraft: {0}  |  Loader: {1}</sys:String>
     <sys:String x:Key="SelectInstance">SELECT INSTANCE</sys:String>
     <sys:String x:Key="InstanceSelected">SELECTED</sys:String>
+    <sys:String x:Key="ChangeInstanceIcon">CHANGE ICON</sys:String>
+    <sys:String x:Key="ChooseInstanceIcon">Choose an image for this instance</sys:String>
+    <sys:String x:Key="InstanceIconTooLarge">The image file must be smaller than 15 MB.</sys:String>
+    <sys:String x:Key="InstanceIconError">The image could not be applied.</sys:String>
+    <sys:String x:Key="InstanceIconErrorTitle">Instance image</sys:String>
 
     <!-- ГЛАВНАЯ СТРАНИЦА -->
     <sys:String x:Key="WelcomeTitle">Welcome!</sys:String>

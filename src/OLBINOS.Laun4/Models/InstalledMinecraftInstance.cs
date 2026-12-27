@@ -10,6 +10,7 @@ namespace OLBINOS.Laun4.Models
         public string Name { get; set; } = "";
         public string MinecraftVersion { get; set; } = "";
         public string Loader { get; set; } = "";
+        public string LoaderVersion { get; set; } = "";
         public string LaunchVersion { get; set; } = "";
         public string GameDirectory { get; set; } = "";
         public string DisplayName { get; set; } = "";

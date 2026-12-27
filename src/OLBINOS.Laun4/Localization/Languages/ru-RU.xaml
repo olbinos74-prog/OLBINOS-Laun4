@@ -41,7 +41,15 @@
     <sys:String x:Key="WelcomeSubtitle">Пришло время отправиться в новое приключение.</sys:String>
     <sys:String x:Key="LauncherSubtitle">MINECRAFT LAUNCHER</sys:String>
     <sys:String x:Key="AdventureTitle">ТВОЁ ПРИКЛЮЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ</sys:String>
-    <sys:String x:Key="SelectVersion">Выбери свою версию Minecraft</sys:String>
+    <sys:String x:Key="SelectVersion">ВЕРСИЯ MINECRAFT</sys:String>
+    <sys:String x:Key="SelectEngine">ДВИЖОК / ЗАГРУЗЧИК</sys:String>
+    <sys:String x:Key="EngineVanilla">Vanilla — чистая игра</sys:String>
+    <sys:String x:Key="EngineForge">Forge</sys:String>
+    <sys:String x:Key="EngineNeoForge">NeoForge</sys:String>
+    <sys:String x:Key="EngineFabric">Fabric</sys:String>
+    <sys:String x:Key="EngineQuilt">Quilt</sys:String>
+    <sys:String x:Key="EngineInstallerComingSoon">Установка этого загрузчика пока не подключена. Сейчас доступна установка Vanilla.</sys:String>
+    <sys:String x:Key="EngineInstallerTitle">Загрузчик Minecraft</sys:String>
     <sys:String x:Key="PlayButton">УСТАНОВИТЬ</sys:String>
     <sys:String x:Key="InstallButton">УСТАНОВИТЬ</sys:String>
     <sys:String x:Key="PrepareModpack">Подготовь свою первую сборку!</sys:String>

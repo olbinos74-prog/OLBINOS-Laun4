@@ -87,4 +87,11 @@
     <sys:String x:Key="RenameInstanceError">Der neue Instanzname konnte nicht gespeichert werden.</sys:String>
     <sys:String x:Key="Save">Speichern</sys:String>
     <sys:String x:Key="Cancel">Abbrechen</sys:String>
+    <!-- Instance duplication -->
+    <sys:String x:Key="DuplicateInstance">DUPLIKAT ERSTELLEN</sys:String>
+    <sys:String x:Key="DuplicateInstanceTitle">Instanz duplizieren</sys:String>
+    <sys:String x:Key="DuplicateInstancePrompt">Gib einen Namen für die neue unabhängige Instanz ein:</sys:String>
+    <sys:String x:Key="DuplicateNameSuffix"> (Kopie)</sys:String>
+    <sys:String x:Key="DuplicateInstanceSuccess">Die unabhängige Instanz wurde erfolgreich dupliziert.</sys:String>
+    <sys:String x:Key="DuplicateInstanceError">Die Instanz konnte nicht dupliziert werden.</sys:String>
 </ResourceDictionary>

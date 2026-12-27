@@ -1835,17 +1835,59 @@ namespace OLBINOS.Laun4
 
         private async void ImportLocalMinecraft_Click(object sender, RoutedEventArgs e)
         {
+            // Открываем стандартную папку Minecraft, но принимаем также
+            // папку отдельной версии или каталог versions.
+            string defaultMinecraft = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                ".minecraft");
             var picker = new Microsoft.Win32.OpenFolderDialog
             {
                 Title = GetLanguageText("ImportMinecraftFolderTitle"),
-                Multiselect = false
+                Multiselect = false,
+                InitialDirectory = Directory.Exists(defaultMinecraft)
+                    ? defaultMinecraft
+                    : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
             };
 
             if (picker.ShowDialog(this) != true)
                 return;
 
-            string gameDirectory = Path.GetFullPath(picker.FolderName);
+            string selectedDirectory = Path.GetFullPath(picker.FolderName);
+            string gameDirectory = selectedDirectory;
             string versionsDirectory = Path.Combine(gameDirectory, "versions");
+            string[] selectedVersionFolders = Array.Empty<string>();
+
+            // Пользователь мог выбрать непосредственно папку versions.
+            if (string.Equals(Path.GetFileName(selectedDirectory), "versions",
+                    StringComparison.OrdinalIgnoreCase) &&
+                Directory.Exists(selectedDirectory))
+            {
+                gameDirectory = Directory.GetParent(selectedDirectory)?.FullName
+                    ?? selectedDirectory;
+                versionsDirectory = selectedDirectory;
+            }
+            // Или одну конкретную папку версии с её JSON-файлом.
+            else if (File.Exists(Path.Combine(selectedDirectory,
+                         Path.GetFileName(selectedDirectory) + ".json")) &&
+                     string.Equals(Path.GetFileName(
+                         Directory.GetParent(selectedDirectory)?.FullName ?? ""),
+                         "versions", StringComparison.OrdinalIgnoreCase))
+            {
+                versionsDirectory = Directory.GetParent(selectedDirectory)!.FullName;
+                gameDirectory = Directory.GetParent(versionsDirectory)!.FullName;
+                selectedVersionFolders = new[] { selectedDirectory };
+            }
+            // Или корень лаунчера, внутри которого лежит .minecraft.
+            else if (!Directory.Exists(versionsDirectory))
+            {
+                string nestedMinecraft = Path.Combine(selectedDirectory, ".minecraft");
+                if (Directory.Exists(Path.Combine(nestedMinecraft, "versions")))
+                {
+                    gameDirectory = nestedMinecraft;
+                    versionsDirectory = Path.Combine(gameDirectory, "versions");
+                }
+            }
+
             if (!Directory.Exists(versionsDirectory))
             {
                 MessageBox.Show(
@@ -1860,7 +1902,12 @@ namespace OLBINOS.Laun4
             try
             {
                 UpdateInstalledVersionsText();
-                foreach (string versionDirectory in Directory.GetDirectories(versionsDirectory))
+                IEnumerable<string> versionDirectories =
+                    selectedVersionFolders.Length > 0
+                        ? selectedVersionFolders
+                        : Directory.GetDirectories(versionsDirectory);
+
+                foreach (string versionDirectory in versionDirectories)
                 {
                     string profileName = Path.GetFileName(versionDirectory);
                     string jsonPath = Path.Combine(versionDirectory, profileName + ".json");

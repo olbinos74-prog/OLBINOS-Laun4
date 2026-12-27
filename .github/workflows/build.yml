@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - main
+      - feature/launcher-localization
 
 permissions:
   contents: read

@@ -19,6 +19,9 @@
     <sys:String x:Key="NavJavaRam">⚙   Java and RAM</sys:String>
     <sys:String x:Key="NavSettings">⚙   Settings</sys:String>
 
+<sys:String x:Key="NavHistory">◷   Connection History</sys:String>
+    <sys:String x:Key="InstalledVersionsHeading">INSTALLED VERSIONS</sys:String>
+
     <!-- ГЛАВНАЯ СТРАНИЦА -->
     <sys:String x:Key="WelcomeTitle">Welcome!</sys:String>
     <sys:String x:Key="WelcomeSubtitle">It's time to start a new adventure.</sys:String>

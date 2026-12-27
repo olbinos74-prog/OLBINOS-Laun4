@@ -30,7 +30,8 @@ namespace OLBINOS.Laun4
         private readonly List<MinecraftVersion> _versions = new();
 
         private Button? _playButton;
-        private TextBlock? _installedVersionsText;
+        private bool _updatingInstalledInstances;
+        private readonly List<InstalledMinecraftInstance> _installedInstances = new();
 
         private string InstancesDirectory =>
             Path.Combine(
@@ -68,26 +69,8 @@ namespace OLBINOS.Laun4
             _playButton.IsEnabled = false;
             _playButton.Click += InstallButton_Click;
 
-            _installedVersionsText = new TextBlock
-            {
-                Foreground =
-                    System.Windows.Media.Brushes.LightGray,
-                FontSize = 11,
-                TextAlignment = TextAlignment.Center,
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, 10, 0, 0)
-            };
-
-            if (LogicalTreeHelper.GetParent(VersionStatusText)
-                is StackPanel panel)
-            {
-                int index = panel.Children.IndexOf(VersionStatusText);
-
-                if (index >= 0)
-                    panel.Children.Insert(
-                        index + 1, _installedVersionsText);
-            }
-
+            InstalledInstancesComboBox.DisplayMemberPath =
+                nameof(InstalledMinecraftInstance.DisplayName);
             UpdateInstalledVersionsText();
         }
 
@@ -874,75 +857,140 @@ namespace OLBINOS.Laun4
 
         private void UpdateInstalledVersionsText()
         {
-            if (_installedVersionsText == null)
+            if (InstalledInstancesComboBox == null)
                 return;
 
-            if (!Directory.Exists(InstancesDirectory))
+            _updatingInstalledInstances = true;
+            try
             {
-                _installedVersionsText.Text =
-                    "Установленных версий пока нет.";
-                return;
+                string? previousId =
+                    (InstalledInstancesComboBox.SelectedItem
+                        as InstalledMinecraftInstance)?.Id;
+
+                _installedInstances.Clear();
+
+                if (Directory.Exists(InstancesDirectory))
+                {
+                    foreach (string directory in
+                        Directory.GetDirectories(InstancesDirectory))
+                    {
+                        string metadataPath = Path.Combine(
+                            directory, "instance.json");
+
+                        if (!File.Exists(metadataPath))
+                            continue;
+
+                        try
+                        {
+                            using JsonDocument metadata =
+                                JsonDocument.Parse(
+                                    File.ReadAllText(metadataPath));
+
+                            JsonElement root = metadata.RootElement;
+                            string id = GetJsonString(root, "Id");
+                            string name = GetJsonString(root, "Name");
+                            string version = GetJsonString(root, "MinecraftVersion");
+                            string loader = GetJsonString(root, "Loader");
+
+                            if (string.IsNullOrWhiteSpace(id))
+                                id = Path.GetFileName(directory);
+                            if (string.IsNullOrWhiteSpace(version))
+                                version = name;
+                            if (string.IsNullOrWhiteSpace(name))
+                                name = version;
+                            if (string.IsNullOrWhiteSpace(loader))
+                                loader = "Vanilla";
+
+                            string shortId = id.Length > 6
+                                ? id[..6] : id;
+
+                            _installedInstances.Add(
+                                new InstalledMinecraftInstance
+                                {
+                                    Id = id,
+                                    Directory = directory,
+                                    Name = name,
+                                    MinecraftVersion = version,
+                                    Loader = loader,
+                                    DisplayName = $"{name}  ·  {shortId}"
+                                });
+                        }
+                        catch (JsonException)
+                        {
+                            // Пропускаем повреждённую запись, не затрагивая остальные сборки.
+                        }
+                        catch (IOException)
+                        {
+                            // Пропускаем запись, которую временно нельзя прочитать.
+                        }
+                    }
+                }
+
+                _installedInstances.Sort((a, b) =>
+                    StringComparer.CurrentCultureIgnoreCase.Compare(
+                        a.DisplayName, b.DisplayName));
+
+                InstalledInstancesComboBox.ItemsSource = null;
+                InstalledInstancesComboBox.ItemsSource = _installedInstances;
+
+                InstalledInstancesComboBox.IsEnabled =
+                    _installedInstances.Count > 0;
+
+                InstalledMinecraftInstance? selected =
+                    _installedInstances.FirstOrDefault(
+                        item => item.Id == previousId)
+                    ?? _installedInstances.FirstOrDefault();
+
+                InstalledInstancesComboBox.SelectedItem = selected;
+
+                if (selected == null)
+                {
+                    SelectedInstanceDetailsText.Text =
+                        GetLanguageText("NoInstalledInstances");
+                }
+                else
+                {
+                    ShowSelectedInstanceDetails(selected);
+                }
             }
-
-            var installed = new List<string>();
-
-            foreach (string directory in
-                Directory.GetDirectories(InstancesDirectory))
+            finally
             {
-                string metadataPath = Path.Combine(
-                    directory, "instance.json");
-
-                if (!File.Exists(metadataPath))
-                    continue;
-
-                try
-                {
-                    using JsonDocument metadata =
-                        JsonDocument.Parse(
-                            File.ReadAllText(metadataPath));
-
-                    JsonElement root = metadata.RootElement;
-                    string name = root.TryGetProperty(
-                        "Name", out JsonElement nameElement)
-                            ? nameElement.GetString() ?? ""
-                            : "";
-                    string minecraftVersion = root.TryGetProperty(
-                        "MinecraftVersion", out JsonElement versionElement)
-                            ? versionElement.GetString() ?? ""
-                            : "";
-                    string legacyId = root.TryGetProperty(
-                        "Id", out JsonElement idElement)
-                            ? idElement.GetString() ?? ""
-                            : "";
-
-                    string label = !string.IsNullOrWhiteSpace(name)
-                        ? name
-                        : !string.IsNullOrWhiteSpace(minecraftVersion)
-                            ? minecraftVersion
-                            : !string.IsNullOrWhiteSpace(legacyId)
-                                ? legacyId
-                                : Path.GetFileName(directory);
-
-                    installed.Add(label);
-                }
-                catch (JsonException)
-                {
-                    // Повреждённая запись не мешает отображать остальные сборки.
-                }
-                catch (IOException)
-                {
-                    // Пропускаем запись, которую временно нельзя прочитать.
-                }
+                _updatingInstalledInstances = false;
             }
-
-            installed.Sort(StringComparer.CurrentCultureIgnoreCase);
-
-            _installedVersionsText.Text =
-                installed.Count == 0
-                    ? "Установленных версий пока нет."
-                    : "Мои сборки: " +
-                      string.Join(", ", installed);
         }
+
+        private void InstalledInstancesComboBox_SelectionChanged(
+            object sender, SelectionChangedEventArgs e)
+        {
+            if (_updatingInstalledInstances)
+                return;
+
+            if (InstalledInstancesComboBox.SelectedItem
+                is InstalledMinecraftInstance instance)
+            {
+                ShowSelectedInstanceDetails(instance);
+            }
+        }
+
+        private void ShowSelectedInstanceDetails(
+            InstalledMinecraftInstance instance)
+        {
+            SelectedInstanceDetailsText.Text = string.Format(
+                GetLanguageText("InstanceDetailsFormat"),
+                instance.MinecraftVersion,
+                instance.Loader,
+                instance.Id.Length > 8 ? instance.Id[..8] : instance.Id);
+        }
+    }
+
+    public class InstalledMinecraftInstance
+    {
+        public string Id { get; set; } = "";
+        public string Directory { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string MinecraftVersion { get; set; } = "";
+        public string Loader { get; set; } = "";
+        public string DisplayName { get; set; } = "";
     }
 
     // Модель версии Minecraft.

@@ -20,6 +20,10 @@
     <sys:String x:Key="NavSettings">⚙   Настройки</sys:String>
 
 <sys:String x:Key="NavHistory">◷   История подключений</sys:String>
+    <sys:String x:Key="ModsPageTitle">МЕНЕДЖЕР МОДОВ</sys:String>
+    <sys:String x:Key="ModsSelectedInstanceFormat">Сборка: {0}</sys:String>
+    <sys:String x:Key="ModsNoInstanceSelected">Сначала выберите сборку в разделе «Мои сборки».</sys:String>
+    <sys:String x:Key="ModsEmpty">В этой сборке пока нет JAR-модов.</sys:String>
     <sys:String x:Key="NoInstalledInstances">Пока нет установленных сборок.</sys:String>
     <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Загрузчик: {1}  |  ID: {2}</sys:String>
     <sys:String x:Key="InstalledVersionsHeading">УСТАНОВЛЕННЫЕ ВЕРСИИ</sys:String>

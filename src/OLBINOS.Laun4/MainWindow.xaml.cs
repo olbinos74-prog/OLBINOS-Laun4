@@ -193,6 +193,12 @@ namespace OLBINOS.Laun4
                 InstancesPagePanel.LayoutTransform =
                     new System.Windows.Media.ScaleTransform(contentScale, contentScale);
             }
+            if (ModsPagePanel != null)
+            {
+                ModsPagePanel.Width = 440 * widthScale;
+                ModsPagePanel.LayoutTransform =
+                    new System.Windows.Media.ScaleTransform(contentScale, contentScale);
+            }
 
             // Keep menu controls compact when the window is shortened.
             foreach (UIElement element in SidebarMenuPanel.Children)
@@ -1006,13 +1012,87 @@ namespace OLBINOS.Laun4
         {
             MainContentPanel.Visibility = Visibility.Visible;
             InstancesPagePanel.Visibility = Visibility.Collapsed;
+            ModsPagePanel.Visibility = Visibility.Collapsed;
         }
 
         private void NavInstancesButton_Click(object sender, RoutedEventArgs e)
         {
             MainContentPanel.Visibility = Visibility.Collapsed;
             InstancesPagePanel.Visibility = Visibility.Visible;
+            ModsPagePanel.Visibility = Visibility.Collapsed;
             UpdateInstalledInstanceCards();
+        }
+
+        private void NavModsButton_Click(object sender, RoutedEventArgs e)
+        {
+            MainContentPanel.Visibility = Visibility.Collapsed;
+            InstancesPagePanel.Visibility = Visibility.Collapsed;
+            ModsPagePanel.Visibility = Visibility.Visible;
+            UpdateModsList();
+        }
+
+        private void UpdateModsList()
+        {
+            ModsListPanel.Children.Clear();
+
+            InstalledMinecraftInstance? instance =
+                _installedInstances.FirstOrDefault(item => item.Id == _selectedInstanceId);
+
+            if (instance == null)
+            {
+                ModsInstanceNameText.Text = GetLanguageText("ModsNoInstanceSelected");
+                ModsEmptyText.Text = GetLanguageText("ModsNoInstanceSelected");
+                ModsEmptyText.Visibility = Visibility.Visible;
+                return;
+            }
+
+            ModsInstanceNameText.Text = string.Format(
+                GetLanguageText("ModsSelectedInstanceFormat"),
+                instance.DisplayName);
+
+            string gameDirectory = string.IsNullOrWhiteSpace(instance.GameDirectory)
+                ? Path.Combine(instance.Directory, ".minecraft")
+                : Path.GetFullPath(instance.GameDirectory);
+            string modsDirectory = Path.Combine(gameDirectory, "mods");
+
+            if (!Directory.Exists(modsDirectory))
+            {
+                ModsEmptyText.Text = GetLanguageText("ModsEmpty");
+                ModsEmptyText.Visibility = Visibility.Visible;
+                return;
+            }
+
+            FileInfo[] modFiles = new DirectoryInfo(modsDirectory)
+                .GetFiles("*.jar", SearchOption.TopDirectoryOnly)
+                .OrderBy(file => file.Name, StringComparer.CurrentCultureIgnoreCase)
+                .ToArray();
+
+            ModsEmptyText.Visibility = modFiles.Length == 0
+                ? Visibility.Visible : Visibility.Collapsed;
+            ModsEmptyText.Text = GetLanguageText("ModsEmpty");
+
+            foreach (FileInfo modFile in modFiles)
+            {
+                Border item = new Border
+                {
+                    Background = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(32, 54, 56)),
+                    CornerRadius = new CornerRadius(8),
+                    Padding = new Thickness(14, 10, 14, 10),
+                    Margin = new Thickness(0, 0, 0, 8)
+                };
+
+                item.Child = new TextBlock
+                {
+                    Text = modFile.Name,
+                    Foreground = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(165, 232, 212)),
+                    FontSize = 13,
+                    TextWrapping = TextWrapping.Wrap
+                };
+
+                ModsListPanel.Children.Add(item);
+            }
         }
 
         private void UpdateInstalledInstanceCards()

@@ -20,6 +20,10 @@
     <sys:String x:Key="NavSettings">⚙   Einstellungen</sys:String>
 
 <sys:String x:Key="NavHistory">◷   Verbindungsverlauf</sys:String>
+    <sys:String x:Key="ModsPageTitle">MOD-MANAGER</sys:String>
+    <sys:String x:Key="ModsSelectedInstanceFormat">Instanz: {0}</sys:String>
+    <sys:String x:Key="ModsNoInstanceSelected">Wähle zuerst eine Instanz unter „Meine Modpacks“ aus.</sys:String>
+    <sys:String x:Key="ModsEmpty">In dieser Instanz wurden noch keine JAR-Mods gefunden.</sys:String>
     <sys:String x:Key="NoInstalledInstances">Noch keine Instanzen installiert.</sys:String>
     <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Loader: {1}  |  ID: {2}</sys:String>
     <sys:String x:Key="InstalledVersionsHeading">INSTALLIERTE VERSIONEN</sys:String>

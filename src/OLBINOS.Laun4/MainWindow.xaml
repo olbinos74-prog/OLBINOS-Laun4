@@ -323,7 +323,7 @@
                     <Button x:Name="NavHomeButton" Content="{DynamicResource NavHome}" Style="{StaticResource MenuButtonStyle}" Click="NavHomeButton_Click"/>
                     <Button x:Name="NavInstancesButton" Content="{DynamicResource NavModpacks}" Style="{StaticResource MenuButtonStyle}" Click="NavInstancesButton_Click"/>
                     <Button Content="{DynamicResource NavVersions}" Style="{StaticResource MenuButtonStyle}"/>
-                    <Button Content="{DynamicResource NavMods}" Style="{StaticResource MenuButtonStyle}"/>
+                    <Button x:Name="NavModsButton" Content="{DynamicResource NavMods}" Style="{StaticResource MenuButtonStyle}" Click="NavModsButton_Click"/>
                     <Button Content="{DynamicResource NavServers}" Style="{StaticResource MenuButtonStyle}"/>
                     <Button Content="{DynamicResource NavHistory}" Style="{StaticResource MenuButtonStyle}"/>
                     <Button Content="{DynamicResource NavAccounts}" Style="{StaticResource MenuButtonStyle}"/>
@@ -530,6 +530,33 @@
                     <StackPanel x:Name="InstalledInstancesCardsPanel"/>
                     <TextBlock x:Name="InstancesEmptyText"
                                Text="{DynamicResource NoInstalledInstances}"
+                               Foreground="#A0BDB8"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Margin="0,12,0,0"/>
+                </StackPanel>
+
+                <StackPanel x:Name="ModsPagePanel"
+                            Visibility="Collapsed"
+                            VerticalAlignment="Top"
+                            HorizontalAlignment="Center"
+                            Width="440"
+                            Margin="0,20,0,20">
+                    <TextBlock Text="{DynamicResource ModsPageTitle}"
+                               FontSize="28" FontWeight="Bold"
+                               Foreground="#42CDB5"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,18"/>
+                    <TextBlock x:Name="ModsInstanceNameText"
+                               Text="{DynamicResource ModsNoInstanceSelected}"
+                               Foreground="#A5E8D4"
+                               FontSize="15" FontWeight="SemiBold"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               Margin="0,0,0,16"/>
+                    <StackPanel x:Name="ModsListPanel"/>
+                    <TextBlock x:Name="ModsEmptyText"
+                               Text="{DynamicResource ModsEmpty}"
                                Foreground="#A0BDB8"
                                TextAlignment="Center"
                                TextWrapping="Wrap"

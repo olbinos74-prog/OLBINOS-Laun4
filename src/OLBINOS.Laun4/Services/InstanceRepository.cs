@@ -46,6 +46,8 @@ namespace OLBINOS.Laun4.Services
                     using JsonDocument metadata =
                         JsonDocument.Parse(File.ReadAllText(metadataPath));
                     JsonElement root = metadata.RootElement;
+                    if (root.ValueKind != JsonValueKind.Object)
+                        continue;
 
                     string id = ReadString(root, "Id");
                     string name = ReadString(root, "Name");

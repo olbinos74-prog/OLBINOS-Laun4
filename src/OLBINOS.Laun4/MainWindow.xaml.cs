@@ -1063,7 +1063,7 @@ namespace OLBINOS.Laun4
             }
 
             FileInfo[] modFiles = new DirectoryInfo(modsDirectory)
-                .GetFiles("*.jar", SearchOption.TopDirectoryOnly)
+                .GetFiles("*.jar", System.IO.SearchOption.TopDirectoryOnly)
                 .OrderBy(file => file.Name, StringComparer.CurrentCultureIgnoreCase)
                 .ToArray();
 

@@ -50,6 +50,9 @@
     <sys:String x:Key="EngineQuilt">Quilt</sys:String>
     <sys:String x:Key="EngineInstallerComingSoon">Установка этого загрузчика пока не подключена. Сейчас доступна установка Vanilla.</sys:String>
     <sys:String x:Key="EngineInstallerTitle">Загрузчик Minecraft</sys:String>
+    <sys:String x:Key="LoadersCompatibilityChecking">Проверяем совместимость загрузчиков...</sys:String>
+    <sys:String x:Key="LoadersCompatibilityVerified">Совместимость загрузчиков проверена.</sys:String>
+    <sys:String x:Key="LoadersCompatibilityUnknown">Не удалось проверить каталоги загрузчиков. Совместимость не подтверждена.</sys:String>
     <sys:String x:Key="PlayButton">УСТАНОВИТЬ</sys:String>
     <sys:String x:Key="InstallButton">УСТАНОВИТЬ</sys:String>
     <sys:String x:Key="PrepareModpack">Подготовь свою первую сборку!</sys:String>

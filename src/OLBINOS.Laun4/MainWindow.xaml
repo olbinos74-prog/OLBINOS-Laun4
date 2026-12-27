@@ -179,8 +179,10 @@
         <Border Grid.Column="0" Background="#203638">
             <DockPanel LastChildFill="False">
                 <StackPanel DockPanel.Dock="Top" Margin="12,25,12,20">
-                    <TextBlock Text="🐯" FontSize="43"
-                               HorizontalAlignment="Center"/>
+                    <Image Source="pack://application:,,,/OLBINOS-Laun4;component/Assets/Images/Logo.png"
+                           Width="180" Height="120"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Center"/>
                     <TextBlock Text="OLBINOS-Laun4" FontSize="22"
                                FontWeight="Bold" Foreground="#A5E8D4"
                                HorizontalAlignment="Center" Margin="0,8,0,5"/>

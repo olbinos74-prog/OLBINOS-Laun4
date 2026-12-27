@@ -178,15 +178,11 @@
 
         <Border Grid.Column="0" Background="#203638">
             <DockPanel LastChildFill="False">
-                <StackPanel DockPanel.Dock="Top" Margin="12,25,12,20">
-                    <TextBlock Text="🐯" FontSize="43"
-                               HorizontalAlignment="Center"/>
-                    <TextBlock Text="OLBINOS-Laun4" FontSize="22"
-                               FontWeight="Bold" Foreground="#A5E8D4"
-                               HorizontalAlignment="Center" Margin="0,8,0,5"/>
-                    <TextBlock Text="{DynamicResource BrandTagline}"
-                               FontSize="10" Foreground="#A0BDB8"
-                               HorizontalAlignment="Center"/>
+                <StackPanel DockPanel.Dock="Top" Margin="12,18,12,16">
+                    <Image Source="/OLBINOS-Laun4;component/Assets/olbinos-launcher-logo.jpg"
+                           Width="220" Height="147"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Center"/>
                 </StackPanel>
 
                 <StackPanel DockPanel.Dock="Top" Margin="10">
@@ -263,7 +259,7 @@
                           HorizontalScrollBarVisibility="Disabled">
                 <StackPanel VerticalAlignment="Center"
                             HorizontalAlignment="Center"
-                            Width="540"
+                            Width="500"
                             Margin="0,25,0,25">
 
                     <TextBlock Text="OLBINOS-Laun4"
@@ -277,7 +273,7 @@
 
                     <Border Background="#203638"
                             CornerRadius="18"
-                            Padding="25"
+                            Padding="22"
                             Margin="0,10,0,15">
                         <StackPanel>
                             <TextBlock Text="⛏️" FontSize="65"

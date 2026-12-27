@@ -82,12 +82,15 @@ namespace OLBINOS.Laun4
 
         private void UpdateResponsiveLayout()
         {
-            if (BrandLogoImage == null || MainContentPanel == null)
+            if (BrandLogoImage == null || MainContentPanel == null ||
+                SidebarColumn == null)
                 return;
 
             double windowWidth = ActualWidth > 0 ? ActualWidth : 1200;
-            double scale = Math.Clamp(windowWidth / 1200.0, 0.75, 1.0);
+            // Keep the layout proportional without letting labels become unusably narrow.
+            double scale = Math.Clamp(windowWidth / 1200.0, 0.85, 1.0);
 
+            SidebarColumn.Width = new GridLength(255 * scale);
             BrandLogoImage.Width = 153 * scale;
             BrandLogoImage.Height = 102 * scale;
             MainContentPanel.Width = 440 * scale;

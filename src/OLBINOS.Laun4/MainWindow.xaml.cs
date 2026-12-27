@@ -83,14 +83,14 @@ namespace OLBINOS.Laun4
         private void UpdateResponsiveLayout()
         {
             if (BrandLogoImage == null || MainContentPanel == null ||
-                SidebarColumn == null)
+                SidebarColumn == null || SidebarMenuPanel == null)
                 return;
 
             double windowWidth = ActualWidth > 0 ? ActualWidth : 1200;
             double windowHeight = ActualHeight > 0 ? ActualHeight : 760;
 
             // Horizontal resizing controls the sidebar/content width.
-            // Vertical resizing also scales the logo and central content.
+            // Vertical resizing also scales the logo, menu buttons and central content.
             double widthScale = Math.Clamp(windowWidth / 1200.0, 0.85, 1.0);
             double heightScale = Math.Clamp(windowHeight / 760.0, 0.75, 1.0);
             double contentScale = Math.Min(widthScale, heightScale);
@@ -101,6 +101,20 @@ namespace OLBINOS.Laun4
             MainContentPanel.Width = 440 * widthScale;
             MainContentPanel.LayoutTransform = new System.Windows.Media.ScaleTransform(
                 contentScale, contentScale);
+
+            foreach (UIElement element in SidebarMenuPanel.Children)
+            {
+                if (element is Button menuButton)
+                {
+                    menuButton.FontSize = 15 * heightScale;
+                    menuButton.Padding = new Thickness(
+                        15 * widthScale, 10 * heightScale,
+                        15 * widthScale, 10 * heightScale);
+                    menuButton.Margin = new Thickness(
+                        8 * widthScale, 5 * heightScale,
+                        8 * widthScale, 5 * heightScale);
+                }
+            }
         }
 
         private void UpdateVersionStatusText()

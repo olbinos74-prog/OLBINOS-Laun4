@@ -39,6 +39,7 @@ namespace OLBINOS.Laun4
         private bool _updatingInstalledInstances;
         private string? _selectedInstanceId;
         private readonly List<InstalledMinecraftInstance> _installedInstances = new();
+        private readonly HashSet<string> _duplicatingInstanceIds = new();
 
         private string InstancesDirectory =>
             Path.Combine(
@@ -1128,8 +1129,15 @@ namespace OLBINOS.Laun4
                     Tag = instance.Id
                 };
                 changeMenuItem.Click += ChangeInstanceIcon_Click;
+                MenuItem duplicateMenuItem = new MenuItem
+                {
+                    Header = GetLanguageText("DuplicateInstance"),
+                    Tag = instance.Id
+                };
+                duplicateMenuItem.Click += DuplicateInstance_Click;
                 iconMenu.Items.Add(openFolderMenuItem);
                 iconMenu.Items.Add(renameMenuItem);
+                iconMenu.Items.Add(duplicateMenuItem);
                 iconMenu.Items.Add(changeMenuItem);
                 iconFrame.ContextMenu = iconMenu;
 
@@ -1272,6 +1280,211 @@ namespace OLBINOS.Laun4
                 MessageBox.Show(GetLanguageText("RenameInstanceError") + "\n\n" + ex.Message,
                     GetLanguageText("RenameInstanceTitle"),
                     MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        private async void DuplicateInstance_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not FrameworkElement element ||
+                element.Tag is not string instanceId)
+                return;
+
+            await DuplicateInstanceAsync(instanceId);
+        }
+
+        private async Task DuplicateInstanceAsync(string instanceId)
+        {
+            InstalledMinecraftInstance? source =
+                _installedInstances.FirstOrDefault(item => item.Id == instanceId);
+            if (source == null || !_duplicatingInstanceIds.Add(instanceId))
+                return;
+
+            try
+            {
+                string defaultName = source.Name + GetLanguageText("DuplicateNameSuffix");
+                TextBox nameInput = new TextBox
+                {
+                    Text = defaultName,
+                    MinWidth = 280,
+                    FontSize = 15,
+                    Padding = new Thickness(9, 7, 9, 7),
+                    Background = System.Windows.Media.Brushes.White,
+                    Foreground = System.Windows.Media.Brushes.Black,
+                    BorderBrush = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(66, 205, 181))
+                };
+
+                Window dialog = new Window
+                {
+                    Title = GetLanguageText("DuplicateInstanceTitle"),
+                    Width = 410,
+                    Height = 200,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                    Owner = this,
+                    ResizeMode = ResizeMode.NoResize,
+                    Background = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(32, 54, 56)),
+                    Foreground = System.Windows.Media.Brushes.White,
+                    ShowInTaskbar = false
+                };
+
+                Button createButton = new Button
+                {
+                    Content = GetLanguageText("DuplicateInstance"),
+                    Width = 125,
+                    Padding = new Thickness(10, 7, 10, 7),
+                    Margin = new Thickness(0, 0, 8, 0),
+                    IsDefault = true
+                };
+                Button cancelButton = new Button
+                {
+                    Content = GetLanguageText("Cancel"),
+                    Width = 105,
+                    Padding = new Thickness(10, 7, 10, 7),
+                    IsCancel = true
+                };
+                createButton.Click += (_, _) => dialog.DialogResult = true;
+
+                StackPanel panel = new StackPanel { Margin = new Thickness(18) };
+                panel.Children.Add(new TextBlock
+                {
+                    Text = GetLanguageText("DuplicateInstancePrompt"),
+                    Foreground = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(165, 232, 212)),
+                    Margin = new Thickness(0, 0, 0, 10),
+                    TextWrapping = TextWrapping.Wrap
+                });
+                panel.Children.Add(nameInput);
+
+                StackPanel buttons = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    Margin = new Thickness(0, 15, 0, 0)
+                };
+                buttons.Children.Add(createButton);
+                buttons.Children.Add(cancelButton);
+                panel.Children.Add(buttons);
+                dialog.Content = panel;
+                dialog.Loaded += (_, _) =>
+                {
+                    nameInput.Focus();
+                    nameInput.SelectAll();
+                };
+
+                if (dialog.ShowDialog() != true)
+                    return;
+
+                string duplicateName = nameInput.Text.Trim();
+                if (string.IsNullOrWhiteSpace(duplicateName))
+                {
+                    MessageBox.Show(
+                        GetLanguageText("RenameInstanceEmpty"),
+                        GetLanguageText("DuplicateInstanceTitle"),
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                    return;
+                }
+
+                string instancesRoot = Path.GetFullPath(InstancesDirectory);
+                string sourceDirectory = Path.GetFullPath(source.Directory);
+                string? sourceParent = Path.GetDirectoryName(sourceDirectory);
+                if (!string.Equals(
+                    sourceParent?.TrimEnd(Path.DirectorySeparatorChar),
+                    instancesRoot.TrimEnd(Path.DirectorySeparatorChar),
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidDataException("Invalid source instance directory.");
+                }
+
+                string sourceMetadataPath = Path.Combine(sourceDirectory, "instance.json");
+                if (!File.Exists(sourceMetadataPath))
+                    throw new FileNotFoundException("Instance metadata was not found.", sourceMetadataPath);
+
+                string newId = Guid.NewGuid().ToString("N");
+                string destinationDirectory = Path.Combine(instancesRoot, newId);
+                Directory.CreateDirectory(instancesRoot);
+
+                try
+                {
+                    await Task.Run(() => CopyInstanceDirectory(sourceDirectory, destinationDirectory));
+
+                    string destinationMetadataPath =
+                        Path.Combine(destinationDirectory, "instance.json");
+                    JsonObject metadata = JsonNode.Parse(
+                        await File.ReadAllTextAsync(destinationMetadataPath)) as JsonObject
+                        ?? throw new InvalidDataException("Invalid duplicated instance metadata.");
+
+                    metadata["Id"] = newId;
+                    metadata["Name"] = duplicateName;
+                    await File.WriteAllTextAsync(
+                        destinationMetadataPath,
+                        metadata.ToJsonString(new JsonSerializerOptions
+                        {
+                            WriteIndented = true
+                        }));
+
+                    UpdateInstalledVersionsText();
+                    InstalledMinecraftInstance? duplicate =
+                        _installedInstances.FirstOrDefault(item => item.Id == newId);
+                    if (duplicate != null)
+                        SelectInstance(duplicate.Id);
+
+                    MessageBox.Show(
+                        GetLanguageText("DuplicateInstanceSuccess"),
+                        GetLanguageText("DuplicateInstanceTitle"),
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                }
+                catch
+                {
+                    if (Directory.Exists(destinationDirectory))
+                        Directory.Delete(destinationDirectory, true);
+                    throw;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    GetLanguageText("DuplicateInstanceError") + "\n\n" + ex.Message,
+                    GetLanguageText("DuplicateInstanceTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+            finally
+            {
+                _duplicatingInstanceIds.Remove(instanceId);
+            }
+        }
+
+        private static void CopyInstanceDirectory(string source, string destination)
+        {
+            DirectoryInfo sourceInfo = new DirectoryInfo(source);
+            if ((sourceInfo.Attributes & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidDataException("Symbolic links are not supported in instance folders.");
+
+            Directory.CreateDirectory(destination);
+
+            foreach (FileInfo file in sourceInfo.GetFiles())
+            {
+                if ((file.Attributes & FileAttributes.ReparsePoint) != 0)
+                    throw new InvalidDataException("Symbolic links are not supported in instance folders.");
+
+                // Ignore unfinished downloads; they are not valid instance content.
+                if (file.Name.EndsWith(".download", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                file.CopyTo(Path.Combine(destination, file.Name), false);
+            }
+
+            foreach (DirectoryInfo directory in sourceInfo.GetDirectories())
+            {
+                if ((directory.Attributes & FileAttributes.ReparsePoint) != 0)
+                    throw new InvalidDataException("Symbolic links are not supported in instance folders.");
+
+                CopyInstanceDirectory(
+                    directory.FullName,
+                    Path.Combine(destination, directory.Name));
             }
         }
 

@@ -65,5 +65,6 @@
     <sys:String x:Key="LanguageEnglish">🇬🇧 English</sys:String>
     <sys:String x:Key="LanguageGerman">🇩🇪 Deutsch</sys:String>
 
+    <sys:String x:Key="InstanceLaunchNotReady">Запуск игры для сборок ещё не подключён. Сейчас двойной клик распознаётся, но запуск появится после отдельной настройки Java и параметров запуска.</sys:String>
 </ResourceDictionary>
 

@@ -1140,7 +1140,6 @@ namespace OLBINOS.Laun4
                 iconMenu.Items.Add(renameMenuItem);
                 iconMenu.Items.Add(duplicateMenuItem);
                 iconMenu.Items.Add(changeMenuItem);
-                iconMenu.Items.Add(new Separator());
                 MenuItem deleteMenuItem = new MenuItem
                 {
                     Header = GetLanguageText("DeleteInstance"),

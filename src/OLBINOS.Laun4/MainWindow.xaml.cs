@@ -83,7 +83,7 @@ namespace OLBINOS.Laun4
             UpdateInstallButtonState();
         }
 
-        private string SelectedEngine =>
+        // LoaderComboBox contains exact compatible engine builds for the selected Minecraft version.\n        private string SelectedEngine =>
             (LoaderComboBox.SelectedItem as LoaderOption)?.Engine ?? "Vanilla";
 
         private void LoaderComboBox_SelectionChanged(

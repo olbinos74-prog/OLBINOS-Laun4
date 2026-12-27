@@ -27,6 +27,9 @@
     <sys:String x:Key="InstancesPageSubtitle">Click the instance icon to customize it (right-click).</sys:String>
     <sys:String x:Key="InstanceCardDetails">Minecraft: {0}  |  Loader: {1}</sys:String>
     <sys:String x:Key="SelectInstance">SELECT INSTANCE</sys:String>
+    <sys:String x:Key="ExportInstance">EXPORT MODPACK</sys:String>
+    <sys:String x:Key="ExportInstanceSuccess">The modpack archive was created successfully.</sys:String>
+    <sys:String x:Key="ExportInstanceError">The modpack could not be exported.</sys:String>
     <sys:String x:Key="OpenGameFolder">OPEN GAME FOLDER</sys:String>
     <sys:String x:Key="OpenGameFolderMissing">The game folder could not be found.</sys:String>
     <sys:String x:Key="OpenGameFolderError">Could not open the game folder.</sys:String>

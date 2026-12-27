@@ -1147,10 +1147,17 @@ namespace OLBINOS.Laun4
                     Tag = instance.Id
                 };
                 duplicateMenuItem.Click += DuplicateInstance_Click;
+                MenuItem exportMenuItem = new MenuItem
+                {
+                    Header = GetLanguageText("ExportInstance"),
+                    Tag = instance.Id
+                };
+                exportMenuItem.Click += ExportInstance_Click;
                 iconMenu.Items.Add(openFolderMenuItem);
                 iconMenu.Items.Add(openGameFolderMenuItem);
                 iconMenu.Items.Add(renameMenuItem);
                 iconMenu.Items.Add(duplicateMenuItem);
+                iconMenu.Items.Add(exportMenuItem);
                 iconMenu.Items.Add(changeMenuItem);
                 MenuItem deleteMenuItem = new MenuItem
                 {
@@ -1505,6 +1512,55 @@ namespace OLBINOS.Laun4
                 CopyInstanceDirectory(
                     directory.FullName,
                     Path.Combine(destination, directory.Name));
+            }
+        }
+
+        private async void ExportInstance_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not FrameworkElement element ||
+                element.Tag is not string instanceId)
+                return;
+
+            InstalledMinecraftInstance? instance =
+                _installedInstances.FirstOrDefault(item => item.Id == instanceId);
+            if (instance == null)
+                return;
+
+            string safeName = string.Join("_",
+                instance.Name.Split(Path.GetInvalidFileNameChars(),
+                    StringSplitOptions.RemoveEmptyEntries));
+            if (string.IsNullOrWhiteSpace(safeName))
+                safeName = "OLBINOS-Modpack";
+
+            SaveFileDialog dialog = new SaveFileDialog
+            {
+                Title = GetLanguageText("ExportInstance"),
+                Filter = "OLBINOS Modpack (*.zip)|*.zip",
+                DefaultExt = ".zip",
+                AddExtension = true,
+                OverwritePrompt = true,
+                FileName = safeName + ".zip"
+            };
+
+            if (dialog.ShowDialog(this) != true)
+                return;
+
+            try
+            {
+                await InstanceArchiveService.ExportAsync(instance, dialog.FileName);
+                MessageBox.Show(
+                    GetLanguageText("ExportInstanceSuccess"),
+                    GetLanguageText("ExportInstance"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    GetLanguageText("ExportInstanceError") + "\\n\\n" + ex.Message,
+                    GetLanguageText("ExportInstance"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
         }
 

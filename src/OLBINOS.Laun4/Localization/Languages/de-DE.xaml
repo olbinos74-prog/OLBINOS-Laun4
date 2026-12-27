@@ -27,6 +27,9 @@
     <sys:String x:Key="InstancesPageSubtitle">Klicke mit der rechten Maustaste auf das Instanzsymbol, um es anzupassen.</sys:String>
     <sys:String x:Key="InstanceCardDetails">Minecraft: {0}  |  Loader: {1}</sys:String>
     <sys:String x:Key="SelectInstance">INSTANZ AUSWÄHLEN</sys:String>
+    <sys:String x:Key="ExportInstance">MODPACK EXPORTIEREN</sys:String>
+    <sys:String x:Key="ExportInstanceSuccess">Das Modpack-Archiv wurde erfolgreich erstellt.</sys:String>
+    <sys:String x:Key="ExportInstanceError">Das Modpack konnte nicht exportiert werden.</sys:String>
     <sys:String x:Key="OpenGameFolder">SPIELORDNER ÖFFNEN</sys:String>
     <sys:String x:Key="OpenGameFolderMissing">Der Spielordner wurde nicht gefunden.</sys:String>
     <sys:String x:Key="OpenGameFolderError">Der Spielordner konnte nicht geöffnet werden.</sys:String>

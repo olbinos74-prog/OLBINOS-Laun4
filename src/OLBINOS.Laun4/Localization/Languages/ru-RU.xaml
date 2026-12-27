@@ -27,6 +27,9 @@
     <sys:String x:Key="InstancesPageSubtitle">Нажми на иконку сборки и настрой под себя (правый клик мыши).</sys:String>
     <sys:String x:Key="InstanceCardDetails">Minecraft: {0}  |  Загрузчик: {1}</sys:String>
     <sys:String x:Key="SelectInstance">ВЫБРАТЬ СБОРКУ</sys:String>
+    <sys:String x:Key="ExportInstance">ЭКСПОРТИРОВАТЬ СБОРКУ</sys:String>
+    <sys:String x:Key="ExportInstanceSuccess">Архив сборки успешно создан.</sys:String>
+    <sys:String x:Key="ExportInstanceError">Не удалось экспортировать сборку.</sys:String>
     <sys:String x:Key="OpenGameFolder">ОТКРЫТЬ ПАПКУ ИГРЫ</sys:String>
     <sys:String x:Key="OpenGameFolderMissing">Папка игры не найдена.</sys:String>
     <sys:String x:Key="OpenGameFolderError">Не удалось открыть папку игры.</sys:String>

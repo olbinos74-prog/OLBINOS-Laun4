@@ -1736,7 +1736,22 @@ namespace OLBINOS.Laun4
                 }
 
                 var launcher = new MinecraftLauncher(new MinecraftPath(gameDirectory));
-                await launcher.InstallAsync(launchVersion);
+                if (!string.Equals(instance.Loader, "Vanilla", StringComparison.OrdinalIgnoreCase) &&
+                    !string.IsNullOrWhiteSpace(instance.LoaderVersion))
+                {
+                    launchVersion = await LoaderInstallationService.InstallAsync(
+                        gameDirectory, instance.MinecraftVersion,
+                        new LoaderOption
+                        {
+                            Engine = instance.Loader,
+                            Version = instance.LoaderVersion,
+                            DisplayName = instance.Loader + " — " + instance.LoaderVersion
+                        });
+                }
+                else
+                {
+                    await launcher.InstallAsync(launchVersion);
+                }
 
                 var process = await launcher.BuildProcessAsync(launchVersion, new MLaunchOption
                 {
@@ -1835,147 +1850,166 @@ namespace OLBINOS.Laun4
 
         private async void ImportLocalMinecraft_Click(object sender, RoutedEventArgs e)
         {
-            // Открываем стандартную папку Minecraft, но принимаем также
-            // папку отдельной версии или каталог versions.
-            string defaultMinecraft = Path.Combine(
+            string prismDefault = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "PrismLauncher");
+            string minecraftDefault = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 ".minecraft");
             var picker = new Microsoft.Win32.OpenFolderDialog
             {
                 Title = GetLanguageText("ImportMinecraftFolderTitle"),
                 Multiselect = false,
-                InitialDirectory = Directory.Exists(defaultMinecraft)
-                    ? defaultMinecraft
-                    : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
+                InitialDirectory = Directory.Exists(prismDefault) ? prismDefault :
+                    Directory.Exists(minecraftDefault) ? minecraftDefault :
+                    Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
             };
 
             if (picker.ShowDialog(this) != true)
                 return;
 
-            string selectedDirectory = Path.GetFullPath(picker.FolderName);
-            string gameDirectory = selectedDirectory;
-            string versionsDirectory = Path.Combine(gameDirectory, "versions");
-            string[] selectedVersionFolders = Array.Empty<string>();
-
-            // Пользователь мог выбрать непосредственно папку versions.
-            if (string.Equals(Path.GetFileName(selectedDirectory), "versions",
-                    StringComparison.OrdinalIgnoreCase) &&
-                Directory.Exists(selectedDirectory))
-            {
-                gameDirectory = Directory.GetParent(selectedDirectory)?.FullName
-                    ?? selectedDirectory;
-                versionsDirectory = selectedDirectory;
-            }
-            // Или одну конкретную папку версии с её JSON-файлом.
-            else if (File.Exists(Path.Combine(selectedDirectory,
-                         Path.GetFileName(selectedDirectory) + ".json")) &&
-                     string.Equals(Path.GetFileName(
-                         Directory.GetParent(selectedDirectory)?.FullName ?? ""),
-                         "versions", StringComparison.OrdinalIgnoreCase))
-            {
-                versionsDirectory = Directory.GetParent(selectedDirectory)!.FullName;
-                gameDirectory = Directory.GetParent(versionsDirectory)!.FullName;
-                selectedVersionFolders = new[] { selectedDirectory };
-            }
-            // Или корень лаунчера, внутри которого лежит .minecraft.
-            else if (!Directory.Exists(versionsDirectory))
-            {
-                string nestedMinecraft = Path.Combine(selectedDirectory, ".minecraft");
-                if (Directory.Exists(Path.Combine(nestedMinecraft, "versions")))
-                {
-                    gameDirectory = nestedMinecraft;
-                    versionsDirectory = Path.Combine(gameDirectory, "versions");
-                }
-            }
-
-            if (!Directory.Exists(versionsDirectory))
-            {
-                MessageBox.Show(
-                    GetLanguageText("ImportMinecraftFolderInvalid"),
-                    GetLanguageText("ImportMinecraftTitle"),
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-                return;
-            }
-
-            int imported = 0;
             try
             {
-                UpdateInstalledVersionsText();
-                IEnumerable<string> versionDirectories =
-                    selectedVersionFolders.Length > 0
-                        ? selectedVersionFolders
-                        : Directory.GetDirectories(versionsDirectory);
+                string selected = Path.GetFullPath(picker.FolderName);
+                List<PrismImportCandidate> prismInstances =
+                    PrismInstanceImportService.FindInstances(selected);
 
-                foreach (string versionDirectory in versionDirectories)
+                if (prismInstances.Count > 0)
+                {
+                    int imported = 0;
+                    foreach (PrismImportCandidate candidate in prismInstances)
+                    {
+                        if (_installedInstances.Any(existing =>
+                            string.Equals(existing.Name, candidate.Name,
+                                StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(existing.MinecraftVersion, candidate.MinecraftVersion,
+                                StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(existing.Loader, candidate.Loader,
+                                StringComparison.OrdinalIgnoreCase)))
+                            continue;
+
+                        string id = Guid.NewGuid().ToString("N");
+                        string instanceDirectory = Path.Combine(InstancesDirectory, id);
+                        string isolatedGameDirectory = Path.Combine(instanceDirectory, ".minecraft");
+                        Directory.CreateDirectory(instanceDirectory);
+                        try
+                        {
+                            await PrismInstanceImportService.CopyGameDataAsync(
+                                candidate.GameDirectory, isolatedGameDirectory);
+                            var metadata = new
+                            {
+                                Id = id,
+                                Name = candidate.Name,
+                                MinecraftVersion = candidate.MinecraftVersion,
+                                Loader = candidate.Loader,
+                                LoaderVersion = candidate.LoaderVersion,
+                                LaunchVersion = candidate.MinecraftVersion,
+                                GameDirectory = isolatedGameDirectory,
+                                ImportedFrom = "PrismLauncher",
+                                Installed = DateTime.UtcNow
+                            };
+                            await File.WriteAllTextAsync(
+                                Path.Combine(instanceDirectory, "instance.json"),
+                                JsonSerializer.Serialize(metadata,
+                                    new JsonSerializerOptions { WriteIndented = true }));
+                            imported++;
+                        }
+                        catch
+                        {
+                            if (Directory.Exists(instanceDirectory))
+                                Directory.Delete(instanceDirectory, true);
+                            throw;
+                        }
+                    }
+
+                    UpdateInstalledVersionsText();
+                    MessageBox.Show(
+                        imported > 0
+                            ? string.Format(GetLanguageText("ImportMinecraftSuccess"), imported)
+                            : GetLanguageText("ImportMinecraftNothing"),
+                        GetLanguageText("ImportMinecraftTitle"),
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                    return;
+                }
+
+                // Совместимость с обычной .minecraft: она импортируется из
+                // локального каталога, а не запускается напрямую из исходной папки.
+                string gameDirectory = selected;
+                string versionsDirectory = Path.Combine(gameDirectory, "versions");
+                if (!Directory.Exists(versionsDirectory))
+                {
+                    string nested = Path.Combine(selected, ".minecraft");
+                    if (Directory.Exists(Path.Combine(nested, "versions")))
+                    {
+                        gameDirectory = nested;
+                        versionsDirectory = Path.Combine(gameDirectory, "versions");
+                    }
+                }
+                if (!Directory.Exists(versionsDirectory))
+                {
+                    MessageBox.Show(
+                        GetLanguageText("ImportMinecraftFolderInvalid"),
+                        GetLanguageText("ImportMinecraftTitle"),
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                int vanillaImported = 0;
+                foreach (string versionDirectory in Directory.GetDirectories(versionsDirectory))
                 {
                     string profileName = Path.GetFileName(versionDirectory);
                     string jsonPath = Path.Combine(versionDirectory, profileName + ".json");
-                    if (!File.Exists(jsonPath))
-                        continue;
-
+                    if (!File.Exists(jsonPath)) continue;
                     string versionId;
                     using (JsonDocument profile = JsonDocument.Parse(
                         await File.ReadAllTextAsync(jsonPath)))
-                    {
                         versionId = GetJsonString(profile.RootElement, "id");
-                    }
-                    if (string.IsNullOrWhiteSpace(versionId))
-                        versionId = profileName;
-
-                    bool alreadyImported = _installedInstances.Any(existing =>
-                        string.Equals(existing.GameDirectory, gameDirectory,
-                            StringComparison.OrdinalIgnoreCase) &&
-                        string.Equals(existing.LaunchVersion, versionId,
-                            StringComparison.OrdinalIgnoreCase));
-                    if (alreadyImported)
+                    if (string.IsNullOrWhiteSpace(versionId)) versionId = profileName;
+                    if (_installedInstances.Any(existing =>
+                        string.Equals(existing.Name, versionId, StringComparison.OrdinalIgnoreCase)))
                         continue;
-
-                    string lower = versionId.ToLowerInvariant();
-                    string loader = lower.Contains("neoforge") ? "NeoForge" :
-                        lower.Contains("forge") ? "Forge" :
-                        lower.Contains("fabric") ? "Fabric" :
-                        lower.Contains("quilt") ? "Quilt" : "Vanilla";
 
                     string id = Guid.NewGuid().ToString("N");
                     string instanceDirectory = Path.Combine(InstancesDirectory, id);
+                    string isolatedGameDirectory = Path.Combine(instanceDirectory, ".minecraft");
                     Directory.CreateDirectory(instanceDirectory);
-
-                    var metadata = new
+                    try
                     {
-                        Id = id,
-                        Name = versionId,
-                        MinecraftVersion = versionId,
-                        Loader = loader,
-                        LoaderVersion = "",
-                        LaunchVersion = versionId,
-                        GameDirectory = gameDirectory,
-                        IsImported = true,
-                        Installed = DateTime.UtcNow
-                    };
-                    await File.WriteAllTextAsync(
-                        Path.Combine(instanceDirectory, "instance.json"),
-                        JsonSerializer.Serialize(metadata,
-                            new JsonSerializerOptions { WriteIndented = true }));
-                    imported++;
+                        await PrismInstanceImportService.CopyGameDataAsync(
+                            gameDirectory, isolatedGameDirectory);
+                        var metadata = new
+                        {
+                            Id = id, Name = versionId, MinecraftVersion = versionId,
+                            Loader = "Vanilla", LoaderVersion = "", LaunchVersion = versionId,
+                            GameDirectory = isolatedGameDirectory, IsImported = true,
+                            Installed = DateTime.UtcNow
+                        };
+                        await File.WriteAllTextAsync(Path.Combine(instanceDirectory, "instance.json"),
+                            JsonSerializer.Serialize(metadata, new JsonSerializerOptions { WriteIndented = true }));
+                        vanillaImported++;
+                    }
+                    catch
+                    {
+                        if (Directory.Exists(instanceDirectory)) Directory.Delete(instanceDirectory, true);
+                        throw;
+                    }
                 }
 
                 UpdateInstalledVersionsText();
                 MessageBox.Show(
-                    imported > 0
-                        ? string.Format(GetLanguageText("ImportMinecraftSuccess"), imported)
+                    vanillaImported > 0
+                        ? string.Format(GetLanguageText("ImportMinecraftSuccess"), vanillaImported)
                         : GetLanguageText("ImportMinecraftNothing"),
                     GetLanguageText("ImportMinecraftTitle"),
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                    MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
                     GetLanguageText("ImportMinecraftError") + "\n\n" + ex.Message,
                     GetLanguageText("ImportMinecraftTitle"),
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -2015,6 +2049,7 @@ namespace OLBINOS.Laun4
                             string name = GetJsonString(root, "Name");
                             string version = GetJsonString(root, "MinecraftVersion");
                             string loader = GetJsonString(root, "Loader");
+                            string loaderVersion = GetJsonString(root, "LoaderVersion");
                             string launchVersion = GetJsonString(root, "LaunchVersion");
                             string gameDirectory = GetJsonString(root, "GameDirectory");
                             if (string.IsNullOrWhiteSpace(gameDirectory))
@@ -2040,6 +2075,7 @@ namespace OLBINOS.Laun4
                                     Name = name,
                                     MinecraftVersion = version,
                                     Loader = loader,
+                                    LoaderVersion = loaderVersion,
                                     LaunchVersion = string.IsNullOrWhiteSpace(launchVersion)
                                         ? version : launchVersion,
                                     GameDirectory = gameDirectory,
@@ -2125,6 +2161,7 @@ namespace OLBINOS.Laun4
         public string Name { get; set; } = "";
         public string MinecraftVersion { get; set; } = "";
         public string Loader { get; set; } = "";
+        public string LoaderVersion { get; set; } = "";
         public string LaunchVersion { get; set; } = "";
         public string GameDirectory { get; set; } = "";
         public string DisplayName { get; set; } = "";

@@ -114,7 +114,7 @@
     <sys:String x:Key="OfflineUsernameTitle">Minecraft offline username</sys:String>
     <sys:String x:Key="OfflineUsernamePrompt">Enter a player name (up to 16 characters: Latin letters, digits and _):</sys:String>
     <sys:String x:Key="OfflineUsernameInvalid">The name must contain up to 16 Latin letters, digits or underscores.</sys:String>
-    <sys:String x:Key="ImportMinecraftButton">ADD MODPACK</sys:String>
+    <sys:String x:Key="ImportMinecraftButton">ADD EXISTING MINECRAFT</sys:String>
     <sys:String x:Key="ImportMinecraftTitle">Import Minecraft</sys:String>
     <sys:String x:Key="ImportMinecraftFolderTitle">Select the .minecraft folder containing the installed game</sys:String>
     <sys:String x:Key="ImportMinecraftFolderInvalid">The versions folder was not found. Select the actual .minecraft folder.</sys:String>

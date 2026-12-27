@@ -114,7 +114,7 @@
     <sys:String x:Key="OfflineUsernameTitle">Minecraft-Offline-Spielername</sys:String>
     <sys:String x:Key="OfflineUsernamePrompt">Gib einen Spielernamen ein (bis zu 16 Zeichen: lateinische Buchstaben, Ziffern und _):</sys:String>
     <sys:String x:Key="OfflineUsernameInvalid">Der Name darf bis zu 16 lateinische Buchstaben, Ziffern oder Unterstriche enthalten.</sys:String>
-    <sys:String x:Key="ImportMinecraftButton">MODPACK HINZUFÜGEN</sys:String>
+    <sys:String x:Key="ImportMinecraftButton">VORHANDENES MINECRAFT HINZUFÜGEN</sys:String>
     <sys:String x:Key="ImportMinecraftTitle">Minecraft importieren</sys:String>
     <sys:String x:Key="ImportMinecraftFolderTitle">Wähle den .minecraft-Ordner mit dem installierten Spiel</sys:String>
     <sys:String x:Key="ImportMinecraftFolderInvalid">Der Ordner „versions“ wurde nicht gefunden. Wähle den tatsächlichen .minecraft-Ordner.</sys:String>

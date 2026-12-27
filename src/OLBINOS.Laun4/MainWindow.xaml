@@ -501,7 +501,7 @@
                             FontSize="13"
                             FontWeight="SemiBold"
                             Cursor="Hand"
-                            Click="ImportLocalMinecraft_Click"/>
+                            Click="ImportLocalMinecraftFolder_Click"/>
 
                     <TextBlock
                         Text="{DynamicResource PrepareModpack}"

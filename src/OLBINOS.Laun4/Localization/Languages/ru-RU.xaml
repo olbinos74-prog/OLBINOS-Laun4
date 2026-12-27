@@ -42,7 +42,8 @@
     <sys:String x:Key="LauncherSubtitle">MINECRAFT LAUNCHER</sys:String>
     <sys:String x:Key="AdventureTitle">ТВОЁ ПРИКЛЮЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ</sys:String>
     <sys:String x:Key="SelectVersion">Выбери свою версию Minecraft</sys:String>
-    <sys:String x:Key="PlayButton">ИГРАТЬ</sys:String>
+    <sys:String x:Key="PlayButton">УСТАНОВИТЬ</sys:String>
+    <sys:String x:Key="InstallButton">УСТАНОВИТЬ</sys:String>
     <sys:String x:Key="PrepareModpack">Подготовь свою первую сборку!</sys:String>
 
     <!-- ВЕРСИИ MINECRAFT -->
@@ -68,5 +69,12 @@
     <sys:String x:Key="LanguageGerman">🇩🇪 Deutsch</sys:String>
 
     <sys:String x:Key="InstanceLaunchNotReady">Запуск игры для сборок ещё не подключён. Сейчас двойной клик распознаётся, но запуск появится после отдельной настройки Java и параметров запуска.</sys:String>
+    <sys:String x:Key="RenameInstance">ПЕРЕИМЕНОВАТЬ</sys:String>
+    <sys:String x:Key="RenameInstanceTitle">Название сборки</sys:String>
+    <sys:String x:Key="RenameInstancePrompt">Введите новое название сборки:</sys:String>
+    <sys:String x:Key="RenameInstanceEmpty">Название не может быть пустым.</sys:String>
+    <sys:String x:Key="RenameInstanceError">Не удалось сохранить новое название сборки.</sys:String>
+    <sys:String x:Key="Save">Сохранить</sys:String>
+    <sys:String x:Key="Cancel">Отмена</sys:String>
 </ResourceDictionary>
 

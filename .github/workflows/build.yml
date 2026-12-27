@@ -27,7 +27,7 @@ jobs:
       - name: Сборка OLBINOS-Laun4
         run: dotnet publish src/OLBINOS.Laun4/OLBINOS.Laun4.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 
-      - name: Проверка встроенного логотипа
+      - name: Проверка встроенного PNG-логотипа
         shell: pwsh
         run: |
           $resourceFiles = Get-ChildItem "src/OLBINOS.Laun4/obj/Release/net10.0-windows" -Recurse -Filter "*.g.resources"
@@ -38,13 +38,13 @@ jobs:
             try {
               $enumerator = $reader.GetEnumerator()
               while ($enumerator.MoveNext()) {
-                if ([string]$enumerator.Key -ieq "assets/images/olbinos-launcher-logo.jpg") {
+                if ([string]$enumerator.Key -ieq "assets/images/logo.png") {
                   $resourceStream = $enumerator.Value
                   if ($resourceStream -is [System.IO.Stream]) {
-                    $first = $resourceStream.ReadByte()
-                    $second = $resourceStream.ReadByte()
-                    $third = $resourceStream.ReadByte()
-                    if ($first -eq 255 -and $second -eq 216 -and $third -eq 255) {
+                    $signature = [byte[]]::new(8)
+                    $read = $resourceStream.Read($signature, 0, 8)
+                    $pngSignature = [byte[]](137, 80, 78, 71, 13, 10, 26, 10)
+                    if ($read -eq 8 -and [System.Linq.Enumerable]::SequenceEqual([byte[]]$signature, $pngSignature)) {
                       $found = $true
                     }
                   }
@@ -52,8 +52,8 @@ jobs:
               }
             } finally { $reader.Dispose() }
           }
-          if (-not $found) { throw "Logo JPEG is missing from compiled WPF resources." }
-          Write-Host "Verified: launcher logo is embedded in WPF resources."
+          if (-not $found) { throw "Logo.png is missing from compiled WPF resources or is not a valid PNG." }
+          Write-Host "Verified: Logo.png is embedded in WPF resources."
           
       - name: Сохранение EXE
         uses: actions/upload-artifact@v4

@@ -16,6 +16,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using Microsoft.VisualBasic.FileIO;
 using OLBINOS.Laun4.Services;
+using OLBINOS.Laun4.Models;
 using CmlLib.Core;
 using CmlLib.Core.Auth.Microsoft;
 using CmlLib.Core.Auth;
@@ -1992,72 +1993,8 @@ namespace OLBINOS.Laun4
                         as InstalledMinecraftInstance)?.Id;
 
                 _installedInstances.Clear();
-
-                if (Directory.Exists(InstancesDirectory))
-                {
-                    foreach (string directory in
-                        Directory.GetDirectories(InstancesDirectory))
-                    {
-                        string metadataPath = Path.Combine(
-                            directory, "instance.json");
-
-                        if (!File.Exists(metadataPath))
-                            continue;
-
-                        try
-                        {
-                            using JsonDocument metadata =
-                                JsonDocument.Parse(
-                                    File.ReadAllText(metadataPath));
-
-                            JsonElement root = metadata.RootElement;
-                            string id = GetJsonString(root, "Id");
-                            string name = GetJsonString(root, "Name");
-                            string version = GetJsonString(root, "MinecraftVersion");
-                            string loader = GetJsonString(root, "Loader");
-                            string launchVersion = GetJsonString(root, "LaunchVersion");
-                            string gameDirectory = GetJsonString(root, "GameDirectory");
-                            if (string.IsNullOrWhiteSpace(gameDirectory))
-                                gameDirectory = Path.Combine(directory, ".minecraft");
-
-                            if (string.IsNullOrWhiteSpace(id))
-                                id = Path.GetFileName(directory);
-                            if (string.IsNullOrWhiteSpace(version))
-                                version = name;
-                            if (string.IsNullOrWhiteSpace(name))
-                                name = version;
-                            if (string.IsNullOrWhiteSpace(loader))
-                                loader = "Vanilla";
-
-                            string shortId = id.Length > 6
-                                ? id[..6] : id;
-
-                            _installedInstances.Add(
-                                new InstalledMinecraftInstance
-                                {
-                                    Id = id,
-                                    Directory = directory,
-                                    Name = name,
-                                    MinecraftVersion = version,
-                                    Loader = loader,
-                                    LaunchVersion = string.IsNullOrWhiteSpace(launchVersion)
-                                        ? version : launchVersion,
-                                    GameDirectory = gameDirectory,
-                                    IconPath = Directory.GetFiles(
-                                        directory, "instance-icon.*").FirstOrDefault() ?? "",
-                                    DisplayName = $"{name}  ·  {shortId}"
-                                });
-                        }
-                        catch (JsonException)
-                        {
-                            // Пропускаем повреждённую запись, не затрагивая остальные сборки.
-                        }
-                        catch (IOException)
-                        {
-                            // Пропускаем запись, которую временно нельзя прочитать.
-                        }
-                    }
-                }
+                _installedInstances.AddRange(
+                    InstanceRepository.LoadAll(InstancesDirectory));
 
                 _installedInstances.Sort((a, b) =>
                     StringComparer.CurrentCultureIgnoreCase.Compare(
@@ -2118,42 +2055,4 @@ namespace OLBINOS.Laun4
         }
     }
 
-    public class InstalledMinecraftInstance
-    {
-        public string Id { get; set; } = "";
-        public string Directory { get; set; } = "";
-        public string Name { get; set; } = "";
-        public string MinecraftVersion { get; set; } = "";
-        public string Loader { get; set; } = "";
-        public string LaunchVersion { get; set; } = "";
-        public string GameDirectory { get; set; } = "";
-        public string DisplayName { get; set; } = "";
-        public string IconPath { get; set; } = "";
-    }
-
-    // Модель версии Minecraft.
-    public class MinecraftVersion
-    {
-        public string Id { get; set; } = "";
-
-        public string Type { get; set; } = "";
-
-        public string DisplayName { get; set; } = "";
-
-        public string JsonUrl { get; set; } = "";
-
-        public string Json { get; set; } = "";
-
-        public string MainClass { get; set; } = "";
-
-        public int? JavaMajorVersion { get; set; }
-
-        public int LibraryCount { get; set; }
-
-        public string ClientDownloadUrl { get; set; } = "";
-
-        public string ClientSha1 { get; set; } = "";
-
-        public long? ClientSize { get; set; }
-    }
 }

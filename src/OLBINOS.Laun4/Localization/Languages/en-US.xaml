@@ -23,6 +23,11 @@
     <sys:String x:Key="NoInstalledInstances">No installed instances yet.</sys:String>
     <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Loader: {1}  |  ID: {2}</sys:String>
     <sys:String x:Key="InstalledVersionsHeading">INSTALLED VERSIONS</sys:String>
+    <sys:String x:Key="InstancesPageTitle">MY INSTANCES</sys:String>
+    <sys:String x:Key="InstancesPageSubtitle">All installed Minecraft instances are listed here. Select one to make it active.</sys:String>
+    <sys:String x:Key="InstanceCardDetails">Minecraft: {0}  |  Loader: {1}</sys:String>
+    <sys:String x:Key="SelectInstance">SELECT INSTANCE</sys:String>
+    <sys:String x:Key="InstanceSelected">SELECTED</sys:String>
 
     <!-- ГЛАВНАЯ СТРАНИЦА -->
     <sys:String x:Key="WelcomeTitle">Welcome!</sys:String>

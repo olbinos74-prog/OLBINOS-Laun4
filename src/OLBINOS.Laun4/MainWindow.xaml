@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="OLBINOS-Laun4"
         Height="760" Width="1200"
-        MinHeight="650" MinWidth="950"
+        MinHeight="480" MinWidth="780"
         WindowStartupLocation="CenterScreen"
         Background="#171F22"
         Loaded="Window_Loaded">
@@ -177,7 +177,9 @@
         </Grid.ColumnDefinitions>
 
         <Border Grid.Column="0" Background="#203638">
-            <DockPanel LastChildFill="False">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <DockPanel LastChildFill="False">
                 <StackPanel DockPanel.Dock="Top" Margin="12,25,12,20">
                     <Image Source="pack://application:,,,/OLBINOS-Laun4;component/Assets/Images/Logo.png"
                            Width="180" Height="120"
@@ -215,9 +217,10 @@
                            TextAlignment="Center"
                            TextWrapping="NoWrap"
                            Margin="0,15,0,20"/>
-            </DockPanel>
+                </DockPanel>
+            </ScrollViewer>
         </Border>
-        <Grid Grid.Column="1" Margin="35">
+        <Grid Grid.Column="1" Margin="24">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
@@ -267,6 +270,7 @@
                 <StackPanel VerticalAlignment="Center"
                             HorizontalAlignment="Center"
                             Width="500"
+                            MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
                             Margin="0,20,0,20">
 
                     <TextBlock Text="OLBINOS-Laun4"

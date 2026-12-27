@@ -1,5 +1,6 @@
 
 name: OLBINOS-Laun4 Build
+# Build and verify the current responsive launcher layout.
 
 on:
   workflow_dispatch:

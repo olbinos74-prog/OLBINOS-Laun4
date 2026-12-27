@@ -101,9 +101,9 @@ namespace OLBINOS.Laun4
                 return;
 
             if (SelectedEngine == "Vanilla")
-                    UpdateVersionStatusText();
-                else
-                    VersionStatusText.Text = GetLanguageText("EngineInstallerComingSoon");
+                UpdateVersionStatusText();
+            else
+                VersionStatusText.Text = GetLanguageText("LoadersCompatibilityVerified");
         }
 
         private async Task UpdateLoaderCompatibilityAsync(string minecraftVersion)

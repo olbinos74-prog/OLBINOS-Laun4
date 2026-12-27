@@ -31,6 +31,7 @@ namespace OLBINOS.Laun4
 
         private Button? _playButton;
         private bool _updatingInstalledInstances;
+        private string? _selectedInstanceId;
         private readonly List<InstalledMinecraftInstance> _installedInstances = new();
 
         private string InstancesDirectory =>
@@ -101,6 +102,12 @@ namespace OLBINOS.Laun4
             MainContentPanel.Width = 440 * widthScale;
             MainContentPanel.LayoutTransform = new System.Windows.Media.ScaleTransform(
                 contentScale, contentScale);
+            if (InstancesPagePanel != null)
+            {
+                InstancesPagePanel.Width = 440 * widthScale;
+                InstancesPagePanel.LayoutTransform =
+                    new System.Windows.Media.ScaleTransform(contentScale, contentScale);
+            }
 
             // Keep menu controls compact when the window is shortened.
             foreach (UIElement element in SidebarMenuPanel.Children)
@@ -900,6 +907,104 @@ namespace OLBINOS.Laun4
             }
         }
 
+        private void NavHomeButton_Click(object sender, RoutedEventArgs e)
+        {
+            MainContentPanel.Visibility = Visibility.Visible;
+            InstancesPagePanel.Visibility = Visibility.Collapsed;
+        }
+
+        private void NavInstancesButton_Click(object sender, RoutedEventArgs e)
+        {
+            MainContentPanel.Visibility = Visibility.Collapsed;
+            InstancesPagePanel.Visibility = Visibility.Visible;
+            UpdateInstalledInstanceCards();
+        }
+
+        private void UpdateInstalledInstanceCards()
+        {
+            if (InstalledInstancesCardsPanel == null || InstancesEmptyText == null)
+                return;
+
+            InstalledInstancesCardsPanel.Children.Clear();
+            InstancesEmptyText.Visibility = _installedInstances.Count == 0
+                ? Visibility.Visible : Visibility.Collapsed;
+
+            foreach (InstalledMinecraftInstance instance in _installedInstances)
+            {
+                Border card = new Border
+                {
+                    Background = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(32, 54, 56)),
+                    BorderBrush = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(66, 205, 181)),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(12),
+                    Padding = new Thickness(16),
+                    Margin = new Thickness(0, 0, 0, 12)
+                };
+
+                StackPanel content = new StackPanel();
+                TextBlock name = new TextBlock
+                {
+                    Text = instance.Name,
+                    Foreground = System.Windows.Media.Brushes.White,
+                    FontSize = 17,
+                    FontWeight = FontWeights.SemiBold,
+                    TextWrapping = TextWrapping.Wrap
+                };
+                TextBlock details = new TextBlock
+                {
+                    Text = string.Format(
+                        GetLanguageText("InstanceCardDetails"),
+                        instance.MinecraftVersion, instance.Loader),
+                    Foreground = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(160, 189, 184)),
+                    FontSize = 12,
+                    Margin = new Thickness(0, 6, 0, 12),
+                    TextWrapping = TextWrapping.Wrap
+                };
+                Button select = new Button
+                {
+                    Content = GetLanguageText(
+                        instance.Id == _selectedInstanceId
+                            ? "InstanceSelected" : "SelectInstance"),
+                    Tag = instance.Id,
+                    Background = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(41, 70, 72)),
+                    Foreground = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(255, 166, 77)),
+                    BorderThickness = new Thickness(0),
+                    Padding = new Thickness(12, 8, 12, 8),
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    Cursor = System.Windows.Input.Cursors.Hand
+                };
+                select.Click += InstanceCardSelect_Click;
+                content.Children.Add(name);
+                content.Children.Add(details);
+                content.Children.Add(select);
+                card.Child = content;
+                InstalledInstancesCardsPanel.Children.Add(card);
+            }
+        }
+
+        private void InstanceCardSelect_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button button || button.Tag is not string instanceId)
+                return;
+
+            _selectedInstanceId = instanceId;
+            InstalledMinecraftInstance? selected =
+                _installedInstances.FirstOrDefault(item => item.Id == instanceId);
+
+            if (selected != null)
+            {
+                InstalledInstancesComboBox.SelectedItem = selected;
+                ShowSelectedInstanceDetails(selected);
+            }
+
+            UpdateInstalledInstanceCards();
+        }
+
         private void UpdateInstalledVersionsText()
         {
             if (InstalledInstancesComboBox == null)
@@ -987,6 +1092,8 @@ namespace OLBINOS.Laun4
                     ?? _installedInstances.FirstOrDefault();
 
                 InstalledInstancesComboBox.SelectedItem = selected;
+                _selectedInstanceId = selected?.Id;
+                UpdateInstalledInstanceCards();
 
                 if (selected == null)
                 {

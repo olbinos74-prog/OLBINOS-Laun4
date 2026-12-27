@@ -84,54 +84,58 @@ namespace OLBINOS.Laun4
         }
 
         private string SelectedEngine =>
-            (EngineComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "Vanilla";
+            (LoaderComboBox.SelectedItem as LoaderOption)?.Engine ?? "Vanilla";
 
-        private void EngineComboBox_SelectionChanged(
+        private void LoaderComboBox_SelectionChanged(
             object sender, SelectionChangedEventArgs e)
         {
             UpdateInstallButtonState();
-            if (VersionStatusText == null)
+            if (VersionStatusText == null || !_versionsLoaded)
                 return;
 
-            if (EngineComboBox.SelectedItem is ComboBoxItem selected &&
-                selected.Tag?.ToString() != "Vanilla")
-            {
-                VersionStatusText.Text = GetLanguageText("EngineInstallerComingSoon");
-            }
-            else if (_versionsLoaded)
-            {
-                UpdateVersionStatusText();
-            }
+            if (SelectedEngine == "Vanilla")
+                    UpdateVersionStatusText();
+                else
+                    VersionStatusText.Text = GetLanguageText("EngineInstallerComingSoon");
         }
 
         private async Task UpdateLoaderCompatibilityAsync(string minecraftVersion)
         {
             int requestId = ++_loaderCompatibilityRequestId;
+            LoaderComboBox.IsEnabled = false;
+            LoaderComboBox.ItemsSource = null;
             VersionStatusText.Text = GetLanguageText("LoadersCompatibilityChecking");
 
-            Dictionary<string, bool>? supported =
-                await LoaderCompatibilityService.CheckAsync(minecraftVersion);
-
-            if (requestId != _loaderCompatibilityRequestId ||
-                VersionComboBox.SelectedItem is not MinecraftVersion selected ||
-                selected.Id != minecraftVersion)
-                return;
-
-            EngineForgeItem.IsEnabled = supported == null || supported["Forge"];
-            EngineNeoForgeItem.IsEnabled = supported == null || supported["NeoForge"];
-            EngineFabricItem.IsEnabled = supported == null || supported["Fabric"];
-            EngineQuiltItem.IsEnabled = supported == null || supported["Quilt"];
-
-            if (EngineComboBox.SelectedItem is ComboBoxItem selectedEngine &&
-                !selectedEngine.IsEnabled)
+            try
             {
-                EngineComboBox.SelectedIndex = 0;
-            }
+                List<LoaderOption> options =
+                    await LoaderCompatibilityService.GetOptionsAsync(minecraftVersion);
 
-            VersionStatusText.Text = GetLanguageText(
-                supported == null
-                    ? "LoadersCompatibilityUnknown"
-                    : "LoadersCompatibilityVerified");
+                if (requestId != _loaderCompatibilityRequestId ||
+                    VersionComboBox.SelectedItem is not MinecraftVersion selected ||
+                    selected.Id != minecraftVersion)
+                    return;
+
+                LoaderComboBox.ItemsSource = options;
+                LoaderComboBox.DisplayMemberPath = nameof(LoaderOption.DisplayName);
+                LoaderComboBox.SelectedIndex = 0;
+                LoaderComboBox.IsEnabled = true;
+                VersionStatusText.Text = GetLanguageText("LoadersCompatibilityVerified");
+            }
+            catch
+            {
+                if (requestId != _loaderCompatibilityRequestId)
+                    return;
+
+                LoaderComboBox.ItemsSource = new List<LoaderOption>
+                {
+                    new LoaderOption { Engine = "Vanilla", DisplayName = "Vanilla" }
+                };
+                LoaderComboBox.DisplayMemberPath = nameof(LoaderOption.DisplayName);
+                LoaderComboBox.SelectedIndex = 0;
+                LoaderComboBox.IsEnabled = true;
+                VersionStatusText.Text = GetLanguageText("LoadersCompatibilityUnknown");
+            }
 
             UpdateInstallButtonState();
         }

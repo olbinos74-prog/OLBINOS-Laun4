@@ -180,7 +180,8 @@
             <DockPanel LastChildFill="False">
                 <!-- Логотип в обычной верхней части левой панели -->
                 <StackPanel DockPanel.Dock="Top" Margin="12,18,12,16">
-                    <Image Source="/OLBINOS-Laun4;component/Assets/Images/olbinos-launcher-logo.jpg"
+                    <!-- Logo resource is loaded from the launcher assembly and centered in the left panel. -->
+            <Image Source="/OLBINOS-Laun4;component/Assets/Images/olbinos-launcher-logo.jpg"
                            Width="220" Height="147"
                            Stretch="Uniform"
                            HorizontalAlignment="Center"/>

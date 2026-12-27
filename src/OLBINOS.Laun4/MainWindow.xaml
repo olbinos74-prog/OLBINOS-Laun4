@@ -458,10 +458,10 @@
                                               SelectedIndex="0"
                                               SelectionChanged="EngineComboBox_SelectionChanged">
                                         <ComboBoxItem Content="{DynamicResource EngineVanilla}" Tag="Vanilla"/>
-                                        <ComboBoxItem Content="{DynamicResource EngineForge}" Tag="Forge"/>
-                                        <ComboBoxItem Content="{DynamicResource EngineNeoForge}" Tag="NeoForge"/>
-                                        <ComboBoxItem Content="{DynamicResource EngineFabric}" Tag="Fabric"/>
-                                        <ComboBoxItem Content="{DynamicResource EngineQuilt}" Tag="Quilt"/>
+                                        <ComboBoxItem x:Name="EngineForgeItem" Content="{DynamicResource EngineForge}" Tag="Forge"/>
+                                        <ComboBoxItem x:Name="EngineNeoForgeItem" Content="{DynamicResource EngineNeoForge}" Tag="NeoForge"/>
+                                        <ComboBoxItem x:Name="EngineFabricItem" Content="{DynamicResource EngineFabric}" Tag="Fabric"/>
+                                        <ComboBoxItem x:Name="EngineQuiltItem" Content="{DynamicResource EngineQuilt}" Tag="Quilt"/>
                                     </ComboBox>
                                 </StackPanel>
                             </Grid>

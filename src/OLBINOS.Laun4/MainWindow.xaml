@@ -193,8 +193,8 @@
                     <TextBlock Text="ГЛАВНОЕ МЕНЮ"
                                Foreground="#A0BDB8" FontSize="11"
                                FontWeight="SemiBold" Margin="12,5,0,12"/>
-                    <Button Content="⌂ Главная" Style="{StaticResource MenuButtonStyle}" Click="HomeButton_Click"/>
-                    <Button x:Name="MyBuildsButton" Content="▣ Мои сборки" Style="{StaticResource MenuButtonStyle}" Click="MyBuildsButton_Click"/>
+                    <Button Content="⌂ Главная" Style="{StaticResource MenuButtonStyle}"/>
+                    <Button Content="▣ Мои сборки" Style="{StaticResource MenuButtonStyle}"/>
                     <Button Content="◈ Версии Minecraft" Style="{StaticResource MenuButtonStyle}"/>
                     <Button Content="✦ Менеджер модов" Style="{StaticResource MenuButtonStyle}"/>
                     <Button Content="☷ Мои серверы" Style="{StaticResource MenuButtonStyle}"/>
@@ -258,7 +258,7 @@
             </Grid>
 
             <!-- ЦЕНТРАЛЬНОЕ СОДЕРЖИМОЕ -->
-            <ScrollViewer x:Name="HomeContentScroll" Grid.Row="1"
+            <ScrollViewer Grid.Row="1"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
                 <StackPanel VerticalAlignment="Center"
@@ -335,68 +335,6 @@
                         Margin="0,15,0,0"/>
                 </StackPanel>
             </ScrollViewer>
-
-            <Grid x:Name="BuildManagerPanel" Grid.Row="1" Visibility="Collapsed">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <StackPanel Grid.Row="0" Margin="0,10,0,20">
-                    <TextBlock Text="МОИ СБОРКИ" Foreground="#42CDB5"
-                               FontSize="28" FontWeight="Bold"/>
-                    <TextBlock Text="Каждая сборка хранит свои миры, моды и настройки отдельно."
-                               Foreground="#A0BDB8" FontSize="13" Margin="0,8,0,0"/>
-                </StackPanel>
-                <ListBox x:Name="InstancesListBox" Grid.Row="1"
-                         Background="#203638" Foreground="White"
-                         BorderBrush="#42CDB5" BorderThickness="1"
-                         Padding="8" FontSize="15"
-                         SelectionChanged="InstancesListBox_SelectionChanged">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel Orientation="Horizontal" Margin="4">
-                                <Border Width="46" Height="46" Background="#294648"
-                                        CornerRadius="7" Margin="0,0,12,0">
-                                    <Grid>
-                                        <TextBlock Text="🐯" FontSize="25"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center"/>
-                                        <Image Source="{Binding IconPath}" Stretch="UniformToFill"/>
-                                    </Grid>
-                                </Border>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Name}" FontWeight="Bold"
-                                               Foreground="#A5E8D4"/>
-                                    <TextBlock Text="{Binding MinecraftVersion}"
-                                               Foreground="#A0BDB8" FontSize="12"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-                <WrapPanel Grid.Row="2" HorizontalAlignment="Left" Margin="0,18,0,0">
-                    <Button Content="＋ Создать сборку" Click="CreateInstanceButton_Click"
-                            Background="#42CDB5" Foreground="#172426"
-                            FontWeight="Bold" Padding="16,10" Margin="0,0,10,0"
-                            BorderThickness="0" Cursor="Hand"/>
-                    <Button Content="Установить / обновить" Click="InstallInstanceButton_Click"
-                            Background="#294648" Foreground="#FFA64D"
-                            Padding="16,10" Margin="0,0,10,0"
-                            BorderBrush="#42CDB5" Cursor="Hand"/>
-                    <Button Content="Изменить значок" Click="SetInstanceIconButton_Click"
-                            Background="#294648" Foreground="#FFA64D"
-                            Padding="16,10" Margin="0,0,10,0"
-                            BorderBrush="#42CDB5" Cursor="Hand"/>
-                    <Button Content="Сбросить значок" Click="ClearInstanceIconButton_Click"
-                            Background="#294648" Foreground="#FFA64D"
-                            Padding="16,10" Margin="0,0,10,0"
-                            BorderBrush="#42CDB5" Cursor="Hand"/>
-                    <Button Content="Удалить сборку" Click="DeleteInstanceButton_Click"
-                            Background="#294648" Foreground="#FFA64D"
-                            Padding="16,10" BorderBrush="#42CDB5" Cursor="Hand"/>
-                </WrapPanel>
-            </Grid>
         </Grid>
     </Grid>
 </Window>

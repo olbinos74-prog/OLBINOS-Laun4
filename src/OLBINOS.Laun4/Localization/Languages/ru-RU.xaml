@@ -23,6 +23,11 @@
     <sys:String x:Key="NoInstalledInstances">Пока нет установленных сборок.</sys:String>
     <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Загрузчик: {1}  |  ID: {2}</sys:String>
     <sys:String x:Key="InstalledVersionsHeading">УСТАНОВЛЕННЫЕ ВЕРСИИ</sys:String>
+    <sys:String x:Key="InstancesPageTitle">МОИ СБОРКИ</sys:String>
+    <sys:String x:Key="InstancesPageSubtitle">Все установленные сборки Minecraft находятся здесь. Выбери сборку, чтобы сделать её активной.</sys:String>
+    <sys:String x:Key="InstanceCardDetails">Minecraft: {0}  |  Загрузчик: {1}</sys:String>
+    <sys:String x:Key="SelectInstance">ВЫБРАТЬ СБОРКУ</sys:String>
+    <sys:String x:Key="InstanceSelected">ВЫБРАНА</sys:String>
 
     <!-- ГЛАВНАЯ СТРАНИЦА -->
     <sys:String x:Key="WelcomeTitle">Добро пожаловать!</sys:String>

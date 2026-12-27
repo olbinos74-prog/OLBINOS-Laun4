@@ -453,16 +453,11 @@
                                                Foreground="White" FontSize="15"
                                                FontWeight="SemiBold"
                                                Margin="0,0,0,8"/>
-                                    <ComboBox x:Name="EngineComboBox"
+                                    <ComboBox x:Name="LoaderComboBox"
                                               Height="46"
-                                              SelectedIndex="0"
-                                              SelectionChanged="EngineComboBox_SelectionChanged">
-                                        <ComboBoxItem Content="{DynamicResource EngineVanilla}" Tag="Vanilla"/>
-                                        <ComboBoxItem x:Name="EngineForgeItem" Content="{DynamicResource EngineForge}" Tag="Forge"/>
-                                        <ComboBoxItem x:Name="EngineNeoForgeItem" Content="{DynamicResource EngineNeoForge}" Tag="NeoForge"/>
-                                        <ComboBoxItem x:Name="EngineFabricItem" Content="{DynamicResource EngineFabric}" Tag="Fabric"/>
-                                        <ComboBoxItem x:Name="EngineQuiltItem" Content="{DynamicResource EngineQuilt}" Tag="Quilt"/>
-                                    </ComboBox>
+                                              IsEnabled="False"
+                                              IsEditable="False"
+                                              SelectionChanged="LoaderComboBox_SelectionChanged"/>
                                 </StackPanel>
                             </Grid>
 

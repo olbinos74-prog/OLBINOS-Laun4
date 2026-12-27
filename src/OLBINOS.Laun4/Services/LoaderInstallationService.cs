@@ -41,7 +41,7 @@ namespace OLBINOS.Laun4.Services
 
                 case "NeoForge":
                     installedVersion = await new NeoForgeInstaller(launcher)
-                        .Install(minecraftVersion, loader.Version, new NeoForgeInstallOptions());
+                        .Install(minecraftVersion, loader.Version, new ForgeInstallOptions());
                     break;
 
                 case "Fabric":

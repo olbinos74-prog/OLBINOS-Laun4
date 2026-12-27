@@ -44,7 +44,7 @@ jobs:
                     $signature = [byte[]]::new(8)
                     $read = $resourceStream.Read($signature, 0, 8)
                     $pngSignature = [byte[]](137, 80, 78, 71, 13, 10, 26, 10)
-                    if ($read -eq 8 -and [System.Linq.Enumerable]::SequenceEqual([byte[]]$signature, $pngSignature)) {
+                    if ($read -eq 8 -and $signature[0] -eq 137 -and $signature[1] -eq 80 -and $signature[2] -eq 78 -and $signature[3] -eq 71 -and $signature[4] -eq 13 -and $signature[5] -eq 10 -and $signature[6] -eq 26 -and $signature[7] -eq 10) {
                       $found = $true
                     }
                   }

@@ -94,5 +94,10 @@
     <sys:String x:Key="DuplicateNameSuffix"> (Copy)</sys:String>
     <sys:String x:Key="DuplicateInstanceSuccess">The independent instance duplicate was created successfully.</sys:String>
     <sys:String x:Key="DuplicateInstanceError">Could not create the instance duplicate.</sys:String>
+    <!-- Instance deletion -->
+    <sys:String x:Key="DeleteInstance">DELETE INSTANCE</sys:String>
+    <sys:String x:Key="DeleteInstanceConfirm">Move instance “{0}” to the Windows Recycle Bin? Its files can be restored from the Recycle Bin.</sys:String>
+    <sys:String x:Key="DeleteInstanceBusy">Wait until duplication of this instance is complete.</sys:String>
+    <sys:String x:Key="DeleteInstanceError">Could not move the instance to the Recycle Bin.</sys:String>
 </ResourceDictionary>
 

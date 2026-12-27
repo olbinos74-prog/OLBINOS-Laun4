@@ -9,6 +9,8 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Imaging;
+using Microsoft.Win32;
 using OLBINOS.Laun4.Services;
 
 namespace OLBINOS.Laun4
@@ -943,7 +945,31 @@ namespace OLBINOS.Laun4
                     Margin = new Thickness(0, 0, 0, 12)
                 };
 
-                StackPanel content = new StackPanel();
+                Grid content = new Grid();
+                content.ColumnDefinitions.Add(new ColumnDefinition
+                {
+                    Width = new GridLength(76)
+                });
+                content.ColumnDefinitions.Add(new ColumnDefinition
+                {
+                    Width = new GridLength(1, GridUnitType.Star)
+                });
+
+                Border iconFrame = new Border
+                {
+                    Width = 64,
+                    Height = 64,
+                    CornerRadius = new CornerRadius(8),
+                    Background = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(23, 31, 34)),
+                    ClipToBounds = true,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    VerticalAlignment = VerticalAlignment.Top,
+                    Child = CreateInstanceIcon(instance)
+                };
+                Grid.SetColumn(iconFrame, 0);
+
+                StackPanel info = new StackPanel();
                 TextBlock name = new TextBlock
                 {
                     Text = instance.Name,
@@ -960,7 +986,7 @@ namespace OLBINOS.Laun4
                     Foreground = new System.Windows.Media.SolidColorBrush(
                         System.Windows.Media.Color.FromRgb(160, 189, 184)),
                     FontSize = 12,
-                    Margin = new Thickness(0, 6, 0, 12),
+                    Margin = new Thickness(0, 6, 0, 10),
                     TextWrapping = TextWrapping.Wrap
                 };
                 Button select = new Button
@@ -979,11 +1005,127 @@ namespace OLBINOS.Laun4
                     Cursor = System.Windows.Input.Cursors.Hand
                 };
                 select.Click += InstanceCardSelect_Click;
-                content.Children.Add(name);
-                content.Children.Add(details);
-                content.Children.Add(select);
+
+                Button changeIcon = new Button
+                {
+                    Content = GetLanguageText("ChangeInstanceIcon"),
+                    Tag = instance.Id,
+                    Background = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(32, 54, 56)),
+                    Foreground = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(66, 205, 181)),
+                    BorderBrush = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(66, 205, 181)),
+                    BorderThickness = new Thickness(1),
+                    Padding = new Thickness(12, 7, 12, 7),
+                    Margin = new Thickness(0, 7, 0, 0),
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    Cursor = System.Windows.Input.Cursors.Hand
+                };
+                changeIcon.Click += ChangeInstanceIcon_Click;
+
+                info.Children.Add(name);
+                info.Children.Add(details);
+                info.Children.Add(select);
+                info.Children.Add(changeIcon);
+                Grid.SetColumn(info, 1);
+                content.Children.Add(iconFrame);
+                content.Children.Add(info);
                 card.Child = content;
                 InstalledInstancesCardsPanel.Children.Add(card);
+            }
+        }
+
+        private static Image CreateInstanceIcon(InstalledMinecraftInstance instance)
+        {
+            Image image = new Image
+            {
+                Width = 64,
+                Height = 64,
+                Stretch = System.Windows.Media.Stretch.UniformToFill
+            };
+
+            if (!string.IsNullOrWhiteSpace(instance.IconPath) &&
+                File.Exists(instance.IconPath))
+            {
+                try
+                {
+                    BitmapImage bitmap = new BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                    bitmap.DecodePixelWidth = 192;
+                    bitmap.UriSource = new Uri(instance.IconPath, UriKind.Absolute);
+                    bitmap.EndInit();
+                    bitmap.Freeze();
+                    image.Source = bitmap;
+                }
+                catch (Exception)
+                {
+                    image.Source = null;
+                }
+            }
+
+            return image;
+        }
+
+        private void ChangeInstanceIcon_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button button || button.Tag is not string instanceId)
+                return;
+
+            InstalledMinecraftInstance? instance =
+                _installedInstances.FirstOrDefault(item => item.Id == instanceId);
+            if (instance == null)
+                return;
+
+            OpenFileDialog dialog = new OpenFileDialog
+            {
+                Title = GetLanguageText("ChooseInstanceIcon"),
+                Filter = "Изображения (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp",
+                CheckFileExists = true,
+                Multiselect = false
+            };
+
+            if (dialog.ShowDialog(this) != true)
+                return;
+
+            try
+            {
+                FileInfo sourceInfo = new FileInfo(dialog.FileName);
+                if (sourceInfo.Length > 15 * 1024 * 1024)
+                    throw new InvalidDataException(
+                        GetLanguageText("InstanceIconTooLarge"));
+
+                BitmapImage validation = new BitmapImage();
+                validation.BeginInit();
+                validation.CacheOption = BitmapCacheOption.OnLoad;
+                validation.DecodePixelWidth = 192;
+                validation.UriSource = new Uri(dialog.FileName, UriKind.Absolute);
+                validation.EndInit();
+                validation.Freeze();
+
+                string extension = Path.GetExtension(dialog.FileName).ToLowerInvariant();
+                string destination = Path.Combine(
+                    instance.Directory, "instance-icon" + extension);
+
+                foreach (string oldIcon in Directory.GetFiles(
+                    instance.Directory, "instance-icon.*"))
+                {
+                    File.Delete(oldIcon);
+                }
+
+                File.Copy(dialog.FileName, destination, true);
+                instance.IconPath = destination;
+
+                UpdateInstalledInstanceCards();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    GetLanguageText("InstanceIconError") + "\n\n" + ex.Message,
+                    GetLanguageText("InstanceIconErrorTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
         }
 
@@ -1062,6 +1204,8 @@ namespace OLBINOS.Laun4
                                     Name = name,
                                     MinecraftVersion = version,
                                     Loader = loader,
+                                    IconPath = Directory.GetFiles(
+                                        directory, "instance-icon.*").FirstOrDefault() ?? "",
                                     DisplayName = $"{name}  ·  {shortId}"
                                 });
                         }
@@ -1143,6 +1287,7 @@ namespace OLBINOS.Laun4
         public string MinecraftVersion { get; set; } = "";
         public string Loader { get; set; } = "";
         public string DisplayName { get; set; } = "";
+        public string IconPath { get; set; } = "";
     }
 
     // Модель версии Minecraft.

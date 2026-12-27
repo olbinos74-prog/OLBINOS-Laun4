@@ -1770,11 +1770,14 @@ namespace OLBINOS.Laun4
                 ResizeMode = ResizeMode.NoResize,
                 Background = new System.Windows.Media.SolidColorBrush(
                     System.Windows.Media.Color.FromRgb(23, 31, 34)),
-                Foreground = System.Windows.Media.Brushes.White,
-                Padding = new Thickness(22)
+                Foreground = System.Windows.Media.Brushes.White
             };
 
-            StackPanel panel = new StackPanel { Width = 340 };
+            StackPanel panel = new StackPanel
+            {
+                Width = 340,
+                Margin = new Thickness(22)
+            };
             panel.Children.Add(new TextBlock
             {
                 Text = GetLanguageText("LaunchModePrompt"),

@@ -1079,15 +1079,20 @@ namespace OLBINOS.Laun4
                 };
 
                 StackPanel content = new StackPanel();
-                content.Children.Add(new TextBlock
+                CheckBox modToggle = new CheckBox
                 {
-                    Text = mod.DisplayName,
+                    Content = mod.DisplayName,
+                    IsChecked = mod.IsEnabled,
                     Foreground = new System.Windows.Media.SolidColorBrush(
                         System.Windows.Media.Color.FromRgb(165, 232, 212)),
                     FontSize = 14,
                     FontWeight = FontWeights.SemiBold,
-                    TextWrapping = TextWrapping.Wrap
-                });
+                    Margin = new Thickness(0, 0, 0, 4),
+                    VerticalContentAlignment = VerticalAlignment.Center
+                };
+                modToggle.Checked += (_, _) => ToggleModEnabled(mod, true);
+                modToggle.Unchecked += (_, _) => ToggleModEnabled(mod, false);
+                content.Children.Add(modToggle);
                 content.Children.Add(new TextBlock
                 {
                     Text = string.Format(
@@ -1100,40 +1105,30 @@ namespace OLBINOS.Laun4
                     Foreground = new System.Windows.Media.SolidColorBrush(
                         System.Windows.Media.Color.FromRgb(160, 189, 184)),
                     FontSize = 11,
-                    Margin = new Thickness(0, 4, 0, 8),
+                    Margin = new Thickness(22, 0, 0, 0),
                     TextWrapping = TextWrapping.Wrap
                 });
 
-                Button toggleButton = new Button
-                {
-                    Content = GetLanguageText(
-                        mod.IsEnabled ? "ModDisableButton" : "ModEnableButton"),
-                    Style = (Style)FindResource("MenuButtonStyle"),
-                    HorizontalAlignment = HorizontalAlignment.Left,
-                    Margin = new Thickness(0, 0, 0, 0),
-                    Padding = new Thickness(10, 5, 10, 5),
-                    Tag = mod.FilePath
-                };
-                toggleButton.Click += (_, _) =>
-                {
-                    try
-                    {
-                        ModManagerService.SetEnabled(mod.FilePath, !mod.IsEnabled);
-                        UpdateModsList();
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show(
-                            GetLanguageText("ModToggleError") + "\n\n" + ex.Message,
-                            GetLanguageText("ModsPageTitle"),
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Warning);
-                    }
-                };
-
-                content.Children.Add(toggleButton);
                 item.Child = content;
                 ModsListPanel.Children.Add(item);
+            }
+        }
+
+        private void ToggleModEnabled(ModFileInfo mod, bool enabled)
+        {
+            try
+            {
+                ModManagerService.SetEnabled(mod.FilePath, enabled);
+                UpdateModsList();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    GetLanguageText("ModToggleError") + "\n\n" + ex.Message,
+                    GetLanguageText("ModsPageTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                UpdateModsList();
             }
         }
 

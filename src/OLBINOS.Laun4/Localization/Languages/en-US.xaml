@@ -149,5 +149,33 @@
     <sys:String x:Key="ModCompatibilityUnknownValue">not specified</sys:String>
     <sys:String x:Key="ModCompatibilityIncompatible">This mod is clearly incompatible with the selected instance. Installation was cancelled.\n{0}</sys:String>
     <sys:String x:Key="ModCompatibilityUnknown">The mod's compatibility could not be determined reliably. Install it anyway?\n{0}</sys:String>
+    <sys:String x:Key="JavaRamPageTitle">JAVA & RAM</sys:String>
+    <sys:String x:Key="JavaRamPageSubtitle">Choose the Java runtime and memory settings used when launching instances.</sys:String>
+    <sys:String x:Key="JavaRuntimeHeading">JAVA RUNTIME</sys:String>
+    <sys:String x:Key="JavaRefreshButton">SCAN</sys:String>
+    <sys:String x:Key="JavaBrowseButton">BROWSE JAVA</sys:String>
+    <sys:String x:Key="JavaScanWaiting">Searching for installed Java runtimes...</sys:String>
+    <sys:String x:Key="JavaScanning">Scanning installed Java runtimes...</sys:String>
+    <sys:String x:Key="JavaNotFound">No Java runtime found. Browse to javaw.exe or java.exe manually.</sys:String>
+    <sys:String x:Key="JavaFoundFormat">Found Java runtimes: {0}. Select the one to use.</sys:String>
+    <sys:String x:Key="JavaScanError">Could not scan Java runtimes:</sys:String>
+    <sys:String x:Key="JavaBrowseTitle">Select javaw.exe or java.exe</sys:String>
+    <sys:String x:Key="JavaChecking">Validating selected Java...</sys:String>
+    <sys:String x:Key="JavaInvalid">The file is not a suitable Java runtime or could not be started.</sys:String>
+    <sys:String x:Key="JavaValidatedFormat">Java {0} validated: {1}</sys:String>
+    <sys:String x:Key="JavaMemoryHeading">MEMORY ALLOCATION</sys:String>
+    <sys:String x:Key="JavaMinimumRam">Minimum (MB) — Xms</sys:String>
+    <sys:String x:Key="JavaMaximumRam">Maximum (MB) — Xmx</sys:String>
+    <sys:String x:Key="JavaRamHint">Leave enough memory for Windows and other applications. Xms and Xmx control Minecraft's initial and maximum heap size.</sys:String>
+    <sys:String x:Key="JavaJvmArguments">Additional JVM arguments</sys:String>
+    <sys:String x:Key="JavaJvmArgumentsHint">Enter one argument per line. Do not add -Xms or -Xmx; use the memory fields above.</sys:String>
+    <sys:String x:Key="JavaSaveButton">SAVE SETTINGS</sys:String>
+    <sys:String x:Key="JavaRamInvalid">Check the memory values: minimum must be at least 512 MB and maximum must be greater than or equal to minimum.</sys:String>
+    <sys:String x:Key="JavaRamTooHigh">The safe limit for this system is {0} MB. Reduce the maximum memory.</sys:String>
+    <sys:String x:Key="Java32BitRamLimit">32-bit Java cannot allocate more than 1024 MB. Select 64-bit Java or reduce the memory.</sys:String>
+    <sys:String x:Key="JavaJvmMemoryConflict">-Xms and -Xmx are controlled by the separate memory fields. Remove them from the JVM argument list.</sys:String>
+    <sys:String x:Key="JavaSettingsSaved">Java and memory settings saved.</sys:String>
+    <sys:String x:Key="JavaSettingsSaveError">Could not save Java settings.</sys:String>
+    <sys:String x:Key="JavaRequiredForLaunch">No suitable Java runtime was found. Open Java & RAM, select an installed Java runtime and save the settings.</sys:String>
 </ResourceDictionary>
 

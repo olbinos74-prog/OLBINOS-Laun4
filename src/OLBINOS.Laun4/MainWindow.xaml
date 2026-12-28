@@ -329,7 +329,7 @@
                     <Button Content="{DynamicResource NavAccounts}" Style="{StaticResource MenuButtonStyle}"/>
                     <TextBlock Text="{DynamicResource SettingsHeading}" Foreground="#A0BDB8"
                                FontSize="11" Margin="12,25,0,10"/>
-                    <Button Content="{DynamicResource NavJavaRam}" Style="{StaticResource MenuButtonStyle}"/>
+                    <Button x:Name="NavJavaRamButton" Content="{DynamicResource NavJavaRam}" Style="{StaticResource MenuButtonStyle}" Click="NavJavaRamButton_Click"/>
                     <Button Content="{DynamicResource NavSettings}" Style="{StaticResource MenuButtonStyle}"/>
                 </StackPanel>
 
@@ -605,6 +605,104 @@
                                TextAlignment="Center"
                                TextWrapping="Wrap"
                                Margin="0,12,0,0"/>
+                </StackPanel>
+                <StackPanel x:Name="JavaRamPagePanel"
+                            Visibility="Collapsed"
+                            VerticalAlignment="Top"
+                            HorizontalAlignment="Center"
+                            Width="560"
+                            MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
+                            Margin="0,20,0,20">
+                    <TextBlock Text="{DynamicResource JavaRamPageTitle}"
+                               FontSize="28" FontWeight="Bold"
+                               Foreground="#42CDB5"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,8"/>
+                    <TextBlock Text="{DynamicResource JavaRamPageSubtitle}"
+                               FontSize="13" Foreground="#A0BDB8"
+                               TextWrapping="Wrap" TextAlignment="Center"
+                               Margin="0,0,0,18"/>
+                    <Border Background="#203638" CornerRadius="18" Padding="22">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource JavaRuntimeHeading}"
+                                       Foreground="#A5E8D4" FontSize="16"
+                                       FontWeight="Bold" Margin="0,0,0,10"/>
+                            <ComboBox x:Name="JavaRuntimeComboBox"
+                                      Height="44" DisplayMemberPath="DisplayName"
+                                      IsEditable="False" Margin="0,0,0,10"/>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" x:Name="RefreshJavaButton"
+                                        Content="{DynamicResource JavaRefreshButton}"
+                                        Click="RefreshJavaButton_Click"
+                                        Height="38" Background="#294648"
+                                        Foreground="#42CDB5" BorderBrush="#42CDB5"
+                                        BorderThickness="1" Cursor="Hand"/>
+                                <Button Grid.Column="2" x:Name="BrowseJavaButton"
+                                        Content="{DynamicResource JavaBrowseButton}"
+                                        Click="BrowseJavaButton_Click"
+                                        Height="38" Background="#294648"
+                                        Foreground="#42CDB5" BorderBrush="#42CDB5"
+                                        BorderThickness="1" Cursor="Hand"/>
+                            </Grid>
+                            <TextBlock x:Name="JavaStatusText"
+                                       Text="{DynamicResource JavaScanWaiting}"
+                                       Foreground="#A0BDB8" FontSize="12"
+                                       TextWrapping="Wrap" Margin="0,2,0,18"/>
+                            <TextBlock Text="{DynamicResource JavaMemoryHeading}"
+                                       Foreground="#A5E8D4" FontSize="16"
+                                       FontWeight="Bold" Margin="0,0,0,10"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{DynamicResource JavaMinimumRam}"
+                                               Foreground="White" FontSize="13"
+                                               FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <TextBox x:Name="JavaMinimumRamTextBox"
+                                             Height="40" Text="1024"
+                                             Background="#294648" Foreground="#FFA64D"
+                                             BorderBrush="#42CDB5" Padding="10,7"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{DynamicResource JavaMaximumRam}"
+                                               Foreground="White" FontSize="13"
+                                               FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <TextBox x:Name="JavaMaximumRamTextBox"
+                                             Height="40" Text="4096"
+                                             Background="#294648" Foreground="#FFA64D"
+                                             BorderBrush="#42CDB5" Padding="10,7"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{DynamicResource JavaRamHint}"
+                                       Foreground="#A0BDB8" FontSize="11"
+                                       TextWrapping="Wrap" Margin="0,8,0,18"/>
+                            <TextBlock Text="{DynamicResource JavaJvmArguments}"
+                                       Foreground="White" FontSize="13"
+                                       FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <TextBox x:Name="JavaJvmArgumentsTextBox"
+                                     Height="96" AcceptsReturn="True"
+                                     TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                     Background="#294648" Foreground="#FFA64D"
+                                     BorderBrush="#42CDB5" Padding="10"
+                                     FontFamily="Consolas"/>
+                            <TextBlock Text="{DynamicResource JavaJvmArgumentsHint}"
+                                       Foreground="#A0BDB8" FontSize="11"
+                                       TextWrapping="Wrap" Margin="0,7,0,18"/>
+                            <Button Content="{DynamicResource JavaSaveButton}"
+                                    Click="SaveJavaSettingsButton_Click"
+                                    Height="46" Background="#FFA64D"
+                                    Foreground="#45230D" BorderThickness="0"
+                                    FontWeight="Bold" Cursor="Hand"/>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
                 </Grid>
             </ScrollViewer>

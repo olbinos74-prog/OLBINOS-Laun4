@@ -149,5 +149,33 @@
     <sys:String x:Key="ModCompatibilityUnknownValue">не указано</sys:String>
     <sys:String x:Key="ModCompatibilityIncompatible">Мод явно не подходит для выбранной сборки. Установка отменена.\n{0}</sys:String>
     <sys:String x:Key="ModCompatibilityUnknown">Не удалось надёжно определить совместимость этого мода. Установить его всё равно?\n{0}</sys:String>
+    <sys:String x:Key="JavaRamPageTitle">JAVA И RAM</sys:String>
+    <sys:String x:Key="JavaRamPageSubtitle">Выберите среду Java и параметры памяти, которые будут использоваться при запуске экземпляров.</sys:String>
+    <sys:String x:Key="JavaRuntimeHeading">СРЕДА JAVA</sys:String>
+    <sys:String x:Key="JavaRefreshButton">СКАНИРОВАТЬ</sys:String>
+    <sys:String x:Key="JavaBrowseButton">ВЫБРАТЬ JAVA</sys:String>
+    <sys:String x:Key="JavaScanWaiting">Поиск установленных сред Java...</sys:String>
+    <sys:String x:Key="JavaScanning">Сканирование установленных сред Java...</sys:String>
+    <sys:String x:Key="JavaNotFound">Java не найдена. Укажите javaw.exe или java.exe вручную.</sys:String>
+    <sys:String x:Key="JavaFoundFormat">Найдено сред Java: {0}. Выберите нужную версию.</sys:String>
+    <sys:String x:Key="JavaScanError">Не удалось просканировать Java:</sys:String>
+    <sys:String x:Key="JavaBrowseTitle">Выберите javaw.exe или java.exe</sys:String>
+    <sys:String x:Key="JavaChecking">Проверка выбранной Java...</sys:String>
+    <sys:String x:Key="JavaInvalid">Файл не является подходящей средой Java или не запускается.</sys:String>
+    <sys:String x:Key="JavaValidatedFormat">Java {0} проверена: {1}</sys:String>
+    <sys:String x:Key="JavaMemoryHeading">ВЫДЕЛЕНИЕ ПАМЯТИ</sys:String>
+    <sys:String x:Key="JavaMinimumRam">Минимум (МБ) — Xms</sys:String>
+    <sys:String x:Key="JavaMaximumRam">Максимум (МБ) — Xmx</sys:String>
+    <sys:String x:Key="JavaRamHint">Оставляйте Windows и другим приложениям достаточно памяти. Значения Xms и Xmx управляют начальной и максимальной памятью Minecraft.</sys:String>
+    <sys:String x:Key="JavaJvmArguments">Дополнительные JVM-аргументы</sys:String>
+    <sys:String x:Key="JavaJvmArgumentsHint">Указывайте по одному аргументу на строку. Не добавляйте -Xms и -Xmx — для них есть отдельные поля выше.</sys:String>
+    <sys:String x:Key="JavaSaveButton">СОХРАНИТЬ НАСТРОЙКИ</sys:String>
+    <sys:String x:Key="JavaRamInvalid">Проверьте память: минимум должен быть не меньше 512 МБ, а максимум — не меньше минимума.</sys:String>
+    <sys:String x:Key="JavaRamTooHigh">Для этой системы безопасный предел установлен до {0} МБ. Уменьшите максимальную память.</sys:String>
+    <sys:String x:Key="Java32BitRamLimit">Для 32-разрядной Java нельзя выделить больше 1024 МБ. Выберите 64-разрядную Java или уменьшите память.</sys:String>
+    <sys:String x:Key="JavaJvmMemoryConflict">Аргументы -Xms и -Xmx задаются отдельными полями памяти. Удалите их из списка JVM-аргументов.</sys:String>
+    <sys:String x:Key="JavaSettingsSaved">Настройки Java и памяти сохранены.</sys:String>
+    <sys:String x:Key="JavaSettingsSaveError">Не удалось сохранить настройки Java.</sys:String>
+    <sys:String x:Key="JavaRequiredForLaunch">Не найдена подходящая Java. Откройте раздел «Java и RAM», выберите установленную Java и сохраните настройки.</sys:String>
 </ResourceDictionary>
 

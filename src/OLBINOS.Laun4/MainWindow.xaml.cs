@@ -8,6 +8,7 @@ using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -46,6 +47,8 @@ namespace OLBINOS.Laun4
         private string? _selectedInstanceId;
         private readonly List<InstalledMinecraftInstance> _installedInstances = new();
         private readonly HashSet<string> _duplicatingInstanceIds = new();
+        private JavaRuntimeSettings _javaSettings = JavaRuntimeService.Load();
+        private bool _javaSettingsLoaded;
 
         private string InstancesDirectory =>
             Path.Combine(
@@ -199,6 +202,12 @@ namespace OLBINOS.Laun4
                 ModsPagePanel.LayoutTransform =
                     new System.Windows.Media.ScaleTransform(contentScale, contentScale);
             }
+            if (JavaRamPagePanel != null)
+            {
+                JavaRamPagePanel.Width = 560 * widthScale;
+                JavaRamPagePanel.LayoutTransform =
+                    new System.Windows.Media.ScaleTransform(contentScale, contentScale);
+            }
 
             // Keep menu controls compact when the window is shortened.
             foreach (UIElement element in SidebarMenuPanel.Children)
@@ -250,6 +259,7 @@ namespace OLBINOS.Laun4
             }
 
             UpdateResponsiveLayout();
+            await LoadJavaSettingsAsync();
             await LoadMinecraftVersionsAsync();
         }
 
@@ -1008,12 +1018,162 @@ namespace OLBINOS.Laun4
             }
         }
 
+        private async Task LoadJavaSettingsAsync()
+        {
+            _javaSettings = JavaRuntimeService.Load();
+            JavaMinimumRamTextBox.Text = _javaSettings.MinimumRamMb.ToString();
+            JavaMaximumRamTextBox.Text = _javaSettings.MaximumRamMb.ToString();
+            JavaJvmArgumentsTextBox.Text = _javaSettings.ExtraJvmArguments;
+            await RefreshJavaRuntimesAsync();
+            _javaSettingsLoaded = true;
+        }
+
+        private async Task RefreshJavaRuntimesAsync()
+        {
+            JavaStatusText.Text = GetLanguageText("JavaScanning");
+            RefreshJavaButton.IsEnabled = false;
+            try
+            {
+                List<JavaRuntimeInfo> runtimes = await JavaRuntimeService.DiscoverAsync();
+                if (!string.IsNullOrWhiteSpace(_javaSettings.JavaPath) &&
+                    !runtimes.Any(item => string.Equals(item.ExecutablePath,
+                        _javaSettings.JavaPath, StringComparison.OrdinalIgnoreCase)))
+                {
+                    JavaRuntimeInfo? saved = await JavaRuntimeService.ValidateAsync(_javaSettings.JavaPath);
+                    if (saved != null)
+                        runtimes.Insert(0, saved);
+                }
+
+                JavaRuntimeComboBox.ItemsSource = runtimes;
+                JavaRuntimeComboBox.SelectedItem = runtimes.FirstOrDefault(item =>
+                    string.Equals(item.ExecutablePath, _javaSettings.JavaPath,
+                        StringComparison.OrdinalIgnoreCase))
+                    ?? runtimes.FirstOrDefault();
+
+                JavaStatusText.Text = runtimes.Count == 0
+                    ? GetLanguageText("JavaNotFound")
+                    : string.Format(GetLanguageText("JavaFoundFormat"), runtimes.Count);
+            }
+            catch (Exception ex)
+            {
+                JavaStatusText.Text = GetLanguageText("JavaScanError") + " " + ex.Message;
+            }
+            finally
+            {
+                RefreshJavaButton.IsEnabled = true;
+            }
+        }
+
+        private async void RefreshJavaButton_Click(object sender, RoutedEventArgs e)
+        {
+            await RefreshJavaRuntimesAsync();
+        }
+
+        private async void BrowseJavaButton_Click(object sender, RoutedEventArgs e)
+        {
+            OpenFileDialog dialog = new OpenFileDialog
+            {
+                Title = GetLanguageText("JavaBrowseTitle"),
+                Filter = "Java executable (javaw.exe;java.exe)|javaw.exe;java.exe|All files (*.*)|*.*",
+                CheckFileExists = true,
+                Multiselect = false
+            };
+            if (dialog.ShowDialog(this) != true)
+                return;
+
+            JavaStatusText.Text = GetLanguageText("JavaChecking");
+            JavaRuntimeInfo? runtime = await JavaRuntimeService.ValidateAsync(dialog.FileName);
+            if (runtime == null)
+            {
+                JavaStatusText.Text = GetLanguageText("JavaInvalid");
+                return;
+            }
+
+            var runtimes = (JavaRuntimeComboBox.ItemsSource as IEnumerable<JavaRuntimeInfo>
+                ?? Enumerable.Empty<JavaRuntimeInfo>()).ToList();
+            if (!runtimes.Any(item => string.Equals(item.ExecutablePath,
+                    runtime.ExecutablePath, StringComparison.OrdinalIgnoreCase)))
+                runtimes.Insert(0, runtime);
+            JavaRuntimeComboBox.ItemsSource = runtimes;
+            JavaRuntimeComboBox.SelectedItem = runtimes.First(item =>
+                string.Equals(item.ExecutablePath, runtime.ExecutablePath,
+                    StringComparison.OrdinalIgnoreCase));
+            JavaStatusText.Text = string.Format(GetLanguageText("JavaValidatedFormat"),
+                runtime.Version, runtime.ExecutablePath);
+        }
+
+        private void SaveJavaSettingsButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!int.TryParse(JavaMinimumRamTextBox.Text, out int minimumRam) ||
+                !int.TryParse(JavaMaximumRamTextBox.Text, out int maximumRam) ||
+                minimumRam < 512 || maximumRam < minimumRam)
+            {
+                MessageBox.Show(GetLanguageText("JavaRamInvalid"),
+                    GetLanguageText("JavaRamPageTitle"), MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            int recommendedLimit = JavaRuntimeService.GetSafeMemoryLimitMb();
+            if (maximumRam > recommendedLimit)
+            {
+                MessageBox.Show(string.Format(GetLanguageText("JavaRamTooHigh"),
+                        recommendedLimit),
+                    GetLanguageText("JavaRamPageTitle"), MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            if (JavaRuntimeComboBox.SelectedItem is JavaRuntimeInfo selectedRuntime &&
+                !selectedRuntime.Is64Bit && maximumRam > 1024)
+            {
+                MessageBox.Show(GetLanguageText("Java32BitRamLimit"),
+                    GetLanguageText("JavaRamPageTitle"), MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            string extraArguments = JavaJvmArgumentsTextBox.Text ?? "";
+            if (extraArguments.Split(new[] { '\r', '\n' },
+                    StringSplitOptions.RemoveEmptyEntries)
+                .Any(argument => argument.TrimStart().StartsWith("-Xms",
+                    StringComparison.OrdinalIgnoreCase) ||
+                    argument.TrimStart().StartsWith("-Xmx",
+                    StringComparison.OrdinalIgnoreCase)))
+            {
+                MessageBox.Show(GetLanguageText("JavaJvmMemoryConflict"),
+                    GetLanguageText("JavaRamPageTitle"), MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            _javaSettings = new JavaRuntimeSettings
+            {
+                JavaPath = (JavaRuntimeComboBox.SelectedItem as JavaRuntimeInfo)?.ExecutablePath ?? "",
+                MinimumRamMb = minimumRam,
+                MaximumRamMb = maximumRam,
+                ExtraJvmArguments = extraArguments
+            };
+            try
+            {
+                JavaRuntimeService.Save(_javaSettings);
+                JavaStatusText.Text = GetLanguageText("JavaSettingsSaved");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(GetLanguageText("JavaSettingsSaveError") + "\n\n" + ex.Message,
+                    GetLanguageText("JavaRamPageTitle"), MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
         private void NavHomeButton_Click(object sender, RoutedEventArgs e)
         {
             MainContentPanel.Visibility = Visibility.Collapsed;
             HomePagePanel.Visibility = Visibility.Visible;
             InstancesPagePanel.Visibility = Visibility.Collapsed;
             ModsPagePanel.Visibility = Visibility.Collapsed;
+            JavaRamPagePanel.Visibility = Visibility.Collapsed;
         }
 
         private void NavVersionsButton_Click(object sender, RoutedEventArgs e)
@@ -1022,6 +1182,7 @@ namespace OLBINOS.Laun4
             HomePagePanel.Visibility = Visibility.Collapsed;
             InstancesPagePanel.Visibility = Visibility.Collapsed;
             ModsPagePanel.Visibility = Visibility.Collapsed;
+            JavaRamPagePanel.Visibility = Visibility.Collapsed;
         }
 
         private void NavInstancesButton_Click(object sender, RoutedEventArgs e)
@@ -1031,6 +1192,7 @@ namespace OLBINOS.Laun4
             InstancesPagePanel.Visibility = Visibility.Visible;
             ModsPagePanel.Visibility = Visibility.Collapsed;
             UpdateInstalledInstanceCards();
+            JavaRamPagePanel.Visibility = Visibility.Collapsed;
         }
 
         private void NavModsButton_Click(object sender, RoutedEventArgs e)
@@ -1040,6 +1202,16 @@ namespace OLBINOS.Laun4
             InstancesPagePanel.Visibility = Visibility.Collapsed;
             ModsPagePanel.Visibility = Visibility.Visible;
             UpdateModsList();
+            JavaRamPagePanel.Visibility = Visibility.Collapsed;
+        }
+
+        private void NavJavaRamButton_Click(object sender, RoutedEventArgs e)
+        {
+            MainContentPanel.Visibility = Visibility.Collapsed;
+            HomePagePanel.Visibility = Visibility.Collapsed;
+            InstancesPagePanel.Visibility = Visibility.Collapsed;
+            ModsPagePanel.Visibility = Visibility.Collapsed;
+            JavaRamPagePanel.Visibility = Visibility.Visible;
         }
 
         private void UpdateModsList()
@@ -2095,10 +2267,24 @@ namespace OLBINOS.Laun4
                 var launcher = new MinecraftLauncher(new MinecraftPath(gameDirectory));
                 await launcher.InstallAsync(launchVersion);
 
+                string javaPath = _javaSettings.JavaPath;
+                if (string.IsNullOrWhiteSpace(javaPath))
+                    javaPath = await launcher.GetDefaultJavaPath() ?? "";
+                if (string.IsNullOrWhiteSpace(javaPath) || !File.Exists(javaPath))
+                    throw new InvalidOperationException(GetLanguageText("JavaRequiredForLaunch"));
+
+                var extraJvmArguments = _javaSettings.ExtraJvmArguments
+                    .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(argument => new MArgument(argument.Trim()))
+                    .ToArray();
+
                 var process = await launcher.BuildProcessAsync(launchVersion, new MLaunchOption
                 {
                     Session = session,
-                    MaximumRamMb = 4096,
+                    JavaPath = javaPath,
+                    MinimumRamMb = _javaSettings.MinimumRamMb,
+                    MaximumRamMb = _javaSettings.MaximumRamMb,
+                    ExtraJvmArguments = extraJvmArguments,
                     GameLauncherName = "OLBINOS-Laun4",
                     GameLauncherVersion = "1"
                 });

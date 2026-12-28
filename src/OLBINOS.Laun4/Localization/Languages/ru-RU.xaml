@@ -55,6 +55,14 @@
     <sys:String x:Key="ModToggleError">Не удалось изменить состояние мода.</sys:String>
     <sys:String x:Key="DeleteModButton">УДАЛИТЬ</sys:String>
     <sys:String x:Key="DeleteModConfirm">Удалить мод «{0}» из выбранной сборки? Файл будет удалён безвозвратно.</sys:String>
+    <sys:String x:Key="SelectModCheckbox">Выбрать мод</sys:String>
+    <sys:String x:Key="BulkEnableModsButton">ВКЛЮЧИТЬ ВЫБРАННЫЕ</sys:String>
+    <sys:String x:Key="BulkDisableModsButton">ОТКЛЮЧИТЬ ВЫБРАННЫЕ</sys:String>
+    <sys:String x:Key="BulkDeleteModsButton">УДАЛИТЬ ВЫБРАННЫЕ</sys:String>
+    <sys:String x:Key="NoModsSelected">Сначала выберите один или несколько модов.</sys:String>
+    <sys:String x:Key="BulkDeleteModsConfirm">Удалить выбранные моды ({0} шт.)? Файлы будут удалены безвозвратно.</sys:String>
+    <sys:String x:Key="BulkDeleteModsResult">Удалено модов: {0}.</sys:String>
+    <sys:String x:Key="BulkModStateResult">Изменено модов: {0}.</sys:String>
     <sys:String x:Key="DeleteModError">Не удалось удалить мод.</sys:String>
     <sys:String x:Key="NoInstalledInstances">Пока нет установленных сборок.</sys:String>
     <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Загрузчик: {1}  |  ID: {2}</sys:String>

@@ -598,6 +598,20 @@
                             HorizontalAlignment="Center"
                             Margin="0,0,0,14"
                             Click="AddModButton_Click"/>
+                    <WrapPanel HorizontalAlignment="Center" Margin="0,0,0,12">
+                        <Button Content="{DynamicResource BulkEnableModsButton}"
+                                Style="{StaticResource MenuButtonStyle}"
+                                Margin="3" Padding="10,7"
+                                Click="BulkEnableModsButton_Click"/>
+                        <Button Content="{DynamicResource BulkDisableModsButton}"
+                                Style="{StaticResource MenuButtonStyle}"
+                                Margin="3" Padding="10,7"
+                                Click="BulkDisableModsButton_Click"/>
+                        <Button Content="{DynamicResource BulkDeleteModsButton}"
+                                Style="{StaticResource MenuButtonStyle}"
+                                Margin="3" Padding="10,7"
+                                Click="BulkDeleteModsButton_Click"/>
+                    </WrapPanel>
                     <StackPanel x:Name="ModsListPanel"/>
                     <TextBlock x:Name="ModsEmptyText"
                                Text="{DynamicResource ModsEmpty}"

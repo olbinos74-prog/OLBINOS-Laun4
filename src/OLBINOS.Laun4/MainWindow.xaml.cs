@@ -45,6 +45,8 @@ namespace OLBINOS.Laun4
         private Button? _playButton;
         private bool _updatingInstalledInstances;
         private string? _selectedInstanceId;
+        private readonly HashSet<string> _selectedModPaths =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly List<InstalledMinecraftInstance> _installedInstances = new();
         private readonly HashSet<string> _duplicatingInstanceIds = new();
         private JavaRuntimeSettings _javaSettings = JavaRuntimeService.Load();
@@ -1725,6 +1727,7 @@ namespace OLBINOS.Laun4
 
             if (instance == null)
             {
+                _selectedModPaths.Clear();
                 ModsInstanceNameText.Text = GetLanguageText("ModsNoInstanceSelected");
                 ModsEmptyText.Text = GetLanguageText("ModsNoInstanceSelected");
                 ModsEmptyText.Visibility = Visibility.Visible;
@@ -1748,6 +1751,10 @@ namespace OLBINOS.Laun4
             }
 
             List<ModFileInfo> mods = ModManagerService.GetMods(modsDirectory);
+            HashSet<string> availableModPaths = new HashSet<string>(
+                mods.Select(mod => Path.GetFullPath(mod.FilePath)),
+                StringComparer.OrdinalIgnoreCase);
+            _selectedModPaths.RemoveWhere(path => !availableModPaths.Contains(path));
             ModsEmptyText.Visibility = mods.Count == 0
                 ? Visibility.Visible : Visibility.Collapsed;
             ModsEmptyText.Text = GetLanguageText("ModsEmpty");
@@ -1764,6 +1771,21 @@ namespace OLBINOS.Laun4
                 };
 
                 StackPanel content = new StackPanel();
+                CheckBox modSelection = new CheckBox
+                {
+                    Content = GetLanguageText("SelectModCheckbox"),
+                    IsChecked = _selectedModPaths.Contains(Path.GetFullPath(mod.FilePath)),
+                    Foreground = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(160, 189, 184)),
+                    FontSize = 11,
+                    Margin = new Thickness(0, 0, 0, 6)
+                };
+                modSelection.Checked += (_, _) =>
+                    _selectedModPaths.Add(Path.GetFullPath(mod.FilePath));
+                modSelection.Unchecked += (_, _) =>
+                    _selectedModPaths.Remove(Path.GetFullPath(mod.FilePath));
+                content.Children.Add(modSelection);
+
                 CheckBox modToggle = new CheckBox
                 {
                     Content = mod.DisplayName,
@@ -1855,6 +1877,116 @@ namespace OLBINOS.Laun4
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
+        }
+
+        private void BulkEnableModsButton_Click(object sender, RoutedEventArgs e) =>
+            SetSelectedModsEnabled(true);
+
+        private void BulkDisableModsButton_Click(object sender, RoutedEventArgs e) =>
+            SetSelectedModsEnabled(false);
+
+        private List<ModFileInfo> GetSelectedMods()
+        {
+            InstalledMinecraftInstance? instance =
+                _installedInstances.FirstOrDefault(item => item.Id == _selectedInstanceId);
+            if (instance == null)
+                return new List<ModFileInfo>();
+
+            string gameDirectory = string.IsNullOrWhiteSpace(instance.GameDirectory)
+                ? Path.Combine(instance.Directory, ".minecraft")
+                : Path.GetFullPath(instance.GameDirectory);
+            string modsDirectory = Path.Combine(gameDirectory, "mods");
+            return ModManagerService.GetMods(modsDirectory)
+                .Where(mod => _selectedModPaths.Contains(Path.GetFullPath(mod.FilePath)))
+                .ToList();
+        }
+
+        private void SetSelectedModsEnabled(bool enabled)
+        {
+            List<ModFileInfo> selected = GetSelectedMods();
+            if (selected.Count == 0)
+            {
+                MessageBox.Show(GetLanguageText("NoModsSelected"),
+                    GetLanguageText("ModsPageTitle"), MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            int changed = 0;
+            List<string> errors = new List<string>();
+            foreach (ModFileInfo mod in selected)
+            {
+                if (mod.IsEnabled == enabled)
+                    continue;
+                try
+                {
+                    ModManagerService.SetEnabled(mod.FilePath, enabled);
+                    changed++;
+                }
+                catch (Exception ex)
+                {
+                    errors.Add(mod.DisplayName + ": " + ex.Message);
+                }
+            }
+
+            UpdateModsList();
+            string result = string.Format(GetLanguageText("BulkModStateResult"), changed);
+            if (errors.Count > 0)
+                result += "\\n\\n" + string.Join("\\n", errors);
+            MessageBox.Show(result, GetLanguageText("ModsPageTitle"),
+                MessageBoxButton.OK, errors.Count == 0
+                    ? MessageBoxImage.Information : MessageBoxImage.Warning);
+        }
+
+        private void BulkDeleteModsButton_Click(object sender, RoutedEventArgs e)
+        {
+            List<ModFileInfo> selected = GetSelectedMods();
+            if (selected.Count == 0)
+            {
+                MessageBox.Show(GetLanguageText("NoModsSelected"),
+                    GetLanguageText("ModsPageTitle"), MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            if (MessageBox.Show(
+                string.Format(GetLanguageText("BulkDeleteModsConfirm"), selected.Count),
+                GetLanguageText("ModsPageTitle"), MessageBoxButton.YesNo,
+                MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+
+            InstalledMinecraftInstance? instance =
+                _installedInstances.FirstOrDefault(item => item.Id == _selectedInstanceId);
+            if (instance == null)
+                return;
+
+            string gameDirectory = string.IsNullOrWhiteSpace(instance.GameDirectory)
+                ? Path.Combine(instance.Directory, ".minecraft")
+                : Path.GetFullPath(instance.GameDirectory);
+            string modsDirectory = Path.Combine(gameDirectory, "mods");
+            int deleted = 0;
+            List<string> errors = new List<string>();
+            foreach (ModFileInfo mod in selected)
+            {
+                try
+                {
+                    ModManagerService.DeleteMod(mod.FilePath, modsDirectory);
+                    _selectedModPaths.Remove(Path.GetFullPath(mod.FilePath));
+                    deleted++;
+                }
+                catch (Exception ex)
+                {
+                    errors.Add(mod.DisplayName + ": " + ex.Message);
+                }
+            }
+
+            UpdateModsList();
+            string result = string.Format(GetLanguageText("BulkDeleteModsResult"), deleted);
+            if (errors.Count > 0)
+                result += "\\n\\n" + string.Join("\\n", errors);
+            MessageBox.Show(result, GetLanguageText("ModsPageTitle"),
+                MessageBoxButton.OK, errors.Count == 0
+                    ? MessageBoxImage.Information : MessageBoxImage.Warning);
         }
 
         private void AddModButton_Click(object sender, RoutedEventArgs e)

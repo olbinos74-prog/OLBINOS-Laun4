@@ -2269,7 +2269,7 @@ namespace OLBINOS.Laun4
 
                 string javaPath = _javaSettings.JavaPath;
                 if (string.IsNullOrWhiteSpace(javaPath))
-                    javaPath = await launcher.GetDefaultJavaPath() ?? "";
+                    javaPath = launcher.GetDefaultJavaPath() ?? "";
                 if (string.IsNullOrWhiteSpace(javaPath) || !File.Exists(javaPath))
                     throw new InvalidOperationException(GetLanguageText("JavaRequiredForLaunch"));
 

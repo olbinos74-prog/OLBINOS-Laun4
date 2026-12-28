@@ -22,6 +22,12 @@
 <sys:String x:Key="NavHistory">◷   Connection History</sys:String>
     <sys:String x:Key="ModsPageTitle">MOD MANAGER</sys:String>
     <sys:String x:Key="AddModButton">ADD MOD</sys:String>
+    <sys:String x:Key="DeleteModsButton">DELETE SELECTED</sys:String>
+    <sys:String x:Key="DeleteModsTitle">Delete mods</sys:String>
+    <sys:String x:Key="DeleteModsRunning">This instance is currently running. Removing mods while the game is open may cause a crash. Continue?</sys:String>
+    <sys:String x:Key="DeleteModsConfirm">Delete the selected mods ({0})?\n{1}\nFiles will be moved to the Windows Recycle Bin.</sys:String>
+    <sys:String x:Key="DeleteModsSuccess">Deleted mods: {0}.</sys:String>
+    <sys:String x:Key="DeleteModsError">Could not delete the selected mods.</sys:String>
     <sys:String x:Key="AddModDialogTitle">Select a JAR mod file</sys:String>
     <sys:String x:Key="AddModSuccess">The mod was successfully added to the selected instance.</sys:String>
     <sys:String x:Key="ModAlreadyExists">A mod with this name already exists in this instance. The file was not replaced.</sys:String>

@@ -22,6 +22,12 @@
 <sys:String x:Key="NavHistory">◷   История подключений</sys:String>
     <sys:String x:Key="ModsPageTitle">МЕНЕДЖЕР МОДОВ</sys:String>
     <sys:String x:Key="AddModButton">ДОБАВИТЬ МОД</sys:String>
+    <sys:String x:Key="DeleteModsButton">УДАЛИТЬ ВЫБРАННОЕ</sys:String>
+    <sys:String x:Key="DeleteModsTitle">Удаление модов</sys:String>
+    <sys:String x:Key="DeleteModsRunning">Эта сборка сейчас запущена. Удаление модов во время игры может привести к сбою. Продолжить?</sys:String>
+    <sys:String x:Key="DeleteModsConfirm">Удалить выбранные моды ({0})?\n{1}\nФайлы будут перемещены в корзину Windows.</sys:String>
+    <sys:String x:Key="DeleteModsSuccess">Удалено модов: {0}.</sys:String>
+    <sys:String x:Key="DeleteModsError">Не удалось удалить выбранные моды.</sys:String>
     <sys:String x:Key="AddModDialogTitle">Выберите JAR-файл мода</sys:String>
     <sys:String x:Key="AddModSuccess">Мод успешно добавлен в выбранную сборку.</sys:String>
     <sys:String x:Key="ModAlreadyExists">Мод с таким именем уже есть в этой сборке. Файл не заменён.</sys:String>

@@ -554,12 +554,41 @@
                                TextWrapping="Wrap"
                                TextAlignment="Center"
                                Margin="0,0,0,16"/>
-                    <Button Content="{DynamicResource AddModButton}"
-                            Style="{StaticResource MenuButtonStyle}"
-                            HorizontalAlignment="Center"
-                            Margin="0,0,0,14"
-                            Click="AddModButton_Click"/>
-                    <StackPanel x:Name="ModsListPanel"/>
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,0,14">
+                        <Button Content="{DynamicResource AddModButton}"
+                                Style="{StaticResource MenuButtonStyle}"
+                                Margin="0,0,8,0"
+                                Click="AddModButton_Click"/>
+                        <Button x:Name="DeleteModsButton"
+                                Content="{DynamicResource DeleteModsButton}"
+                                Style="{StaticResource MenuButtonStyle}"
+                                IsEnabled="False"
+                                Click="DeleteModsButton_Click"/>
+                    </StackPanel>
+                    <ListBox x:Name="ModsListPanel"
+                             SelectionMode="Extended"
+                             SelectionChanged="ModsListPanel_SelectionChanged"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             MaxHeight="460"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="{x:Type ListBoxItem}">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Margin" Value="0"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#294648"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
                     <TextBlock x:Name="ModsEmptyText"
                                Text="{DynamicResource ModsEmpty}"
                                Foreground="#A0BDB8"

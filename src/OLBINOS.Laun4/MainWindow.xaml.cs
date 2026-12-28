@@ -2031,11 +2031,14 @@ namespace OLBINOS.Laun4
                     FontWeight = FontWeights.SemiBold,
                     TextWrapping = TextWrapping.Wrap
                 };
+                string loaderDisplayName = string.IsNullOrWhiteSpace(instance.LoaderVersion)
+                    ? instance.Loader
+                    : $"{instance.Loader} {instance.LoaderVersion}";
                 TextBlock details = new TextBlock
                 {
                     Text = string.Format(
                         GetLanguageText("InstanceCardDetails"),
-                        instance.MinecraftVersion, instance.Loader),
+                        instance.MinecraftVersion, loaderDisplayName),
                     Foreground = new System.Windows.Media.SolidColorBrush(
                         System.Windows.Media.Color.FromRgb(160, 189, 184)),
                     FontSize = 12,

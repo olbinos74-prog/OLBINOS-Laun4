@@ -50,6 +50,8 @@ namespace OLBINOS.Laun4
         private JavaRuntimeSettings _javaSettings = JavaRuntimeService.Load();
         private bool _javaSettingsLoaded;
         private readonly List<MinecraftServer> _servers = new();
+        private LauncherNotificationSettings _notificationSettings =
+            LauncherNotificationSettingsService.Load();
 
         private string LauncherDataDirectory =>
             Path.Combine(
@@ -78,7 +80,32 @@ namespace OLBINOS.Laun4
             _servers.AddRange(ServerRepository.LoadAll(ServersFilePath));
             SettingsDataPathText.Text = LauncherDataDirectory;
             SettingsInstancesPathText.Text = InstancesDirectory;
+            NotifyDownloadCompleteCheckBox.IsChecked =
+                _notificationSettings.NotifyOnDownloadComplete;
+            NotifyErrorsCheckBox.IsChecked =
+                _notificationSettings.NotifyOnErrors;
             UpdateResponsiveLayout();
+        }
+
+        private void NotificationSetting_Changed(object sender, RoutedEventArgs e)
+        {
+            _notificationSettings.NotifyOnDownloadComplete =
+                NotifyDownloadCompleteCheckBox.IsChecked == true;
+            _notificationSettings.NotifyOnErrors =
+                NotifyErrorsCheckBox.IsChecked == true;
+
+            try
+            {
+                LauncherNotificationSettingsService.Save(_notificationSettings);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    GetLanguageText("LauncherNotificationSaveError") + "\n\n" + ex.Message,
+                    GetLanguageText("LauncherSettingsTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
         }
 
         private string GetLanguageText(string key)
@@ -564,21 +591,27 @@ namespace OLBINOS.Laun4
 
                 UpdateInstalledVersionsText();
 
-                MessageBox.Show(
-                    $"Minecraft {version.Id} успешно установлен.",
-                    "OLBINOS-Laun4",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                if (_notificationSettings.NotifyOnDownloadComplete)
+                {
+                    MessageBox.Show(
+                        string.Format(GetLanguageText("LauncherDownloadCompleted"), version.Id),
+                        "OLBINOS-Laun4",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                }
             }
             catch (Exception ex)
             {
                 VersionStatusText.Text =
                     "Ошибка установки Minecraft.";
 
-                MessageBox.Show(
-                    ex.Message, "Ошибка установки",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                if (_notificationSettings.NotifyOnErrors)
+                {
+                    MessageBox.Show(
+                        ex.Message, GetLanguageText("LauncherSettingsTitle"),
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
             }
             finally
             {
@@ -2765,11 +2798,14 @@ namespace OLBINOS.Laun4
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    ex.Message,
-                    instance.Name,
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                if (_notificationSettings.NotifyOnErrors)
+                {
+                    MessageBox.Show(
+                        ex.Message,
+                        instance.Name,
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
             }
         }
 

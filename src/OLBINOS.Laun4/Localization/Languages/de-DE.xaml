@@ -149,7 +149,7 @@
     <sys:String x:Key="ModCompatibilityUnknownValue">nicht angegeben</sys:String>
     <sys:String x:Key="ModCompatibilityIncompatible">Dieser Mod ist eindeutig nicht mit der ausgewählten Instanz kompatibel. Die Installation wurde abgebrochen.\n{0}</sys:String>
     <sys:String x:Key="ModCompatibilityUnknown">Die Kompatibilität dieses Mods konnte nicht zuverlässig bestimmt werden. Trotzdem installieren?\n{0}</sys:String>
-    <sys:String x:Key="JavaRamPageTitle">JAVA & RAM</sys:String>
+    <sys:String x:Key="JavaRamPageTitle">JAVA &amp; RAM</sys:String>
     <sys:String x:Key="JavaRamPageSubtitle">Wähle die Java-Laufzeit und die Speichereinstellungen für den Start deiner Instanzen.</sys:String>
     <sys:String x:Key="JavaRuntimeHeading">JAVA-LAUFZEIT</sys:String>
     <sys:String x:Key="JavaRefreshButton">SUCHEN</sys:String>
@@ -176,5 +176,5 @@
     <sys:String x:Key="JavaJvmMemoryConflict">-Xms und -Xmx werden über die separaten Speicherfelder gesteuert. Entferne sie aus der JVM-Argumentliste.</sys:String>
     <sys:String x:Key="JavaSettingsSaved">Java- und Speichereinstellungen gespeichert.</sys:String>
     <sys:String x:Key="JavaSettingsSaveError">Java-Einstellungen konnten nicht gespeichert werden.</sys:String>
-    <sys:String x:Key="JavaRequiredForLaunch">Keine geeignete Java-Laufzeit gefunden. Öffne Java & RAM, wähle eine installierte Java-Version und speichere die Einstellungen.</sys:String>
+    <sys:String x:Key="JavaRequiredForLaunch">Keine geeignete Java-Laufzeit gefunden. Öffne Java &amp; RAM, wähle eine installierte Java-Version und speichere die Einstellungen.</sys:String>
 </ResourceDictionary>

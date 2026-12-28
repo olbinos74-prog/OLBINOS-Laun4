@@ -149,7 +149,7 @@
     <sys:String x:Key="ModCompatibilityUnknownValue">not specified</sys:String>
     <sys:String x:Key="ModCompatibilityIncompatible">This mod is clearly incompatible with the selected instance. Installation was cancelled.\n{0}</sys:String>
     <sys:String x:Key="ModCompatibilityUnknown">The mod's compatibility could not be determined reliably. Install it anyway?\n{0}</sys:String>
-    <sys:String x:Key="JavaRamPageTitle">JAVA & RAM</sys:String>
+    <sys:String x:Key="JavaRamPageTitle">JAVA &amp; RAM</sys:String>
     <sys:String x:Key="JavaRamPageSubtitle">Choose the Java runtime and memory settings used when launching instances.</sys:String>
     <sys:String x:Key="JavaRuntimeHeading">JAVA RUNTIME</sys:String>
     <sys:String x:Key="JavaRefreshButton">SCAN</sys:String>
@@ -176,6 +176,6 @@
     <sys:String x:Key="JavaJvmMemoryConflict">-Xms and -Xmx are controlled by the separate memory fields. Remove them from the JVM argument list.</sys:String>
     <sys:String x:Key="JavaSettingsSaved">Java and memory settings saved.</sys:String>
     <sys:String x:Key="JavaSettingsSaveError">Could not save Java settings.</sys:String>
-    <sys:String x:Key="JavaRequiredForLaunch">No suitable Java runtime was found. Open Java & RAM, select an installed Java runtime and save the settings.</sys:String>
+    <sys:String x:Key="JavaRequiredForLaunch">No suitable Java runtime was found. Open Java &amp; RAM, select an installed Java runtime and save the settings.</sys:String>
 </ResourceDictionary>
 

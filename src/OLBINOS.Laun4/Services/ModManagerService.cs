@@ -52,6 +52,7 @@ namespace OLBINOS.Laun4.Services
 
         public static void DeleteMod(string filePath, string modsDirectory)
         {
+            // Restrict deletion to top-level JAR files in the selected instance's mods folder.
             string root = Path.GetFullPath(modsDirectory)
                 .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             string fullPath = Path.GetFullPath(filePath);

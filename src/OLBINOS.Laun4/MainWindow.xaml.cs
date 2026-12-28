@@ -577,14 +577,16 @@ namespace OLBINOS.Laun4
 
             try
             {
-                await LoadSelectedMinecraftVersionDetailsAsync();
-
+                // Version details and compatible loader options are loaded
+                // when the user selects a Minecraft version. Do not reload
+                // them here: that refresh resets LoaderComboBox to Vanilla.
                 if (string.IsNullOrWhiteSpace(version.Json) ||
                     string.IsNullOrWhiteSpace(
                         version.ClientDownloadUrl))
                 {
                     throw new InvalidDataException(
-                        "Данные выбранной версии неполные.");
+                        "Данные выбранной версии ещё не загружены или неполные. " +
+                        "Выберите версию Minecraft и дождитесь завершения загрузки данных.");
                 }
 
                 await InstallMinecraftAsync(version, selectedLoader);

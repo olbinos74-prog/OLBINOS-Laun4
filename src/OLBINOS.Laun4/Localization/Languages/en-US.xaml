@@ -137,5 +137,11 @@
     <sys:String x:Key="ImportArchiveTitle">Import ZIP modpack</sys:String>
     <sys:String x:Key="ImportArchiveSuccess">The modpack was imported and added to My Modpacks.</sys:String>
     <sys:String x:Key="ImportArchiveError">Could not import the ZIP modpack.</sys:String>
+
+    <sys:String x:Key="ModCompatibilityTitle">Mod compatibility check</sys:String>
+    <sys:String x:Key="ModCompatibilityDetails">Mod loader: {0}; Minecraft requirement: {1}. Selected instance: {2}, Minecraft {3}.</sys:String>
+    <sys:String x:Key="ModCompatibilityUnknownValue">not specified</sys:String>
+    <sys:String x:Key="ModCompatibilityIncompatible">This mod is clearly incompatible with the selected instance. Installation was cancelled.\n{0}</sys:String>
+    <sys:String x:Key="ModCompatibilityUnknown">The mod's compatibility could not be determined reliably. Install it anyway?\n{0}</sys:String>
 </ResourceDictionary>
 

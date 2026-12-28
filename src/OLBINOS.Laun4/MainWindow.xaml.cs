@@ -1130,6 +1130,45 @@ namespace OLBINOS.Laun4
                 if (dialog.ShowDialog(this) != true)
                     return;
 
+                ModCompatibilityResult compatibility =
+                    ModCompatibilityService.Check(
+                        dialog.FileName,
+                        instance.MinecraftVersion,
+                        instance.Loader);
+
+                string compatibilityDetails = string.Format(
+                    GetLanguageText("ModCompatibilityDetails"),
+                    string.IsNullOrWhiteSpace(compatibility.DetectedLoader)
+                        ? GetLanguageText("ModCompatibilityUnknownValue")
+                        : compatibility.DetectedLoader,
+                    string.IsNullOrWhiteSpace(compatibility.MinecraftRequirement)
+                        ? GetLanguageText("ModCompatibilityUnknownValue")
+                        : compatibility.MinecraftRequirement,
+                    instance.Loader,
+                    instance.MinecraftVersion);
+
+                if (compatibility.Status == ModCompatibilityStatus.Incompatible)
+                {
+                    MessageBox.Show(
+                        string.Format(
+                            GetLanguageText("ModCompatibilityIncompatible"),
+                            compatibilityDetails),
+                        GetLanguageText("ModCompatibilityTitle"),
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (compatibility.Status == ModCompatibilityStatus.Unknown &&
+                    MessageBox.Show(
+                        string.Format(
+                            GetLanguageText("ModCompatibilityUnknown"),
+                            compatibilityDetails),
+                        GetLanguageText("ModCompatibilityTitle"),
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                    return;
+
                 string gameDirectory = string.IsNullOrWhiteSpace(instance.GameDirectory)
                     ? Path.Combine(instanceDirectory, ".minecraft")
                     : Path.GetFullPath(instance.GameDirectory);

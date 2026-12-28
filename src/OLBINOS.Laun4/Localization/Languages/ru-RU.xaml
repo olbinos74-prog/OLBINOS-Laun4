@@ -137,5 +137,11 @@
     <sys:String x:Key="ImportArchiveTitle">Импорт ZIP-сборки</sys:String>
     <sys:String x:Key="ImportArchiveSuccess">Сборка успешно импортирована и добавлена в «Мои сборки».</sys:String>
     <sys:String x:Key="ImportArchiveError">Не удалось импортировать ZIP-сборку.</sys:String>
+
+    <sys:String x:Key="ModCompatibilityTitle">Проверка совместимости мода</sys:String>
+    <sys:String x:Key="ModCompatibilityDetails">Загрузчик мода: {0}; требование Minecraft: {1}. Выбранная сборка: {2}, Minecraft {3}.</sys:String>
+    <sys:String x:Key="ModCompatibilityUnknownValue">не указано</sys:String>
+    <sys:String x:Key="ModCompatibilityIncompatible">Мод явно не подходит для выбранной сборки. Установка отменена.\n{0}</sys:String>
+    <sys:String x:Key="ModCompatibilityUnknown">Не удалось надёжно определить совместимость этого мода. Установить его всё равно?\n{0}</sys:String>
 </ResourceDictionary>
 

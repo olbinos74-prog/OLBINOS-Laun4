@@ -1674,6 +1674,25 @@ namespace OLBINOS.Laun4
                         await File.ReadAllTextAsync(destinationMetadataPath)) as JsonObject
                         ?? throw new InvalidDataException("Invalid duplicated instance metadata.");
 
+                    // Imported legacy instances may point to a shared external .minecraft.
+                    // Give the duplicate its own game directory instead of preserving that link.
+                    string sourceGameDirectory = Path.GetFullPath(source.GameDirectory);
+                    string sourceGameRelative = Path.GetRelativePath(sourceDirectory, sourceGameDirectory);
+                    bool gameIsInsideSource =
+                        sourceGameRelative != "." &&
+                        !Path.IsPathRooted(sourceGameRelative) &&
+                        !sourceGameRelative.Equals("..", StringComparison.Ordinal) &&
+                        !sourceGameRelative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) &&
+                        !sourceGameRelative.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal);
+                    if (!gameIsInsideSource)
+                    {
+                        if (!Directory.Exists(sourceGameDirectory))
+                            throw new DirectoryNotFoundException("The source Minecraft game directory was not found.");
+                        string isolatedGameDirectory = Path.Combine(destinationDirectory, ".minecraft");
+                        await Task.Run(() => CopyInstanceDirectory(sourceGameDirectory, isolatedGameDirectory));
+                        metadata["GameDirectory"] = ".minecraft";
+                    }
+
                     metadata["Id"] = newId;
                     metadata["Name"] = duplicateName;
                     await File.WriteAllTextAsync(
@@ -2377,25 +2396,39 @@ namespace OLBINOS.Laun4
 
                     string id = Guid.NewGuid().ToString("N");
                     string instanceDirectory = Path.Combine(InstancesDirectory, id);
+                    string isolatedGameDirectory = Path.Combine(instanceDirectory, ".minecraft");
                     Directory.CreateDirectory(instanceDirectory);
 
-                    var metadata = new
+                    try
                     {
-                        Id = id,
-                        Name = versionId,
-                        MinecraftVersion = versionId,
-                        Loader = loader,
-                        LoaderVersion = "",
-                        LaunchVersion = versionId,
-                        GameDirectory = gameDirectory,
-                        IsImported = true,
-                        Installed = DateTime.UtcNow
-                    };
-                    await File.WriteAllTextAsync(
-                        Path.Combine(instanceDirectory, "instance.json"),
-                        JsonSerializer.Serialize(metadata,
-                            new JsonSerializerOptions { WriteIndented = true }));
-                    imported++;
+                        // Each imported profile receives a complete private copy.
+                        // The selected source folder is never modified or linked.
+                        await Task.Run(() => CopyInstanceDirectory(gameDirectory, isolatedGameDirectory));
+
+                        var metadata = new
+                        {
+                            Id = id,
+                            Name = versionId,
+                            MinecraftVersion = versionId,
+                            Loader = loader,
+                            LoaderVersion = "",
+                            LaunchVersion = versionId,
+                            GameDirectory = ".minecraft",
+                            IsImported = true,
+                            Installed = DateTime.UtcNow
+                        };
+                        await File.WriteAllTextAsync(
+                            Path.Combine(instanceDirectory, "instance.json"),
+                            JsonSerializer.Serialize(metadata,
+                                new JsonSerializerOptions { WriteIndented = true }));
+                        imported++;
+                    }
+                    catch
+                    {
+                        if (Directory.Exists(instanceDirectory))
+                            Directory.Delete(instanceDirectory, true);
+                        throw;
+                    }
                 }
 
                 UpdateInstalledVersionsText();

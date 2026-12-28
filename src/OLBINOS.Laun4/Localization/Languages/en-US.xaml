@@ -55,14 +55,6 @@
     <sys:String x:Key="ModToggleError">Could not change the mod state.</sys:String>
     <sys:String x:Key="DeleteModButton">DELETE</sys:String>
     <sys:String x:Key="DeleteModConfirm">Delete mod “{0}” from the selected instance? The file will be permanently deleted.</sys:String>
-    <sys:String x:Key="SelectModCheckbox">Select mod</sys:String>
-    <sys:String x:Key="BulkEnableModsButton">ENABLE SELECTED</sys:String>
-    <sys:String x:Key="BulkDisableModsButton">DISABLE SELECTED</sys:String>
-    <sys:String x:Key="BulkDeleteModsButton">DELETE SELECTED</sys:String>
-    <sys:String x:Key="NoModsSelected">Select one or more mods first.</sys:String>
-    <sys:String x:Key="BulkDeleteModsConfirm">Delete the selected mods ({0})? The files will be permanently removed.</sys:String>
-    <sys:String x:Key="BulkDeleteModsResult">Mods deleted: {0}.</sys:String>
-    <sys:String x:Key="BulkModStateResult">Mods changed: {0}.</sys:String>
     <sys:String x:Key="DeleteModError">Could not delete the mod.</sys:String>
     <sys:String x:Key="NoInstalledInstances">No installed instances yet.</sys:String>
     <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Loader: {1}  |  ID: {2}</sys:String>
@@ -173,6 +165,7 @@
     <sys:String x:Key="ImportArchiveSuccess">The modpack was imported and added to My Modpacks.</sys:String>
     <sys:String x:Key="ImportArchiveError">Could not import the ZIP modpack.</sys:String>
 
+    <sys:String x:Key="ModCompatibilityAddAnyway">Copy the file to the mods folder anyway? This does not guarantee that the mod will launch.</sys:String>
     <sys:String x:Key="ModCompatibilityTitle">Mod compatibility check</sys:String>
     <sys:String x:Key="ModCompatibilityDetails">Mod loader: {0}; Minecraft requirement: {1}. Selected instance: {2}, Minecraft {3}.</sys:String>
     <sys:String x:Key="ModCompatibilityUnknownValue">not specified</sys:String>

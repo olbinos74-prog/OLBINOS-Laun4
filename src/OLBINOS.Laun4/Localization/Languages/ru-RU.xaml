@@ -55,14 +55,6 @@
     <sys:String x:Key="ModToggleError">Не удалось изменить состояние мода.</sys:String>
     <sys:String x:Key="DeleteModButton">УДАЛИТЬ</sys:String>
     <sys:String x:Key="DeleteModConfirm">Удалить мод «{0}» из выбранной сборки? Файл будет удалён безвозвратно.</sys:String>
-    <sys:String x:Key="SelectModCheckbox">Выбрать мод</sys:String>
-    <sys:String x:Key="BulkEnableModsButton">ВКЛЮЧИТЬ ВЫБРАННЫЕ</sys:String>
-    <sys:String x:Key="BulkDisableModsButton">ОТКЛЮЧИТЬ ВЫБРАННЫЕ</sys:String>
-    <sys:String x:Key="BulkDeleteModsButton">УДАЛИТЬ ВЫБРАННЫЕ</sys:String>
-    <sys:String x:Key="NoModsSelected">Сначала выберите один или несколько модов.</sys:String>
-    <sys:String x:Key="BulkDeleteModsConfirm">Удалить выбранные моды ({0} шт.)? Файлы будут удалены безвозвратно.</sys:String>
-    <sys:String x:Key="BulkDeleteModsResult">Удалено модов: {0}.</sys:String>
-    <sys:String x:Key="BulkModStateResult">Изменено модов: {0}.</sys:String>
     <sys:String x:Key="DeleteModError">Не удалось удалить мод.</sys:String>
     <sys:String x:Key="NoInstalledInstances">Пока нет установленных сборок.</sys:String>
     <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Загрузчик: {1}  |  ID: {2}</sys:String>
@@ -173,6 +165,7 @@
     <sys:String x:Key="ImportArchiveSuccess">Сборка успешно импортирована и добавлена в «Мои сборки».</sys:String>
     <sys:String x:Key="ImportArchiveError">Не удалось импортировать ZIP-сборку.</sys:String>
 
+    <sys:String x:Key="ModCompatibilityAddAnyway">Всё равно скопировать файл в папку mods? Это не гарантирует, что мод запустится.</sys:String>
     <sys:String x:Key="ModCompatibilityTitle">Проверка совместимости мода</sys:String>
     <sys:String x:Key="ModCompatibilityDetails">Загрузчик мода: {0}; требование Minecraft: {1}. Выбранная сборка: {2}, Minecraft {3}.</sys:String>
     <sys:String x:Key="ModCompatibilityUnknownValue">не указано</sys:String>

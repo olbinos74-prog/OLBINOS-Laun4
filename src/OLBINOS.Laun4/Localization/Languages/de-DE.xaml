@@ -55,14 +55,6 @@
     <sys:String x:Key="ModToggleError">Der Mod-Status konnte nicht geändert werden.</sys:String>
     <sys:String x:Key="DeleteModButton">LÖSCHEN</sys:String>
     <sys:String x:Key="DeleteModConfirm">Mod „{0}“ aus der ausgewählten Instanz löschen? Die Datei wird dauerhaft gelöscht.</sys:String>
-    <sys:String x:Key="SelectModCheckbox">Mod auswählen</sys:String>
-    <sys:String x:Key="BulkEnableModsButton">AUSGEWÄHLTE AKTIVIEREN</sys:String>
-    <sys:String x:Key="BulkDisableModsButton">AUSGEWÄHLTE DEAKTIVIEREN</sys:String>
-    <sys:String x:Key="BulkDeleteModsButton">AUSGEWÄHLTE LÖSCHEN</sys:String>
-    <sys:String x:Key="NoModsSelected">Wähle zuerst einen oder mehrere Mods aus.</sys:String>
-    <sys:String x:Key="BulkDeleteModsConfirm">Ausgewählte Mods ({0}) löschen? Die Dateien werden dauerhaft entfernt.</sys:String>
-    <sys:String x:Key="BulkDeleteModsResult">Gelöschte Mods: {0}.</sys:String>
-    <sys:String x:Key="BulkModStateResult">Geänderte Mods: {0}.</sys:String>
     <sys:String x:Key="DeleteModError">Der Mod konnte nicht gelöscht werden.</sys:String>
     <sys:String x:Key="NoInstalledInstances">Noch keine Instanzen installiert.</sys:String>
     <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Loader: {1}  |  ID: {2}</sys:String>
@@ -173,6 +165,7 @@
     <sys:String x:Key="ImportArchiveSuccess">Das Modpack wurde importiert und zu „Meine Modpacks“ hinzugefügt.</sys:String>
     <sys:String x:Key="ImportArchiveError">Das ZIP-Modpack konnte nicht importiert werden.</sys:String>
 
+    <sys:String x:Key="ModCompatibilityAddAnyway">Datei trotzdem in den mods-Ordner kopieren? Das garantiert nicht, dass die Mod startet.</sys:String>
     <sys:String x:Key="ModCompatibilityTitle">Mod-Kompatibilitätsprüfung</sys:String>
     <sys:String x:Key="ModCompatibilityDetails">Mod-Loader: {0}; Minecraft-Anforderung: {1}. Ausgewählte Instanz: {2}, Minecraft {3}.</sys:String>
     <sys:String x:Key="ModCompatibilityUnknownValue">nicht angegeben</sys:String>

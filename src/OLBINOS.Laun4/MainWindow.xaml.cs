@@ -1062,16 +1062,12 @@ namespace OLBINOS.Laun4
                 return;
             }
 
-            FileInfo[] modFiles = new DirectoryInfo(modsDirectory)
-                .GetFiles("*.jar", System.IO.SearchOption.TopDirectoryOnly)
-                .OrderBy(file => file.Name, StringComparer.CurrentCultureIgnoreCase)
-                .ToArray();
-
-            ModsEmptyText.Visibility = modFiles.Length == 0
+            List<ModFileInfo> mods = ModManagerService.GetMods(modsDirectory);
+            ModsEmptyText.Visibility = mods.Count == 0
                 ? Visibility.Visible : Visibility.Collapsed;
             ModsEmptyText.Text = GetLanguageText("ModsEmpty");
 
-            foreach (FileInfo modFile in modFiles)
+            foreach (ModFileInfo mod in mods)
             {
                 Border item = new Border
                 {
@@ -1082,15 +1078,61 @@ namespace OLBINOS.Laun4
                     Margin = new Thickness(0, 0, 0, 8)
                 };
 
-                item.Child = new TextBlock
+                StackPanel content = new StackPanel();
+                content.Children.Add(new TextBlock
                 {
-                    Text = modFile.Name,
+                    Text = mod.DisplayName,
                     Foreground = new System.Windows.Media.SolidColorBrush(
                         System.Windows.Media.Color.FromRgb(165, 232, 212)),
-                    FontSize = 13,
+                    FontSize = 14,
+                    FontWeight = FontWeights.SemiBold,
                     TextWrapping = TextWrapping.Wrap
+                });
+                content.Children.Add(new TextBlock
+                {
+                    Text = string.Format(
+                        GetLanguageText("ModInfoFormat"),
+                        mod.Version,
+                        mod.Loader,
+                        mod.IsEnabled
+                            ? GetLanguageText("ModEnabledStatus")
+                            : GetLanguageText("ModDisabledStatus")),
+                    Foreground = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(160, 189, 184)),
+                    FontSize = 11,
+                    Margin = new Thickness(0, 4, 0, 8),
+                    TextWrapping = TextWrapping.Wrap
+                });
+
+                Button toggleButton = new Button
+                {
+                    Content = GetLanguageText(
+                        mod.IsEnabled ? "ModDisableButton" : "ModEnableButton"),
+                    Style = (Style)FindResource("MenuButtonStyle"),
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Margin = new Thickness(0, 0, 0, 0),
+                    Padding = new Thickness(10, 5, 10, 5),
+                    Tag = mod.FilePath
+                };
+                toggleButton.Click += (_, _) =>
+                {
+                    try
+                    {
+                        ModManagerService.SetEnabled(mod.FilePath, !mod.IsEnabled);
+                        UpdateModsList();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(
+                            GetLanguageText("ModToggleError") + "\n\n" + ex.Message,
+                            GetLanguageText("ModsPageTitle"),
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+                    }
                 };
 
+                content.Children.Add(toggleButton);
+                item.Child = content;
                 ModsListPanel.Children.Add(item);
             }
         }

@@ -29,6 +29,12 @@
     <sys:String x:Key="ModsSelectedInstanceFormat">Сборка: {0}</sys:String>
     <sys:String x:Key="ModsNoInstanceSelected">Сначала выберите сборку в разделе «Мои сборки».</sys:String>
     <sys:String x:Key="ModsEmpty">В этой сборке пока нет JAR-модов.</sys:String>
+    <sys:String x:Key="ModInfoFormat">Версия: {0}  |  Загрузчик: {1}  |  {2}</sys:String>
+    <sys:String x:Key="ModEnabledStatus">Включён</sys:String>
+    <sys:String x:Key="ModDisabledStatus">Отключён</sys:String>
+    <sys:String x:Key="ModEnableButton">ВКЛЮЧИТЬ</sys:String>
+    <sys:String x:Key="ModDisableButton">ОТКЛЮЧИТЬ</sys:String>
+    <sys:String x:Key="ModToggleError">Не удалось изменить состояние мода.</sys:String>
     <sys:String x:Key="NoInstalledInstances">Пока нет установленных сборок.</sys:String>
     <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Загрузчик: {1}  |  ID: {2}</sys:String>
     <sys:String x:Key="InstalledVersionsHeading">УСТАНОВЛЕННЫЕ ВЕРСИИ</sys:String>

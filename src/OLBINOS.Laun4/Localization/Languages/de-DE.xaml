@@ -29,6 +29,12 @@
     <sys:String x:Key="ModsSelectedInstanceFormat">Instanz: {0}</sys:String>
     <sys:String x:Key="ModsNoInstanceSelected">Wähle zuerst eine Instanz unter „Meine Modpacks“ aus.</sys:String>
     <sys:String x:Key="ModsEmpty">In dieser Instanz wurden noch keine JAR-Mods gefunden.</sys:String>
+    <sys:String x:Key="ModInfoFormat">Version: {0}  |  Loader: {1}  |  {2}</sys:String>
+    <sys:String x:Key="ModEnabledStatus">Aktiviert</sys:String>
+    <sys:String x:Key="ModDisabledStatus">Deaktiviert</sys:String>
+    <sys:String x:Key="ModEnableButton">AKTIVIEREN</sys:String>
+    <sys:String x:Key="ModDisableButton">DEAKTIVIEREN</sys:String>
+    <sys:String x:Key="ModToggleError">Der Mod-Status konnte nicht geändert werden.</sys:String>
     <sys:String x:Key="NoInstalledInstances">Noch keine Instanzen installiert.</sys:String>
     <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Loader: {1}  |  ID: {2}</sys:String>
     <sys:String x:Key="InstalledVersionsHeading">INSTALLIERTE VERSIONEN</sys:String>

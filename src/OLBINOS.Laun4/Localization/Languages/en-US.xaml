@@ -29,6 +29,12 @@
     <sys:String x:Key="ModsSelectedInstanceFormat">Instance: {0}</sys:String>
     <sys:String x:Key="ModsNoInstanceSelected">Select an instance in My Modpacks first.</sys:String>
     <sys:String x:Key="ModsEmpty">No JAR mods found in this instance yet.</sys:String>
+    <sys:String x:Key="ModInfoFormat">Version: {0}  |  Loader: {1}  |  {2}</sys:String>
+    <sys:String x:Key="ModEnabledStatus">Enabled</sys:String>
+    <sys:String x:Key="ModDisabledStatus">Disabled</sys:String>
+    <sys:String x:Key="ModEnableButton">ENABLE</sys:String>
+    <sys:String x:Key="ModDisableButton">DISABLE</sys:String>
+    <sys:String x:Key="ModToggleError">Could not change the mod state.</sys:String>
     <sys:String x:Key="NoInstalledInstances">No installed instances yet.</sys:String>
     <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Loader: {1}  |  ID: {2}</sys:String>
     <sys:String x:Key="InstalledVersionsHeading">INSTALLED VERSIONS</sys:String>

@@ -59,6 +59,13 @@ namespace OLBINOS.Laun4.Services
                         "Unsupported Minecraft loader: " + loader.Engine);
             }
 
+            if (!string.Equals(loader.Engine, "Vanilla", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(installedVersion, minecraftVersion, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    loader.Engine + " installer returned a Vanilla profile instead of a loader profile.");
+            }
+
             // Loader installers create the profile first. CmlLib then downloads
             // all remaining libraries, assets and the matching Java runtime.
             await launcher.InstallAsync(installedVersion);

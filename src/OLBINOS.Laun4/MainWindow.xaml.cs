@@ -201,6 +201,7 @@ namespace OLBINOS.Laun4
                 _versionsLoaded &&
                 VersionComboBox.SelectedItem is MinecraftVersion version &&
                 !string.IsNullOrWhiteSpace(version.ClientDownloadUrl) &&
+                !string.IsNullOrWhiteSpace(version.Json) &&
                 LoaderComboBox.SelectedItem is LoaderOption;
         }
 
@@ -330,7 +331,7 @@ namespace OLBINOS.Laun4
                 if (SelectedEngine == "Vanilla")
                     UpdateVersionStatusText();
                 else
-                    VersionStatusText.Text = GetLanguageText("EngineInstallerComingSoon");
+                    VersionStatusText.Text = GetLanguageText("LoadersCompatibilityVerified");
                 UpdateInstalledVersionsText();
                 if (InstalledInstancesComboBox.SelectedItem is InstalledMinecraftInstance selected)
                     ShowSelectedInstanceDetails(selected);
@@ -570,6 +571,17 @@ namespace OLBINOS.Laun4
             if (LoaderComboBox.SelectedItem is not LoaderOption selectedLoader)
                 return;
 
+            if (!string.Equals(selectedLoader.Engine, "Vanilla", StringComparison.OrdinalIgnoreCase) &&
+                string.IsNullOrWhiteSpace(selectedLoader.Version))
+            {
+                MessageBox.Show(
+                    GetLanguageText("LoadersCompatibilityUnknown"),
+                    GetLanguageText("ModsPageTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
             _installationRunning = true;
 
             if (_playButton != null)
@@ -577,15 +589,9 @@ namespace OLBINOS.Laun4
 
             try
             {
-                await LoadSelectedMinecraftVersionDetailsAsync();
-
-                if (string.IsNullOrWhiteSpace(version.Json) ||
-                    string.IsNullOrWhiteSpace(
-                        version.ClientDownloadUrl))
-                {
+                if (string.IsNullOrWhiteSpace(version.Json))
                     throw new InvalidDataException(
-                        "Данные выбранной версии неполные.");
-                }
+                        "Данные выбранной версии ещё не загружены. Дождитесь завершения проверки.");
 
                 await InstallMinecraftAsync(version, selectedLoader);
 

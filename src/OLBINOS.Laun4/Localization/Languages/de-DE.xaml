@@ -217,4 +217,11 @@
     <sys:String x:Key="LauncherBackupResetConfirm">Sprache sowie Java-/RAM-Einstellungen werden auf Standardwerte gesetzt und die Serverliste wird geleert. Spielinstanzen und Welten bleiben unberührt. Fortfahren?</sys:String>
     <sys:String x:Key="LauncherBackupResetDone">Einstellungen wurden auf Standardwerte zurückgesetzt.</sys:String>
     <sys:String x:Key="LauncherBackupError">Der Einstellungsvorgang ist fehlgeschlagen: {0}</sys:String>
+
+    <sys:String x:Key="LauncherNotificationsTitle">Benachrichtigungen</sys:String>
+    <sys:String x:Key="LauncherNotificationsDescription">Steuere Launcher-Meldungen nach der Spielinstallation sowie bei Download- oder Startfehlern.</sys:String>
+    <sys:String x:Key="LauncherNotifyDownloadComplete">Nach Abschluss von Download und Installation benachrichtigen</sys:String>
+    <sys:String x:Key="LauncherNotifyErrors">Bei Download- und Startfehlern benachrichtigen</sys:String>
+    <sys:String x:Key="LauncherNotificationSaveError">Benachrichtigungseinstellungen konnten nicht gespeichert werden.</sys:String>
+    <sys:String x:Key="LauncherDownloadCompleted">Minecraft {0} wurde erfolgreich installiert.</sys:String>
 </ResourceDictionary>

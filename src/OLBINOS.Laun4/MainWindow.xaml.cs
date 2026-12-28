@@ -1106,13 +1106,18 @@ namespace OLBINOS.Laun4
 
             foreach (InstalledMinecraftInstance instance in _installedInstances)
             {
+                bool isSelected = instance.Id == _selectedInstanceId;
                 Border card = new Border
                 {
                     Background = new System.Windows.Media.SolidColorBrush(
-                        System.Windows.Media.Color.FromRgb(32, 54, 56)),
+                        isSelected
+                            ? System.Windows.Media.Color.FromRgb(41, 70, 72)
+                            : System.Windows.Media.Color.FromRgb(32, 54, 56)),
                     BorderBrush = new System.Windows.Media.SolidColorBrush(
-                        System.Windows.Media.Color.FromRgb(66, 205, 181)),
-                    BorderThickness = new Thickness(1),
+                        isSelected
+                            ? System.Windows.Media.Color.FromRgb(255, 166, 77)
+                            : System.Windows.Media.Color.FromRgb(66, 205, 181)),
+                    BorderThickness = new Thickness(isSelected ? 2 : 1),
                     CornerRadius = new CornerRadius(12),
                     Padding = new Thickness(16),
                     Margin = new Thickness(0, 0, 0, 12)
@@ -1181,8 +1186,8 @@ namespace OLBINOS.Laun4
                     OpenInstanceFolder(instance);
                 };
 
-                // Single click selects; double click launches this exact isolated instance.
-                iconFrame.MouseLeftButtonDown += async (_, e) =>
+                // Clicking anywhere on the card selects it; double-click launches it.
+                card.MouseLeftButtonDown += async (_, e) =>
                 {
                     if (e.ClickCount == 2)
                     {
@@ -1192,7 +1197,6 @@ namespace OLBINOS.Laun4
                     else
                     {
                         SelectInstance(instance.Id);
-                        e.Handled = true;
                     }
                 };
 

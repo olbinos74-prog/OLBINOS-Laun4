@@ -324,7 +324,7 @@
                     <Button x:Name="NavVersionsButton" Content="{DynamicResource NavVersions}" Style="{StaticResource MenuButtonStyle}" Click="NavVersionsButton_Click"/>
                     <Button x:Name="NavInstancesButton" Content="{DynamicResource NavModpacks}" Style="{StaticResource MenuButtonStyle}" Click="NavInstancesButton_Click"/>
                     <Button x:Name="NavModsButton" Content="{DynamicResource NavMods}" Style="{StaticResource MenuButtonStyle}" Click="NavModsButton_Click"/>
-                    <Button Content="{DynamicResource NavServers}" Style="{StaticResource MenuButtonStyle}"/>
+                    <Button x:Name="NavServersButton" Content="{DynamicResource NavServers}" Style="{StaticResource MenuButtonStyle}" Click="NavServersButton_Click"/>
                     <Button Content="{DynamicResource NavHistory}" Style="{StaticResource MenuButtonStyle}"/>
                     <Button Content="{DynamicResource NavAccounts}" Style="{StaticResource MenuButtonStyle}"/>
                     <TextBlock Text="{DynamicResource SettingsHeading}" Foreground="#A0BDB8"
@@ -601,6 +601,53 @@
                     <StackPanel x:Name="ModsListPanel"/>
                     <TextBlock x:Name="ModsEmptyText"
                                Text="{DynamicResource ModsEmpty}"
+                               Foreground="#A0BDB8"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Margin="0,12,0,0"/>
+                </StackPanel>
+                <StackPanel x:Name="ServersPagePanel"
+                            Visibility="Collapsed"
+                            VerticalAlignment="Top"
+                            HorizontalAlignment="Center"
+                            Width="560"
+                            MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
+                            Margin="0,20,0,20">
+                    <TextBlock Text="{DynamicResource ServersPageTitle}"
+                               FontSize="28" FontWeight="Bold"
+                               Foreground="#42CDB5"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,8"/>
+                    <TextBlock Text="{DynamicResource ServersPageSubtitle}"
+                               FontSize="13" Foreground="#A0BDB8"
+                               TextWrapping="Wrap" TextAlignment="Center"
+                               Margin="0,0,0,18"/>
+                    <Border Background="#203638" CornerRadius="18" Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource ServersInstanceLabel}"
+                                       Foreground="#A5E8D4" FontSize="14"
+                                       FontWeight="SemiBold" Margin="0,0,0,8"/>
+                            <ComboBox x:Name="ServerInstanceComboBox"
+                                      Height="44"
+                                      DisplayMemberPath="DisplayName"
+                                      IsEditable="False"
+                                      Margin="0,0,0,14"/>
+                            <Button Content="{DynamicResource AddServerButton}"
+                                    Click="AddServerButton_Click"
+                                    Height="44"
+                                    Background="#FFA64D"
+                                    Foreground="#45230D"
+                                    BorderThickness="0"
+                                    FontWeight="Bold"
+                                    Cursor="Hand"/>
+                            <TextBlock Text="{DynamicResource ServerAddressHint}"
+                                       Foreground="#A0BDB8" FontSize="11"
+                                       TextWrapping="Wrap" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel x:Name="ServersListPanel" Margin="0,16,0,0"/>
+                    <TextBlock x:Name="ServersEmptyText"
+                               Text="{DynamicResource ServersEmpty}"
                                Foreground="#A0BDB8"
                                TextAlignment="Center"
                                TextWrapping="Wrap"

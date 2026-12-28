@@ -20,6 +20,24 @@
     <sys:String x:Key="NavSettings">⚙   Настройки</sys:String>
 
 <sys:String x:Key="NavHistory">◷   История подключений</sys:String>
+    <sys:String x:Key="ServersPageTitle">МОИ СЕРВЕРЫ</sys:String>
+    <sys:String x:Key="ServersPageSubtitle">Сохраняй адреса серверов и запускай выбранную сборку сразу с подключением.</sys:String>
+    <sys:String x:Key="ServersInstanceLabel">ВЫБЕРИ СБОРКУ ДЛЯ ПОДКЛЮЧЕНИЯ</sys:String>
+    <sys:String x:Key="AddServerButton">ДОБАВИТЬ СЕРВЕР</sys:String>
+    <sys:String x:Key="ServerAddressHint">Укажи адрес без протокола и порт отдельно. Автоматическое разрешение SRV-записей не поддерживается — для таких серверов используй прямой адрес и порт.</sys:String>
+    <sys:String x:Key="ServersEmpty">Список серверов пока пуст. Добавь первый сервер.</sys:String>
+    <sys:String x:Key="ServerConnectButton">ПОДКЛЮЧИТЬСЯ</sys:String>
+    <sys:String x:Key="ServerEditButton">ИЗМЕНИТЬ</sys:String>
+    <sys:String x:Key="ServerDeleteButton">УДАЛИТЬ</sys:String>
+    <sys:String x:Key="ServerAddTitle">Добавить сервер</sys:String>
+    <sys:String x:Key="ServerEditTitle">Изменить сервер</sys:String>
+    <sys:String x:Key="ServerNameLabel">Название</sys:String>
+    <sys:String x:Key="ServerAddressLabel">Адрес (домен или IP)</sys:String>
+    <sys:String x:Key="ServerPortLabel">Порт</sys:String>
+    <sys:String x:Key="ServerInvalidInput">Проверь название, адрес и порт (от 1 до 65535).</sys:String>
+    <sys:String x:Key="ServerDeleteConfirm">Удалить сервер «{0}» из списка?</sys:String>
+    <sys:String x:Key="ServerSelectInstance">Сначала установи или выбери сборку Minecraft для подключения.</sys:String>
+    <sys:String x:Key="ServersSaveError">Не удалось сохранить список серверов.</sys:String>
     <sys:String x:Key="ModsPageTitle">МЕНЕДЖЕР МОДОВ</sys:String>
     <sys:String x:Key="AddModButton">ДОБАВИТЬ МОД</sys:String>
     <sys:String x:Key="AddModDialogTitle">Выберите JAR-файл мода</sys:String>

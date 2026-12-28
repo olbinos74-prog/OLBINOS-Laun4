@@ -49,6 +49,11 @@ namespace OLBINOS.Laun4
         private readonly HashSet<string> _duplicatingInstanceIds = new();
         private JavaRuntimeSettings _javaSettings = JavaRuntimeService.Load();
         private bool _javaSettingsLoaded;
+        private readonly List<MinecraftServer> _servers = new();
+
+        private string ServersFilePath => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "OLBINOS-Laun4", "servers.json");
 
         private string InstancesDirectory =>
             Path.Combine(
@@ -65,6 +70,7 @@ namespace OLBINOS.Laun4
                 VersionComboBox_SelectionChanged;
 
             CreateInstallationControls();
+            _servers.AddRange(ServerRepository.LoadAll(ServersFilePath));
             UpdateResponsiveLayout();
         }
 
@@ -1174,6 +1180,7 @@ namespace OLBINOS.Laun4
             InstancesPagePanel.Visibility = Visibility.Collapsed;
             ModsPagePanel.Visibility = Visibility.Collapsed;
             JavaRamPagePanel.Visibility = Visibility.Collapsed;
+            ServersPagePanel.Visibility = Visibility.Collapsed;
         }
 
         private void NavVersionsButton_Click(object sender, RoutedEventArgs e)
@@ -1183,6 +1190,7 @@ namespace OLBINOS.Laun4
             InstancesPagePanel.Visibility = Visibility.Collapsed;
             ModsPagePanel.Visibility = Visibility.Collapsed;
             JavaRamPagePanel.Visibility = Visibility.Collapsed;
+            ServersPagePanel.Visibility = Visibility.Collapsed;
         }
 
         private void NavInstancesButton_Click(object sender, RoutedEventArgs e)
@@ -1193,6 +1201,7 @@ namespace OLBINOS.Laun4
             ModsPagePanel.Visibility = Visibility.Collapsed;
             UpdateInstalledInstanceCards();
             JavaRamPagePanel.Visibility = Visibility.Collapsed;
+            ServersPagePanel.Visibility = Visibility.Collapsed;
         }
 
         private void NavModsButton_Click(object sender, RoutedEventArgs e)
@@ -1203,6 +1212,7 @@ namespace OLBINOS.Laun4
             ModsPagePanel.Visibility = Visibility.Visible;
             UpdateModsList();
             JavaRamPagePanel.Visibility = Visibility.Collapsed;
+            ServersPagePanel.Visibility = Visibility.Collapsed;
         }
 
         private void NavJavaRamButton_Click(object sender, RoutedEventArgs e)
@@ -1212,6 +1222,334 @@ namespace OLBINOS.Laun4
             InstancesPagePanel.Visibility = Visibility.Collapsed;
             ModsPagePanel.Visibility = Visibility.Collapsed;
             JavaRamPagePanel.Visibility = Visibility.Visible;
+            ServersPagePanel.Visibility = Visibility.Collapsed;
+        }
+
+        private void NavServersButton_Click(object sender, RoutedEventArgs e)
+        {
+            MainContentPanel.Visibility = Visibility.Collapsed;
+            HomePagePanel.Visibility = Visibility.Collapsed;
+            InstancesPagePanel.Visibility = Visibility.Collapsed;
+            ModsPagePanel.Visibility = Visibility.Collapsed;
+            JavaRamPagePanel.Visibility = Visibility.Collapsed;
+            ServersPagePanel.Visibility = Visibility.Visible;
+            UpdateServersPage();
+        }
+
+
+        private void UpdateServersPage()
+        {
+            _servers.Sort((a, b) =>
+                StringComparer.CurrentCultureIgnoreCase.Compare(a.Name, b.Name));
+
+            ServerInstanceComboBox.ItemsSource = null;
+            ServerInstanceComboBox.ItemsSource = _installedInstances;
+            ServerInstanceComboBox.SelectedItem =
+                _installedInstances.FirstOrDefault(item => item.Id == _selectedInstanceId)
+                ?? _installedInstances.FirstOrDefault();
+            ServerInstanceComboBox.IsEnabled = _installedInstances.Count > 0;
+
+            ServersListPanel.Children.Clear();
+            ServersEmptyText.Visibility = _servers.Count == 0
+                ? Visibility.Visible : Visibility.Collapsed;
+
+            foreach (MinecraftServer server in _servers)
+            {
+                Border card = new Border
+                {
+                    Background = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(32, 54, 56)),
+                    CornerRadius = new CornerRadius(12),
+                    Padding = new Thickness(16),
+                    Margin = new Thickness(0, 0, 0, 10)
+                };
+                StackPanel content = new StackPanel();
+                content.Children.Add(new TextBlock
+                {
+                    Text = server.Name,
+                    Foreground = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(165, 232, 212)),
+                    FontSize = 16,
+                    FontWeight = FontWeights.Bold,
+                    TextWrapping = TextWrapping.Wrap
+                });
+                content.Children.Add(new TextBlock
+                {
+                    Text = $"{server.Address}:{server.Port}",
+                    Foreground = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(160, 189, 184)),
+                    FontSize = 12,
+                    Margin = new Thickness(0, 5, 0, 12)
+                });
+
+                Grid actions = new Grid();
+                actions.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                actions.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+                actions.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                actions.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+                actions.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                Button connect = CreateServerActionButton("ServerConnectButton", true);
+                connect.Tag = server;
+                connect.Click += ConnectServerButton_Click;
+                Grid.SetColumn(connect, 0);
+                actions.Children.Add(connect);
+
+                Button edit = CreateServerActionButton("ServerEditButton", false);
+                edit.Tag = server;
+                edit.Click += EditServerButton_Click;
+                Grid.SetColumn(edit, 2);
+                actions.Children.Add(edit);
+
+                Button delete = CreateServerActionButton("ServerDeleteButton", false);
+                delete.Tag = server;
+                delete.Click += DeleteServerButton_Click;
+                Grid.SetColumn(delete, 4);
+                actions.Children.Add(delete);
+
+                content.Children.Add(actions);
+                card.Child = content;
+                ServersListPanel.Children.Add(card);
+            }
+        }
+
+        private Button CreateServerActionButton(string resourceKey, bool primary)
+        {
+            return new Button
+            {
+                Content = GetLanguageText(resourceKey),
+                Height = 38,
+                MinWidth = primary ? 0 : 82,
+                Padding = new Thickness(12, 6, 12, 6),
+                Background = new System.Windows.Media.SolidColorBrush(
+                    primary
+                        ? System.Windows.Media.Color.FromRgb(255, 166, 77)
+                        : System.Windows.Media.Color.FromRgb(41, 70, 72)),
+                Foreground = new System.Windows.Media.SolidColorBrush(
+                    primary
+                        ? System.Windows.Media.Color.FromRgb(69, 35, 13)
+                        : System.Windows.Media.Color.FromRgb(66, 205, 181)),
+                BorderBrush = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(66, 205, 181)),
+                BorderThickness = primary ? new Thickness(0) : new Thickness(1),
+                FontWeight = FontWeights.SemiBold,
+                Cursor = System.Windows.Input.Cursors.Hand
+            };
+        }
+
+        private void AddServerButton_Click(object sender, RoutedEventArgs e)
+        {
+            MinecraftServer? server = ShowServerEditorDialog(null);
+            if (server == null)
+                return;
+
+            _servers.Add(server);
+            SaveServers();
+            UpdateServersPage();
+        }
+
+        private void EditServerButton_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as Button)?.Tag is not MinecraftServer current)
+                return;
+
+            MinecraftServer? updated = ShowServerEditorDialog(current);
+            if (updated == null)
+                return;
+
+            int index = _servers.FindIndex(item => item.Id == current.Id);
+            if (index < 0)
+                return;
+
+            _servers[index] = updated;
+            SaveServers();
+            UpdateServersPage();
+        }
+
+        private void DeleteServerButton_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as Button)?.Tag is not MinecraftServer server)
+                return;
+
+            MessageBoxResult answer = MessageBox.Show(
+                string.Format(GetLanguageText("ServerDeleteConfirm"), server.Name),
+                GetLanguageText("ServersPageTitle"),
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (answer != MessageBoxResult.Yes)
+                return;
+
+            _servers.RemoveAll(item => item.Id == server.Id);
+            SaveServers();
+            UpdateServersPage();
+        }
+
+        private async void ConnectServerButton_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as Button)?.Tag is not MinecraftServer server)
+                return;
+
+            if (ServerInstanceComboBox.SelectedItem is not InstalledMinecraftInstance instance)
+            {
+                MessageBox.Show(
+                    GetLanguageText("ServerSelectInstance"),
+                    GetLanguageText("ServersPageTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            await LaunchInstanceAsync(instance, server);
+        }
+
+        private void SaveServers()
+        {
+            try
+            {
+                ServerRepository.SaveAll(ServersFilePath, _servers);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    GetLanguageText("ServersSaveError") + "\n\n" + ex.Message,
+                    GetLanguageText("ServersPageTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
+        private MinecraftServer? ShowServerEditorDialog(MinecraftServer? existing)
+        {
+            MinecraftServer result = existing == null
+                ? new MinecraftServer()
+                : new MinecraftServer
+                {
+                    Id = existing.Id,
+                    Name = existing.Name,
+                    Address = existing.Address,
+                    Port = existing.Port
+                };
+
+            Window dialog = new Window
+            {
+                Title = GetLanguageText(existing == null ? "ServerAddTitle" : "ServerEditTitle"),
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                SizeToContent = SizeToContent.WidthAndHeight,
+                ResizeMode = ResizeMode.NoResize,
+                Background = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(23, 31, 34)),
+                Foreground = System.Windows.Media.Brushes.White
+            };
+
+            StackPanel panel = new StackPanel { Width = 360, Margin = new Thickness(22) };
+            TextBox nameBox = CreateServerEditorTextBox(result.Name);
+            TextBox addressBox = CreateServerEditorTextBox(result.Address);
+            TextBox portBox = CreateServerEditorTextBox(result.Port.ToString());
+
+            void AddField(string labelKey, TextBox input)
+            {
+                panel.Children.Add(new TextBlock
+                {
+                    Text = GetLanguageText(labelKey),
+                    Foreground = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(165, 232, 212)),
+                    FontWeight = FontWeights.SemiBold,
+                    Margin = new Thickness(0, 8, 0, 6)
+                });
+                panel.Children.Add(input);
+            }
+
+            AddField("ServerNameLabel", nameBox);
+            AddField("ServerAddressLabel", addressBox);
+            AddField("ServerPortLabel", portBox);
+
+            StackPanel buttons = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Margin = new Thickness(0, 18, 0, 0)
+            };
+            Button save = new Button
+            {
+                Content = GetLanguageText("Save"),
+                Width = 110,
+                Height = 38,
+                Margin = new Thickness(0, 0, 8, 0),
+                Background = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(255, 166, 77)),
+                Foreground = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(69, 35, 13)),
+                BorderThickness = new Thickness(0),
+                FontWeight = FontWeights.Bold
+            };
+            save.Click += (_, _) =>
+            {
+                string name = nameBox.Text.Trim();
+                string address = addressBox.Text.Trim().Trim('[', ']');
+                if (string.IsNullOrWhiteSpace(name) ||
+                    !IsValidServerAddress(address) ||
+                    !int.TryParse(portBox.Text.Trim(), out int port) ||
+                    port < 1 || port > 65535)
+                {
+                    MessageBox.Show(
+                        GetLanguageText("ServerInvalidInput"),
+                        GetLanguageText("ServersPageTitle"),
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return;
+                }
+
+                result.Name = name;
+                result.Address = address;
+                result.Port = port;
+                dialog.DialogResult = true;
+            };
+            Button cancel = new Button
+            {
+                Content = GetLanguageText("Cancel"),
+                Width = 100,
+                Height = 38,
+                Background = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(41, 70, 72)),
+                Foreground = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(66, 205, 181)),
+                BorderBrush = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(66, 205, 181))
+            };
+            cancel.Click += (_, _) => dialog.DialogResult = false;
+            buttons.Children.Add(save);
+            buttons.Children.Add(cancel);
+            panel.Children.Add(buttons);
+            dialog.Content = panel;
+
+            return dialog.ShowDialog() == true ? result : null;
+        }
+
+        private TextBox CreateServerEditorTextBox(string value)
+        {
+            return new TextBox
+            {
+                Text = value,
+                Height = 40,
+                Padding = new Thickness(10, 7, 10, 7),
+                Background = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(41, 70, 72)),
+                Foreground = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(255, 166, 77)),
+                BorderBrush = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(66, 205, 181))
+            };
+        }
+
+        private static bool IsValidServerAddress(string address)
+        {
+            if (string.IsNullOrWhiteSpace(address) ||
+                address.Any(char.IsWhiteSpace) ||
+                address.Contains('/') || address.Contains('\\'))
+                return false;
+
+            return Uri.CheckHostName(address) != UriHostNameType.Unknown;
         }
 
         private void UpdateModsList()
@@ -2212,7 +2550,7 @@ namespace OLBINOS.Laun4
             }
         }
 
-        private async Task LaunchInstanceAsync(InstalledMinecraftInstance instance)
+        private async Task LaunchInstanceAsync(InstalledMinecraftInstance instance, MinecraftServer? server = null)
         {
             try
             {
@@ -2287,7 +2625,9 @@ namespace OLBINOS.Laun4
                     MaximumRamMb = _javaSettings.MaximumRamMb,
                     ExtraJvmArguments = extraJvmArguments,
                     GameLauncherName = "OLBINOS-Laun4",
-                    GameLauncherVersion = "1"
+                    GameLauncherVersion = "1",
+                    ServerIp = server?.Address,
+                    ServerPort = server?.Port ?? 25565
                 });
 
                 process.Start();

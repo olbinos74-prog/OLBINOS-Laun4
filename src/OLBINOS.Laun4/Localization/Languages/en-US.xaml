@@ -20,6 +20,24 @@
     <sys:String x:Key="NavSettings">⚙   Settings</sys:String>
 
 <sys:String x:Key="NavHistory">◷   Connection History</sys:String>
+    <sys:String x:Key="ServersPageTitle">MY SERVERS</sys:String>
+    <sys:String x:Key="ServersPageSubtitle">Save server addresses and launch a selected instance directly into a server.</sys:String>
+    <sys:String x:Key="ServersInstanceLabel">SELECT AN INSTANCE TO CONNECT WITH</sys:String>
+    <sys:String x:Key="AddServerButton">ADD SERVER</sys:String>
+    <sys:String x:Key="ServerAddressHint">Enter the host without a protocol and set the port separately. Automatic SRV record resolution is not supported; use the direct host and port.</sys:String>
+    <sys:String x:Key="ServersEmpty">Your server list is empty. Add your first server.</sys:String>
+    <sys:String x:Key="ServerConnectButton">CONNECT</sys:String>
+    <sys:String x:Key="ServerEditButton">EDIT</sys:String>
+    <sys:String x:Key="ServerDeleteButton">DELETE</sys:String>
+    <sys:String x:Key="ServerAddTitle">Add server</sys:String>
+    <sys:String x:Key="ServerEditTitle">Edit server</sys:String>
+    <sys:String x:Key="ServerNameLabel">Name</sys:String>
+    <sys:String x:Key="ServerAddressLabel">Address (domain or IP)</sys:String>
+    <sys:String x:Key="ServerPortLabel">Port</sys:String>
+    <sys:String x:Key="ServerInvalidInput">Check the name, address, and port (1–65535).</sys:String>
+    <sys:String x:Key="ServerDeleteConfirm">Remove server “{0}” from the list?</sys:String>
+    <sys:String x:Key="ServerSelectInstance">Install or select a Minecraft instance before connecting.</sys:String>
+    <sys:String x:Key="ServersSaveError">The server list could not be saved.</sys:String>
     <sys:String x:Key="ModsPageTitle">MOD MANAGER</sys:String>
     <sys:String x:Key="AddModButton">ADD MOD</sys:String>
     <sys:String x:Key="AddModDialogTitle">Select a JAR mod file</sys:String>

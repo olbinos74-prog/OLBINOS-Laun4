@@ -20,6 +20,24 @@
     <sys:String x:Key="NavSettings">⚙   Einstellungen</sys:String>
 
 <sys:String x:Key="NavHistory">◷   Verbindungsverlauf</sys:String>
+    <sys:String x:Key="ServersPageTitle">MEINE SERVER</sys:String>
+    <sys:String x:Key="ServersPageSubtitle">Speichere Serveradressen und starte eine ausgewählte Instanz direkt mit Serververbindung.</sys:String>
+    <sys:String x:Key="ServersInstanceLabel">INSTANZ FÜR DIE VERBINDUNG AUSWÄHLEN</sys:String>
+    <sys:String x:Key="AddServerButton">SERVER HINZUFÜGEN</sys:String>
+    <sys:String x:Key="ServerAddressHint">Gib den Host ohne Protokoll ein und lege den Port separat fest. Eine automatische SRV-Auflösung wird nicht unterstützt; verwende die direkte Adresse und den Port.</sys:String>
+    <sys:String x:Key="ServersEmpty">Deine Serverliste ist noch leer. Füge deinen ersten Server hinzu.</sys:String>
+    <sys:String x:Key="ServerConnectButton">VERBINDEN</sys:String>
+    <sys:String x:Key="ServerEditButton">BEARBEITEN</sys:String>
+    <sys:String x:Key="ServerDeleteButton">LÖSCHEN</sys:String>
+    <sys:String x:Key="ServerAddTitle">Server hinzufügen</sys:String>
+    <sys:String x:Key="ServerEditTitle">Server bearbeiten</sys:String>
+    <sys:String x:Key="ServerNameLabel">Name</sys:String>
+    <sys:String x:Key="ServerAddressLabel">Adresse (Domain oder IP)</sys:String>
+    <sys:String x:Key="ServerPortLabel">Port</sys:String>
+    <sys:String x:Key="ServerInvalidInput">Überprüfe Name, Adresse und Port (1–65535).</sys:String>
+    <sys:String x:Key="ServerDeleteConfirm">Server „{0}“ aus der Liste entfernen?</sys:String>
+    <sys:String x:Key="ServerSelectInstance">Installiere oder wähle zuerst eine Minecraft-Instanz aus.</sys:String>
+    <sys:String x:Key="ServersSaveError">Die Serverliste konnte nicht gespeichert werden.</sys:String>
     <sys:String x:Key="ModsPageTitle">MOD-MANAGER</sys:String>
     <sys:String x:Key="AddModButton">MOD HINZUFÜGEN</sys:String>
     <sys:String x:Key="AddModDialogTitle">JAR-Mod-Datei auswählen</sys:String>

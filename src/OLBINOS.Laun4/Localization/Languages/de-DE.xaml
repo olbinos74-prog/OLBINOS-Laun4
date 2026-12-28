@@ -53,6 +53,9 @@
     <sys:String x:Key="ModEnableButton">AKTIVIEREN</sys:String>
     <sys:String x:Key="ModDisableButton">DEAKTIVIEREN</sys:String>
     <sys:String x:Key="ModToggleError">Der Mod-Status konnte nicht geändert werden.</sys:String>
+    <sys:String x:Key="DeleteModButton">LÖSCHEN</sys:String>
+    <sys:String x:Key="DeleteModConfirm">Mod „{0}“ aus der ausgewählten Instanz löschen? Die Datei wird dauerhaft gelöscht.</sys:String>
+    <sys:String x:Key="DeleteModError">Der Mod konnte nicht gelöscht werden.</sys:String>
     <sys:String x:Key="NoInstalledInstances">Noch keine Instanzen installiert.</sys:String>
     <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Loader: {1}  |  ID: {2}</sys:String>
     <sys:String x:Key="InstalledVersionsHeading">INSTALLIERTE VERSIONEN</sys:String>

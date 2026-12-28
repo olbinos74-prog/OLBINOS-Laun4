@@ -50,6 +50,32 @@ namespace OLBINOS.Laun4.Services
             File.Move(fullPath, destination);
         }
 
+        public static void DeleteMod(string filePath, string modsDirectory)
+        {
+            string root = Path.GetFullPath(modsDirectory)
+                .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            string fullPath = Path.GetFullPath(filePath);
+            string? parent = Path.GetDirectoryName(fullPath);
+
+            if (string.IsNullOrEmpty(parent) ||
+                !parent.TrimEnd(Path.DirectorySeparatorChar)
+                    .Equals(root.TrimEnd(Path.DirectorySeparatorChar),
+                        StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("The mod file is outside the selected mods folder.");
+
+            if (!fullPath.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) &&
+                !fullPath.EndsWith(".jar.disabled", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("The selected file is not a managed JAR mod.");
+
+            if (!File.Exists(fullPath))
+                throw new FileNotFoundException("The mod file was not found.", fullPath);
+
+            if ((File.GetAttributes(fullPath) & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidDataException("Symbolic links cannot be deleted as mods.");
+
+            File.Delete(fullPath);
+        }
+
         private static ModFileInfo ReadMod(string path)
         {
             bool enabled = path.EndsWith(".jar", StringComparison.OrdinalIgnoreCase);

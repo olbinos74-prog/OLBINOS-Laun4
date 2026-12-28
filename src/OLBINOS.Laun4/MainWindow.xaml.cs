@@ -1794,6 +1794,22 @@ namespace OLBINOS.Laun4
                     TextWrapping = TextWrapping.Wrap
                 });
 
+                Button deleteModButton = new Button
+                {
+                    Content = GetLanguageText("DeleteModButton"),
+                    Background = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(255, 166, 77)),
+                    Foreground = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(23, 31, 34)),
+                    BorderThickness = new Thickness(0),
+                    Padding = new Thickness(12, 6, 12, 6),
+                    Margin = new Thickness(22, 8, 0, 0),
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Cursor = System.Windows.Input.Cursors.Hand
+                };
+                deleteModButton.Click += (_, _) => DeleteMod(mod, modsDirectory);
+                content.Children.Add(deleteModButton);
+
                 item.Child = content;
                 ModsListPanel.Children.Add(item);
             }
@@ -1814,6 +1830,30 @@ namespace OLBINOS.Laun4
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 UpdateModsList();
+            }
+        }
+
+        private void DeleteMod(ModFileInfo mod, string modsDirectory)
+        {
+            if (MessageBox.Show(
+                string.Format(GetLanguageText("DeleteModConfirm"), mod.DisplayName),
+                GetLanguageText("ModsPageTitle"),
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                ModManagerService.DeleteMod(mod.FilePath, modsDirectory);
+                UpdateModsList();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    GetLanguageText("DeleteModError") + "\n\n" + ex.Message,
+                    GetLanguageText("ModsPageTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
         }
 

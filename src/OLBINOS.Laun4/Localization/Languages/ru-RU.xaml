@@ -53,6 +53,9 @@
     <sys:String x:Key="ModEnableButton">ВКЛЮЧИТЬ</sys:String>
     <sys:String x:Key="ModDisableButton">ОТКЛЮЧИТЬ</sys:String>
     <sys:String x:Key="ModToggleError">Не удалось изменить состояние мода.</sys:String>
+    <sys:String x:Key="DeleteModButton">УДАЛИТЬ</sys:String>
+    <sys:String x:Key="DeleteModConfirm">Удалить мод «{0}» из выбранной сборки? Файл будет удалён безвозвратно.</sys:String>
+    <sys:String x:Key="DeleteModError">Не удалось удалить мод.</sys:String>
     <sys:String x:Key="NoInstalledInstances">Пока нет установленных сборок.</sys:String>
     <sys:String x:Key="InstanceDetailsFormat">Minecraft: {0}  |  Загрузчик: {1}  |  ID: {2}</sys:String>
     <sys:String x:Key="InstalledVersionsHeading">УСТАНОВЛЕННЫЕ ВЕРСИИ</sys:String>

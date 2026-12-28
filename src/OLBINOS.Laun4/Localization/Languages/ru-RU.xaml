@@ -195,5 +195,14 @@
     <sys:String x:Key="JavaSettingsSaved">Настройки Java и памяти сохранены.</sys:String>
     <sys:String x:Key="JavaSettingsSaveError">Не удалось сохранить настройки Java.</sys:String>
     <sys:String x:Key="JavaRequiredForLaunch">Не найдена подходящая Java. Откройте раздел «Java и RAM», выберите установленную Java и сохраните настройки.</sys:String>
+    <sys:String x:Key="LauncherSettingsTitle">Настройки лаунчера</sys:String>
+    <sys:String x:Key="LauncherSettingsSubtitle">Расположение папок OLBINOS и игровых экземпляров Minecraft.</sys:String>
+    <sys:String x:Key="LauncherDataFolderTitle">Папка данных OLBINOS</sys:String>
+    <sys:String x:Key="LauncherDataFolderDescription">Здесь хранятся настройки лаунчера и служебные файлы.</sys:String>
+    <sys:String x:Key="LauncherOpenDataFolder">ОТКРЫТЬ ПАПКУ ДАННЫХ</sys:String>
+    <sys:String x:Key="LauncherInstancesFolderTitle">Папка игровых экземпляров</sys:String>
+    <sys:String x:Key="LauncherInstancesFolderDescription">Здесь находятся установленные версии и сборки Minecraft.</sys:String>
+    <sys:String x:Key="LauncherOpenInstancesFolder">ОТКРЫТЬ ПАПКУ ИГРОВЫХ ЭКЗЕМПЛЯРОВ</sys:String>
+    <sys:String x:Key="LauncherOpenFolderError">Не удалось открыть папку: {0}</sys:String>
 </ResourceDictionary>
 

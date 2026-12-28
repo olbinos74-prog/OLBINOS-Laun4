@@ -51,6 +51,11 @@ namespace OLBINOS.Laun4
         private bool _javaSettingsLoaded;
         private readonly List<MinecraftServer> _servers = new();
 
+        private string LauncherDataDirectory =>
+            Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "OLBINOS-Laun4");
+
         private string ServersFilePath => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "OLBINOS-Laun4", "servers.json");
@@ -71,6 +76,8 @@ namespace OLBINOS.Laun4
 
             CreateInstallationControls();
             _servers.AddRange(ServerRepository.LoadAll(ServersFilePath));
+            SettingsDataPathText.Text = LauncherDataDirectory;
+            SettingsInstancesPathText.Text = InstancesDirectory;
             UpdateResponsiveLayout();
         }
 
@@ -212,6 +219,12 @@ namespace OLBINOS.Laun4
             {
                 JavaRamPagePanel.Width = 560 * widthScale;
                 JavaRamPagePanel.LayoutTransform =
+                    new System.Windows.Media.ScaleTransform(contentScale, contentScale);
+            }
+            if (SettingsPagePanel != null)
+            {
+                SettingsPagePanel.Width = 560 * widthScale;
+                SettingsPagePanel.LayoutTransform =
                     new System.Windows.Media.ScaleTransform(contentScale, contentScale);
             }
 
@@ -1181,6 +1194,7 @@ namespace OLBINOS.Laun4
             ModsPagePanel.Visibility = Visibility.Collapsed;
             JavaRamPagePanel.Visibility = Visibility.Collapsed;
             ServersPagePanel.Visibility = Visibility.Collapsed;
+            SettingsPagePanel.Visibility = Visibility.Collapsed;
         }
 
         private void NavVersionsButton_Click(object sender, RoutedEventArgs e)
@@ -1191,6 +1205,7 @@ namespace OLBINOS.Laun4
             ModsPagePanel.Visibility = Visibility.Collapsed;
             JavaRamPagePanel.Visibility = Visibility.Collapsed;
             ServersPagePanel.Visibility = Visibility.Collapsed;
+            SettingsPagePanel.Visibility = Visibility.Collapsed;
         }
 
         private void NavInstancesButton_Click(object sender, RoutedEventArgs e)
@@ -1202,6 +1217,7 @@ namespace OLBINOS.Laun4
             UpdateInstalledInstanceCards();
             JavaRamPagePanel.Visibility = Visibility.Collapsed;
             ServersPagePanel.Visibility = Visibility.Collapsed;
+            SettingsPagePanel.Visibility = Visibility.Collapsed;
         }
 
         private void NavModsButton_Click(object sender, RoutedEventArgs e)
@@ -1213,6 +1229,7 @@ namespace OLBINOS.Laun4
             UpdateModsList();
             JavaRamPagePanel.Visibility = Visibility.Collapsed;
             ServersPagePanel.Visibility = Visibility.Collapsed;
+            SettingsPagePanel.Visibility = Visibility.Collapsed;
         }
 
         private void NavJavaRamButton_Click(object sender, RoutedEventArgs e)
@@ -1223,6 +1240,7 @@ namespace OLBINOS.Laun4
             ModsPagePanel.Visibility = Visibility.Collapsed;
             JavaRamPagePanel.Visibility = Visibility.Visible;
             ServersPagePanel.Visibility = Visibility.Collapsed;
+            SettingsPagePanel.Visibility = Visibility.Collapsed;
         }
 
         private void NavServersButton_Click(object sender, RoutedEventArgs e)
@@ -1234,8 +1252,53 @@ namespace OLBINOS.Laun4
             JavaRamPagePanel.Visibility = Visibility.Collapsed;
             ServersPagePanel.Visibility = Visibility.Visible;
             UpdateServersPage();
+            SettingsPagePanel.Visibility = Visibility.Collapsed;
         }
 
+
+        private void NavSettingsButton_Click(object sender, RoutedEventArgs e)
+        {
+            MainContentPanel.Visibility = Visibility.Collapsed;
+            HomePagePanel.Visibility = Visibility.Collapsed;
+            InstancesPagePanel.Visibility = Visibility.Collapsed;
+            ModsPagePanel.Visibility = Visibility.Collapsed;
+            JavaRamPagePanel.Visibility = Visibility.Collapsed;
+            ServersPagePanel.Visibility = Visibility.Collapsed;
+            SettingsPagePanel.Visibility = Visibility.Visible;
+            SettingsDataPathText.Text = LauncherDataDirectory;
+            SettingsInstancesPathText.Text = InstancesDirectory;
+        }
+
+        private void OpenDataFolderButton_Click(object sender, RoutedEventArgs e)
+        {
+            OpenLauncherFolder(LauncherDataDirectory);
+        }
+
+        private void OpenInstancesFolderButton_Click(object sender, RoutedEventArgs e)
+        {
+            OpenLauncherFolder(InstancesDirectory);
+        }
+
+        private void OpenLauncherFolder(string path)
+        {
+            try
+            {
+                Directory.CreateDirectory(path);
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = path,
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    string.Format(GetLanguageText("LauncherOpenFolderError"), ex.Message),
+                    GetLanguageText("LauncherSettingsTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
 
         private void UpdateServersPage()
         {

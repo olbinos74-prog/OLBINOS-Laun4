@@ -330,7 +330,7 @@
                     <TextBlock Text="{DynamicResource SettingsHeading}" Foreground="#A0BDB8"
                                FontSize="11" Margin="12,25,0,10"/>
                     <Button x:Name="NavJavaRamButton" Content="{DynamicResource NavJavaRam}" Style="{StaticResource MenuButtonStyle}" Click="NavJavaRamButton_Click"/>
-                    <Button Content="{DynamicResource NavSettings}" Style="{StaticResource MenuButtonStyle}"/>
+                    <Button x:Name="NavSettingsButton" Content="{DynamicResource NavSettings}" Style="{StaticResource MenuButtonStyle}" Click="NavSettingsButton_Click"/>
                 </StackPanel>
 
                 <TextBlock DockPanel.Dock="Bottom"
@@ -652,6 +652,59 @@
                                TextAlignment="Center"
                                TextWrapping="Wrap"
                                Margin="0,12,0,0"/>
+                </StackPanel>
+                <StackPanel x:Name="SettingsPagePanel"
+                            Visibility="Collapsed"
+                            VerticalAlignment="Top"
+                            HorizontalAlignment="Center"
+                            Width="560"
+                            MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
+                            Margin="0,20,0,20">
+                    <TextBlock Text="{DynamicResource LauncherSettingsTitle}"
+                               FontSize="28" FontWeight="Bold"
+                               Foreground="#FFA64D"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,8"/>
+                    <TextBlock Text="{DynamicResource LauncherSettingsSubtitle}"
+                               FontSize="13" Foreground="#A0BDB8"
+                               TextWrapping="Wrap" TextAlignment="Center"
+                               Margin="0,0,0,18"/>
+                    <Border Background="#203638" CornerRadius="18" Padding="22" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource LauncherDataFolderTitle}"
+                                       Foreground="#A5E8D4" FontSize="16"
+                                       FontWeight="Bold" Margin="0,0,0,8"/>
+                            <TextBlock Text="{DynamicResource LauncherDataFolderDescription}"
+                                       Foreground="#A0BDB8" FontSize="12"
+                                       TextWrapping="Wrap" Margin="0,0,0,10"/>
+                            <TextBlock x:Name="SettingsDataPathText"
+                                       Foreground="#FFA64D" FontSize="12"
+                                       TextWrapping="Wrap" Margin="0,0,0,12"/>
+                            <Button Content="{DynamicResource LauncherOpenDataFolder}"
+                                    Click="OpenDataFolderButton_Click"
+                                    Height="42" Background="#FFA64D"
+                                    Foreground="#45230D" BorderThickness="0"
+                                    FontWeight="Bold" Cursor="Hand"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#203638" CornerRadius="18" Padding="22">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource LauncherInstancesFolderTitle}"
+                                       Foreground="#A5E8D4" FontSize="16"
+                                       FontWeight="Bold" Margin="0,0,0,8"/>
+                            <TextBlock Text="{DynamicResource LauncherInstancesFolderDescription}"
+                                       Foreground="#A0BDB8" FontSize="12"
+                                       TextWrapping="Wrap" Margin="0,0,0,10"/>
+                            <TextBlock x:Name="SettingsInstancesPathText"
+                                       Foreground="#FFA64D" FontSize="12"
+                                       TextWrapping="Wrap" Margin="0,0,0,12"/>
+                            <Button Content="{DynamicResource LauncherOpenInstancesFolder}"
+                                    Click="OpenInstancesFolderButton_Click"
+                                    Height="42" Background="#FFA64D"
+                                    Foreground="#45230D" BorderThickness="0"
+                                    FontWeight="Bold" Cursor="Hand"/>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
                 <StackPanel x:Name="JavaRamPagePanel"
                             Visibility="Collapsed"

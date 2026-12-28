@@ -195,5 +195,14 @@
     <sys:String x:Key="JavaSettingsSaved">Java and memory settings saved.</sys:String>
     <sys:String x:Key="JavaSettingsSaveError">Could not save Java settings.</sys:String>
     <sys:String x:Key="JavaRequiredForLaunch">No suitable Java runtime was found. Open Java &amp; RAM, select an installed Java runtime and save the settings.</sys:String>
+    <sys:String x:Key="LauncherSettingsTitle">Launcher Settings</sys:String>
+    <sys:String x:Key="LauncherSettingsSubtitle">Locations of OLBINOS data and Minecraft instances.</sys:String>
+    <sys:String x:Key="LauncherDataFolderTitle">OLBINOS data folder</sys:String>
+    <sys:String x:Key="LauncherDataFolderDescription">Launcher settings and application data are stored here.</sys:String>
+    <sys:String x:Key="LauncherOpenDataFolder">OPEN DATA FOLDER</sys:String>
+    <sys:String x:Key="LauncherInstancesFolderTitle">Minecraft instances folder</sys:String>
+    <sys:String x:Key="LauncherInstancesFolderDescription">Installed Minecraft versions and modpacks are stored here.</sys:String>
+    <sys:String x:Key="LauncherOpenInstancesFolder">OPEN INSTANCES FOLDER</sys:String>
+    <sys:String x:Key="LauncherOpenFolderError">Could not open the folder: {0}</sys:String>
 </ResourceDictionary>
 

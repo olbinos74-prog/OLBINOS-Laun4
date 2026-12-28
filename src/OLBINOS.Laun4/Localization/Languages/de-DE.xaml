@@ -21,6 +21,11 @@
 
 <sys:String x:Key="NavHistory">◷   Verbindungsverlauf</sys:String>
     <sys:String x:Key="ModsPageTitle">MOD-MANAGER</sys:String>
+    <sys:String x:Key="AddModButton">MOD HINZUFÜGEN</sys:String>
+    <sys:String x:Key="AddModDialogTitle">JAR-Mod-Datei auswählen</sys:String>
+    <sys:String x:Key="AddModSuccess">Der Mod wurde erfolgreich zur ausgewählten Instanz hinzugefügt.</sys:String>
+    <sys:String x:Key="ModAlreadyExists">Ein Mod mit diesem Namen ist bereits in dieser Instanz vorhanden. Die Datei wurde nicht ersetzt.</sys:String>
+    <sys:String x:Key="AddModError">Der Mod konnte nicht hinzugefügt werden.</sys:String>
     <sys:String x:Key="ModsSelectedInstanceFormat">Instanz: {0}</sys:String>
     <sys:String x:Key="ModsNoInstanceSelected">Wähle zuerst eine Instanz unter „Meine Modpacks“ aus.</sys:String>
     <sys:String x:Key="ModsEmpty">In dieser Instanz wurden noch keine JAR-Mods gefunden.</sys:String>

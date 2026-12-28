@@ -21,6 +21,11 @@
 
 <sys:String x:Key="NavHistory">◷   История подключений</sys:String>
     <sys:String x:Key="ModsPageTitle">МЕНЕДЖЕР МОДОВ</sys:String>
+    <sys:String x:Key="AddModButton">ДОБАВИТЬ МОД</sys:String>
+    <sys:String x:Key="AddModDialogTitle">Выберите JAR-файл мода</sys:String>
+    <sys:String x:Key="AddModSuccess">Мод успешно добавлен в выбранную сборку.</sys:String>
+    <sys:String x:Key="ModAlreadyExists">Мод с таким именем уже есть в этой сборке. Файл не заменён.</sys:String>
+    <sys:String x:Key="AddModError">Не удалось добавить мод.</sys:String>
     <sys:String x:Key="ModsSelectedInstanceFormat">Сборка: {0}</sys:String>
     <sys:String x:Key="ModsNoInstanceSelected">Сначала выберите сборку в разделе «Мои сборки».</sys:String>
     <sys:String x:Key="ModsEmpty">В этой сборке пока нет JAR-модов.</sys:String>

@@ -1095,6 +1095,78 @@ namespace OLBINOS.Laun4
             }
         }
 
+        private void AddModButton_Click(object sender, RoutedEventArgs e)
+        {
+            InstalledMinecraftInstance? instance =
+                _installedInstances.FirstOrDefault(item => item.Id == _selectedInstanceId);
+
+            if (instance == null)
+            {
+                MessageBox.Show(
+                    GetLanguageText("ModsNoInstanceSelected"),
+                    GetLanguageText("ModsPageTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            try
+            {
+                string instancesRoot = Path.GetFullPath(InstancesDirectory)
+                    .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                string instanceDirectory = Path.GetFullPath(instance.Directory);
+                if (!instanceDirectory.StartsWith(
+                    instancesRoot, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("Invalid instance directory.");
+
+                OpenFileDialog dialog = new OpenFileDialog
+                {
+                    Title = GetLanguageText("AddModDialogTitle"),
+                    Filter = "JAR mod files (*.jar)|*.jar",
+                    CheckFileExists = true,
+                    Multiselect = false
+                };
+
+                if (dialog.ShowDialog(this) != true)
+                    return;
+
+                string gameDirectory = string.IsNullOrWhiteSpace(instance.GameDirectory)
+                    ? Path.Combine(instanceDirectory, ".minecraft")
+                    : Path.GetFullPath(instance.GameDirectory);
+                string modsDirectory = Path.Combine(gameDirectory, "mods");
+                Directory.CreateDirectory(modsDirectory);
+
+                string destination = Path.Combine(
+                    modsDirectory, Path.GetFileName(dialog.FileName));
+                if (File.Exists(destination))
+                {
+                    MessageBox.Show(
+                        GetLanguageText("ModAlreadyExists"),
+                        GetLanguageText("ModsPageTitle"),
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                    return;
+                }
+
+                File.Copy(dialog.FileName, destination);
+                UpdateModsList();
+
+                MessageBox.Show(
+                    GetLanguageText("AddModSuccess"),
+                    GetLanguageText("ModsPageTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    GetLanguageText("AddModError") + "\n\n" + ex.Message,
+                    GetLanguageText("ModsPageTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+
         private void UpdateInstalledInstanceCards()
         {
             if (InstalledInstancesCardsPanel == null || InstancesEmptyText == null)

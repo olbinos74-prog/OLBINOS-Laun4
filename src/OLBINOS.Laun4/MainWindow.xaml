@@ -554,6 +554,11 @@
                                TextWrapping="Wrap"
                                TextAlignment="Center"
                                Margin="0,0,0,16"/>
+                    <Button Content="{DynamicResource AddModButton}"
+                            Style="{StaticResource MenuButtonStyle}"
+                            HorizontalAlignment="Center"
+                            Margin="0,0,0,14"
+                            Click="AddModButton_Click"/>
                     <StackPanel x:Name="ModsListPanel"/>
                     <TextBlock x:Name="ModsEmptyText"
                                Text="{DynamicResource ModsEmpty}"

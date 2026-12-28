@@ -151,9 +151,13 @@ namespace OLBINOS.Laun4.Services
 
             foreach (string executable in new[] { "javaw.exe", "java.exe" })
             {
-                string candidate = Path.Combine(path, "bin", executable);
-                if (File.Exists(candidate))
-                    candidates.Add(Path.GetFullPath(candidate));
+                string directCandidate = Path.Combine(path, executable);
+                if (File.Exists(directCandidate))
+                    candidates.Add(Path.GetFullPath(directCandidate));
+
+                string binCandidate = Path.Combine(path, "bin", executable);
+                if (File.Exists(binCandidate))
+                    candidates.Add(Path.GetFullPath(binCandidate));
             }
         }
 

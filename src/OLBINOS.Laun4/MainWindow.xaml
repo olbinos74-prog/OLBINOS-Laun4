@@ -705,6 +705,34 @@
                                     FontWeight="Bold" Cursor="Hand"/>
                         </StackPanel>
                     </Border>
+                    <Border Background="#203638" CornerRadius="18" Padding="22" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource LauncherBackupTitle}"
+                                       Foreground="#A5E8D4" FontSize="16"
+                                       FontWeight="Bold" Margin="0,0,0,8"/>
+                            <TextBlock Text="{DynamicResource LauncherBackupDescription}"
+                                       Foreground="#A0BDB8" FontSize="12"
+                                       TextWrapping="Wrap" Margin="0,0,0,14"/>
+                            <Button Content="{DynamicResource LauncherBackupCreate}"
+                                    Click="CreateLauncherBackupButton_Click"
+                                    Height="42" Margin="0,0,0,8"
+                                    Background="#FFA64D" Foreground="#45230D"
+                                    BorderThickness="0" FontWeight="Bold"
+                                    Cursor="Hand"/>
+                            <Button Content="{DynamicResource LauncherBackupRestore}"
+                                    Click="RestoreLauncherBackupButton_Click"
+                                    Height="42" Margin="0,0,0,8"
+                                    Background="#FFA64D" Foreground="#45230D"
+                                    BorderThickness="0" FontWeight="Bold"
+                                    Cursor="Hand"/>
+                            <Button Content="{DynamicResource LauncherBackupReset}"
+                                    Click="ResetLauncherSettingsButton_Click"
+                                    Height="42"
+                                    Background="#FFA64D" Foreground="#45230D"
+                                    BorderThickness="0" FontWeight="Bold"
+                                    Cursor="Hand"/>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
                 <StackPanel x:Name="JavaRamPagePanel"
                             Visibility="Collapsed"

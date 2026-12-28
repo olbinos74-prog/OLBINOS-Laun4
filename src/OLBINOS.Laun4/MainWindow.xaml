@@ -733,6 +733,27 @@
                                     Cursor="Hand"/>
                         </StackPanel>
                     </Border>
+                    <Border Background="#203638" CornerRadius="18" Padding="22" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource LauncherNotificationsTitle}"
+                                       Foreground="#A5E8D4" FontSize="16"
+                                       FontWeight="Bold" Margin="0,0,0,8"/>
+                            <TextBlock Text="{DynamicResource LauncherNotificationsDescription}"
+                                       Foreground="#A0BDB8" FontSize="12"
+                                       TextWrapping="Wrap" Margin="0,0,0,14"/>
+                            <CheckBox x:Name="NotifyDownloadCompleteCheckBox"
+                                      Content="{DynamicResource LauncherNotifyDownloadComplete}"
+                                      Checked="NotificationSetting_Changed"
+                                      Unchecked="NotificationSetting_Changed"
+                                      Foreground="#FFA64D" FontSize="14"
+                                      Margin="0,0,0,12"/>
+                            <CheckBox x:Name="NotifyErrorsCheckBox"
+                                      Content="{DynamicResource LauncherNotifyErrors}"
+                                      Checked="NotificationSetting_Changed"
+                                      Unchecked="NotificationSetting_Changed"
+                                      Foreground="#FFA64D" FontSize="14"/>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
                 <StackPanel x:Name="JavaRamPagePanel"
                             Visibility="Collapsed"

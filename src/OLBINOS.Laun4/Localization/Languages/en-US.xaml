@@ -217,5 +217,12 @@
     <sys:String x:Key="LauncherBackupResetConfirm">Language and Java/RAM settings will return to defaults, and the saved server list will be cleared. Game instances and worlds will not be affected. Continue?</sys:String>
     <sys:String x:Key="LauncherBackupResetDone">Settings have been reset to defaults.</sys:String>
     <sys:String x:Key="LauncherBackupError">The settings operation failed: {0}</sys:String>
+
+    <sys:String x:Key="LauncherNotificationsTitle">Notifications</sys:String>
+    <sys:String x:Key="LauncherNotificationsDescription">Control launcher pop-up messages after game installation and when downloads or launches fail.</sys:String>
+    <sys:String x:Key="LauncherNotifyDownloadComplete">Notify when download and installation finish</sys:String>
+    <sys:String x:Key="LauncherNotifyErrors">Notify about download and launch errors</sys:String>
+    <sys:String x:Key="LauncherNotificationSaveError">Could not save notification settings.</sys:String>
+    <sys:String x:Key="LauncherDownloadCompleted">Minecraft {0} was installed successfully.</sys:String>
 </ResourceDictionary>
 

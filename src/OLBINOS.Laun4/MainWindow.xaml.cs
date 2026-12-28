@@ -1010,7 +1010,16 @@ namespace OLBINOS.Laun4
 
         private void NavHomeButton_Click(object sender, RoutedEventArgs e)
         {
+            MainContentPanel.Visibility = Visibility.Collapsed;
+            HomePagePanel.Visibility = Visibility.Visible;
+            InstancesPagePanel.Visibility = Visibility.Collapsed;
+            ModsPagePanel.Visibility = Visibility.Collapsed;
+        }
+
+        private void NavVersionsButton_Click(object sender, RoutedEventArgs e)
+        {
             MainContentPanel.Visibility = Visibility.Visible;
+            HomePagePanel.Visibility = Visibility.Collapsed;
             InstancesPagePanel.Visibility = Visibility.Collapsed;
             ModsPagePanel.Visibility = Visibility.Collapsed;
         }
@@ -1018,6 +1027,7 @@ namespace OLBINOS.Laun4
         private void NavInstancesButton_Click(object sender, RoutedEventArgs e)
         {
             MainContentPanel.Visibility = Visibility.Collapsed;
+            HomePagePanel.Visibility = Visibility.Collapsed;
             InstancesPagePanel.Visibility = Visibility.Visible;
             ModsPagePanel.Visibility = Visibility.Collapsed;
             UpdateInstalledInstanceCards();
@@ -1026,6 +1036,7 @@ namespace OLBINOS.Laun4
         private void NavModsButton_Click(object sender, RoutedEventArgs e)
         {
             MainContentPanel.Visibility = Visibility.Collapsed;
+            HomePagePanel.Visibility = Visibility.Collapsed;
             InstancesPagePanel.Visibility = Visibility.Collapsed;
             ModsPagePanel.Visibility = Visibility.Visible;
             UpdateModsList();

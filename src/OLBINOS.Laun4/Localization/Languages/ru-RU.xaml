@@ -217,5 +217,12 @@
     <sys:String x:Key="LauncherBackupResetConfirm">Язык, настройки Java и RAM будут возвращены к значениям по умолчанию, а список серверов будет очищен. Игровые сборки и миры не затрагиваются. Продолжить?</sys:String>
     <sys:String x:Key="LauncherBackupResetDone">Настройки сброшены к значениям по умолчанию.</sys:String>
     <sys:String x:Key="LauncherBackupError">Не удалось выполнить операцию с настройками: {0}</sys:String>
+
+    <sys:String x:Key="LauncherNotificationsTitle">Уведомления</sys:String>
+    <sys:String x:Key="LauncherNotificationsDescription">Управление всплывающими сообщениями лаунчера после установки игры и при ошибках загрузки или запуска.</sys:String>
+    <sys:String x:Key="LauncherNotifyDownloadComplete">Уведомлять об окончании загрузки и установки</sys:String>
+    <sys:String x:Key="LauncherNotifyErrors">Уведомлять об ошибках загрузки и запуска</sys:String>
+    <sys:String x:Key="LauncherNotificationSaveError">Не удалось сохранить настройки уведомлений.</sys:String>
+    <sys:String x:Key="LauncherDownloadCompleted">Minecraft {0} успешно установлен.</sys:String>
 </ResourceDictionary>
 

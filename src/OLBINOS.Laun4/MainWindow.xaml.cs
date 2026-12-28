@@ -46,7 +46,6 @@ namespace OLBINOS.Laun4
         private string? _selectedInstanceId;
         private readonly List<InstalledMinecraftInstance> _installedInstances = new();
         private readonly HashSet<string> _duplicatingInstanceIds = new();
-        private readonly Dictionary<string, Process> _runningInstanceProcesses = new();
 
         private string InstancesDirectory =>
             Path.Combine(
@@ -1034,8 +1033,7 @@ namespace OLBINOS.Laun4
 
         private void UpdateModsList()
         {
-            ModsListPanel.Items.Clear();
-            DeleteModsButton.IsEnabled = false;
+            ModsListPanel.Children.Clear();
 
             InstalledMinecraftInstance? instance =
                 _installedInstances.FirstOrDefault(item => item.Id == _selectedInstanceId);
@@ -1111,127 +1109,8 @@ namespace OLBINOS.Laun4
                     TextWrapping = TextWrapping.Wrap
                 });
 
-                ListBoxItem listItem = new ListBoxItem
-                {
-                    Content = item,
-                    Tag = mod,
-                    Padding = new Thickness(0),
-                    Margin = new Thickness(0),
-                    HorizontalContentAlignment = HorizontalAlignment.Stretch
-                };
-                ModsListPanel.Items.Add(listItem);
-            }
-        }
-
-        private void ModsListPanel_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            DeleteModsButton.IsEnabled = ModsListPanel.SelectedItems.Count > 0;
-        }
-
-        private bool IsInstanceRunning(string instanceId)
-        {
-            if (!_runningInstanceProcesses.TryGetValue(instanceId, out Process? process))
-                return false;
-
-            try
-            {
-                if (!process.HasExited)
-                    return true;
-            }
-            catch
-            {
-                return false;
-            }
-
-            _runningInstanceProcesses.Remove(instanceId);
-            return false;
-        }
-
-        private void DeleteModsButton_Click(object sender, RoutedEventArgs e)
-        {
-            InstalledMinecraftInstance? instance =
-                _installedInstances.FirstOrDefault(item => item.Id == _selectedInstanceId);
-
-            if (instance == null || ModsListPanel.SelectedItems.Count == 0)
-                return;
-
-            List<ModFileInfo> selectedMods = ModsListPanel.SelectedItems
-                .OfType<ListBoxItem>()
-                .Select(item => item.Tag as ModFileInfo)
-                .Where(mod => mod != null)
-                .Cast<ModFileInfo>()
-                .ToList();
-
-            if (selectedMods.Count == 0)
-                return;
-
-            if (IsInstanceRunning(instance.Id) &&
-                MessageBox.Show(
-                    GetLanguageText("DeleteModsRunning"),
-                    GetLanguageText("DeleteModsTitle"),
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Warning) != MessageBoxResult.Yes)
-                return;
-
-            string names = string.Join("\n", selectedMods
-                .Take(5)
-                .Select(mod => "• " + mod.DisplayName));
-            if (selectedMods.Count > 5)
-                names += "\n…";
-
-            string confirm = string.Format(
-                GetLanguageText("DeleteModsConfirm"),
-                selectedMods.Count,
-                names);
-
-            if (MessageBox.Show(
-                confirm,
-                GetLanguageText("DeleteModsTitle"),
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning) != MessageBoxResult.Yes)
-                return;
-
-            try
-            {
-                string instanceDirectory = Path.GetFullPath(instance.Directory);
-                string gameDirectory = string.IsNullOrWhiteSpace(instance.GameDirectory)
-                    ? Path.Combine(instanceDirectory, ".minecraft")
-                    : Path.GetFullPath(instance.GameDirectory);
-                string modsDirectory = Path.GetFullPath(Path.Combine(gameDirectory, "mods"))
-                    .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-
-                foreach (ModFileInfo mod in selectedMods)
-                {
-                    string filePath = Path.GetFullPath(mod.FilePath);
-                    if (!filePath.StartsWith(modsDirectory, StringComparison.OrdinalIgnoreCase) ||
-                        !(filePath.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) ||
-                          filePath.EndsWith(".jar.disabled", StringComparison.OrdinalIgnoreCase)))
-                        throw new InvalidDataException("Invalid mod file path.");
-
-                    if (File.Exists(filePath))
-                    {
-                        Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(
-                            filePath,
-                            UIOption.OnlyErrorDialogs,
-                            RecycleOption.SendToRecycleBin);
-                    }
-                }
-
-                UpdateModsList();
-                MessageBox.Show(
-                    string.Format(GetLanguageText("DeleteModsSuccess"), selectedMods.Count),
-                    GetLanguageText("DeleteModsTitle"),
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    GetLanguageText("DeleteModsError") + "\n\n" + ex.Message,
-                    GetLanguageText("DeleteModsTitle"),
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-                UpdateModsList();
+                item.Child = content;
+                ModsListPanel.Children.Add(item);
             }
         }
 
@@ -2195,14 +2074,6 @@ namespace OLBINOS.Laun4
                 });
 
                 process.Start();
-                _runningInstanceProcesses[instance.Id] = process;
-                process.EnableRaisingEvents = true;
-                process.Exited += (_, _) => Dispatcher.Invoke(() =>
-                {
-                    if (_runningInstanceProcesses.TryGetValue(instance.Id, out Process? tracked) &&
-                        ReferenceEquals(tracked, process))
-                        _runningInstanceProcesses.Remove(instance.Id);
-                });
             }
             catch (Exception ex)
             {

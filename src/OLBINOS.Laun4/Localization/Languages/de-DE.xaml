@@ -22,12 +22,6 @@
 <sys:String x:Key="NavHistory">◷   Verbindungsverlauf</sys:String>
     <sys:String x:Key="ModsPageTitle">MOD-MANAGER</sys:String>
     <sys:String x:Key="AddModButton">MOD HINZUFÜGEN</sys:String>
-    <sys:String x:Key="DeleteModsButton">AUSGEWÄHLTE LÖSCHEN</sys:String>
-    <sys:String x:Key="DeleteModsTitle">Mods löschen</sys:String>
-    <sys:String x:Key="DeleteModsRunning">Diese Instanz läuft gerade. Das Entfernen von Mods während des Spiels kann zu einem Absturz führen. Fortfahren?</sys:String>
-    <sys:String x:Key="DeleteModsConfirm">Ausgewählte Mods löschen ({0})?\n{1}\nDie Dateien werden in den Windows-Papierkorb verschoben.</sys:String>
-    <sys:String x:Key="DeleteModsSuccess">Gelöschte Mods: {0}.</sys:String>
-    <sys:String x:Key="DeleteModsError">Die ausgewählten Mods konnten nicht gelöscht werden.</sys:String>
     <sys:String x:Key="AddModDialogTitle">JAR-Mod-Datei auswählen</sys:String>
     <sys:String x:Key="AddModSuccess">Der Mod wurde erfolgreich zur ausgewählten Instanz hinzugefügt.</sys:String>
     <sys:String x:Key="ModAlreadyExists">Ein Mod mit diesem Namen ist bereits in dieser Instanz vorhanden. Die Datei wurde nicht ersetzt.</sys:String>

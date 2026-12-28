@@ -2273,9 +2273,10 @@ namespace OLBINOS.Laun4
                 if (string.IsNullOrWhiteSpace(javaPath) || !File.Exists(javaPath))
                     throw new InvalidOperationException(GetLanguageText("JavaRequiredForLaunch"));
 
-                var extraJvmArguments = _javaSettings.ExtraJvmArguments
-                    .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-                    .Select(argument => new MArgument(argument.Trim()))
+                var extraJvmArguments = MLaunchOption.DefaultExtraJvmArguments
+                    .Concat(_javaSettings.ExtraJvmArguments
+                        .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                        .Select(argument => new MArgument(argument.Trim())))
                     .ToArray();
 
                 var process = await launcher.BuildProcessAsync(launchVersion, new MLaunchOption

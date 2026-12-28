@@ -1932,7 +1932,7 @@ namespace OLBINOS.Laun4
             UpdateModsList();
             string result = string.Format(GetLanguageText("BulkModStateResult"), changed);
             if (errors.Count > 0)
-                result += "\\n\\n" + string.Join("\\n", errors);
+                result += "\n\n" + string.Join("\n", errors);
             MessageBox.Show(result, GetLanguageText("ModsPageTitle"),
                 MessageBoxButton.OK, errors.Count == 0
                     ? MessageBoxImage.Information : MessageBoxImage.Warning);
@@ -1983,7 +1983,7 @@ namespace OLBINOS.Laun4
             UpdateModsList();
             string result = string.Format(GetLanguageText("BulkDeleteModsResult"), deleted);
             if (errors.Count > 0)
-                result += "\\n\\n" + string.Join("\\n", errors);
+                result += "\n\n" + string.Join("\n", errors);
             MessageBox.Show(result, GetLanguageText("ModsPageTitle"),
                 MessageBoxButton.OK, errors.Count == 0
                     ? MessageBoxImage.Information : MessageBoxImage.Warning);

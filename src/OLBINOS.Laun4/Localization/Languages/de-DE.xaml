@@ -204,4 +204,17 @@
     <sys:String x:Key="LauncherInstancesFolderDescription">Hier befinden sich installierte Minecraft-Versionen und Modpacks.</sys:String>
     <sys:String x:Key="LauncherOpenInstancesFolder">INSTANZORDNER ÖFFNEN</sys:String>
     <sys:String x:Key="LauncherOpenFolderError">Der Ordner konnte nicht geöffnet werden: {0}</sys:String>
+    <sys:String x:Key="LauncherBackupTitle">Einstellungssicherung</sys:String>
+    <sys:String x:Key="LauncherBackupDescription">Die Sicherung enthält Sprache, Java, RAM, JVM-Argumente und gespeicherte Server. Spieldateien und Authentifizierungsdaten werden ausgeschlossen.</sys:String>
+    <sys:String x:Key="LauncherBackupCreate">SICHERUNG ERSTELLEN</sys:String>
+    <sys:String x:Key="LauncherBackupRestore">AUS SICHERUNG WIEDERHERSTELLEN</sys:String>
+    <sys:String x:Key="LauncherBackupReset">EINSTELLUNGEN ZURÜCKSETZEN</sys:String>
+    <sys:String x:Key="LauncherBackupCreateTitle">Einstellungssicherung speichern</sys:String>
+    <sys:String x:Key="LauncherBackupRestoreTitle">Einstellungssicherung auswählen</sys:String>
+    <sys:String x:Key="LauncherBackupCreated">Sicherung erfolgreich erstellt.</sys:String>
+    <sys:String x:Key="LauncherBackupRestored">Einstellungen erfolgreich wiederhergestellt.</sys:String>
+    <sys:String x:Key="LauncherBackupRestoreConfirm">Sprache, Java, RAM und gespeicherte Server werden durch die Sicherungsdaten ersetzt. Fortfahren?</sys:String>
+    <sys:String x:Key="LauncherBackupResetConfirm">Sprache sowie Java-/RAM-Einstellungen werden auf Standardwerte gesetzt und die Serverliste wird geleert. Spielinstanzen und Welten bleiben unberührt. Fortfahren?</sys:String>
+    <sys:String x:Key="LauncherBackupResetDone">Einstellungen wurden auf Standardwerte zurückgesetzt.</sys:String>
+    <sys:String x:Key="LauncherBackupError">Der Einstellungsvorgang ist fehlgeschlagen: {0}</sys:String>
 </ResourceDictionary>

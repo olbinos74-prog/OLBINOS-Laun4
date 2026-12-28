@@ -204,5 +204,18 @@
     <sys:String x:Key="LauncherInstancesFolderDescription">Здесь находятся установленные версии и сборки Minecraft.</sys:String>
     <sys:String x:Key="LauncherOpenInstancesFolder">ОТКРЫТЬ ПАПКУ ИГРОВЫХ ЭКЗЕМПЛЯРОВ</sys:String>
     <sys:String x:Key="LauncherOpenFolderError">Не удалось открыть папку: {0}</sys:String>
+    <sys:String x:Key="LauncherBackupTitle">Резервная копия настроек</sys:String>
+    <sys:String x:Key="LauncherBackupDescription">Копия включает язык, Java, RAM, JVM-аргументы и список серверов. Игровые файлы и данные авторизации не копируются.</sys:String>
+    <sys:String x:Key="LauncherBackupCreate">СОЗДАТЬ РЕЗЕРВНУЮ КОПИЮ</sys:String>
+    <sys:String x:Key="LauncherBackupRestore">ВОССТАНОВИТЬ ИЗ КОПИИ</sys:String>
+    <sys:String x:Key="LauncherBackupReset">СБРОСИТЬ НАСТРОЙКИ</sys:String>
+    <sys:String x:Key="LauncherBackupCreateTitle">Сохранить резервную копию</sys:String>
+    <sys:String x:Key="LauncherBackupRestoreTitle">Выбрать резервную копию</sys:String>
+    <sys:String x:Key="LauncherBackupCreated">Резервная копия успешно создана.</sys:String>
+    <sys:String x:Key="LauncherBackupRestored">Настройки успешно восстановлены.</sys:String>
+    <sys:String x:Key="LauncherBackupRestoreConfirm">Текущие язык, Java, RAM и список серверов будут заменены данными из резервной копии. Продолжить?</sys:String>
+    <sys:String x:Key="LauncherBackupResetConfirm">Язык, настройки Java и RAM будут возвращены к значениям по умолчанию, а список серверов будет очищен. Игровые сборки и миры не затрагиваются. Продолжить?</sys:String>
+    <sys:String x:Key="LauncherBackupResetDone">Настройки сброшены к значениям по умолчанию.</sys:String>
+    <sys:String x:Key="LauncherBackupError">Не удалось выполнить операцию с настройками: {0}</sys:String>
 </ResourceDictionary>
 

@@ -1269,6 +1269,74 @@ namespace OLBINOS.Laun4
             SettingsInstancesPathText.Text = InstancesDirectory;
         }
 
+        private void CreateLauncherBackupButton_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new SaveFileDialog
+            {
+                Title = GetLanguageText("LauncherBackupCreateTitle"),
+                Filter = "OLBINOS backup (*.olbinos-backup.json)|*.olbinos-backup.json|JSON files (*.json)|*.json",
+                FileName = "OLBINOS-settings-backup.olbinos-backup.json",
+                AddExtension = true,
+                DefaultExt = ".olbinos-backup.json"
+            };
+            if (dialog.ShowDialog(this) != true) return;
+            try
+            {
+                LauncherBackupService.CreateBackup(dialog.FileName, _servers);
+                MessageBox.Show(GetLanguageText("LauncherBackupCreated"), GetLanguageText("LauncherSettingsTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(string.Format(GetLanguageText("LauncherBackupError"), ex.Message), GetLanguageText("LauncherSettingsTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async void RestoreLauncherBackupButton_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = GetLanguageText("LauncherBackupRestoreTitle"),
+                Filter = "OLBINOS backup (*.olbinos-backup.json;*.json)|*.olbinos-backup.json;*.json|All files (*.*)|*.*",
+                CheckFileExists = true,
+                Multiselect = false
+            };
+            if (dialog.ShowDialog(this) != true) return;
+            if (MessageBox.Show(GetLanguageText("LauncherBackupRestoreConfirm"), GetLanguageText("LauncherSettingsTitle"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            try
+            {
+                LauncherBackupData backup = LauncherBackupService.RestoreBackup(dialog.FileName, ServersFilePath);
+                _servers.Clear();
+                _servers.AddRange(backup.Servers);
+                if (FindName("LanguageComboBox") is ComboBox languageComboBox)
+                    languageComboBox.SelectedIndex = LanguageService.CurrentLanguage switch { "en-US" => 1, "de-DE" => 2, _ => 0 };
+                await LoadJavaSettingsAsync();
+                UpdateServersPage();
+                MessageBox.Show(GetLanguageText("LauncherBackupRestored"), GetLanguageText("LauncherSettingsTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(string.Format(GetLanguageText("LauncherBackupError"), ex.Message), GetLanguageText("LauncherSettingsTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async void ResetLauncherSettingsButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (MessageBox.Show(GetLanguageText("LauncherBackupResetConfirm"), GetLanguageText("LauncherSettingsTitle"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            try
+            {
+                LauncherBackupService.Reset(ServersFilePath);
+                _servers.Clear();
+                if (FindName("LanguageComboBox") is ComboBox languageComboBox) languageComboBox.SelectedIndex = 0;
+                await LoadJavaSettingsAsync();
+                UpdateServersPage();
+                MessageBox.Show(GetLanguageText("LauncherBackupResetDone"), GetLanguageText("LauncherSettingsTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(string.Format(GetLanguageText("LauncherBackupError"), ex.Message), GetLanguageText("LauncherSettingsTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         private void OpenDataFolderButton_Click(object sender, RoutedEventArgs e)
         {
             OpenLauncherFolder(LauncherDataDirectory);

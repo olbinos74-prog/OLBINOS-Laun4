@@ -2168,16 +2168,13 @@ namespace OLBINOS.Laun4
                 exportMenuItem.Click += ExportInstance_Click;
                 iconMenu.Items.Add(openFolderMenuItem);
                 iconMenu.Items.Add(openGameFolderMenuItem);
-                if (string.Equals(instance.Loader, "NeoForge", StringComparison.OrdinalIgnoreCase))
+                MenuItem changeLoaderMenuItem = new MenuItem
                 {
-                    MenuItem updateLoaderMenuItem = new MenuItem
-                    {
-                        Header = GetUpdateLoaderText("menu"),
-                        Tag = instance.Id
-                    };
-                    updateLoaderMenuItem.Click += UpdateNeoForgeInstance_Click;
-                    iconMenu.Items.Add(updateLoaderMenuItem);
-                }
+                    Header = GetUpdateLoaderText("menu"),
+                    Tag = instance.Id
+                };
+                changeLoaderMenuItem.Click += ChangeInstanceLoader_Click;
+                iconMenu.Items.Add(changeLoaderMenuItem);
                 iconMenu.Items.Add(renameMenuItem);
                 iconMenu.Items.Add(duplicateMenuItem);
                 iconMenu.Items.Add(exportMenuItem);
@@ -2202,18 +2199,26 @@ namespace OLBINOS.Laun4
             }
         }
 
-        private async void UpdateNeoForgeInstance_Click(object sender, RoutedEventArgs e)
+        private async void ChangeInstanceLoader_Click(object sender, RoutedEventArgs e)
         {
             if (_installationRunning ||
                 sender is not FrameworkElement element ||
                 element.Tag is not string instanceId)
                 return;
 
+            if (_activeGameProcesses.Any(process => !process.HasExited))
+            {
+                MessageBox.Show(
+                    GetUpdateLoaderText("game_running"),
+                    GetUpdateLoaderText("title"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
             InstalledMinecraftInstance? instance =
                 _installedInstances.FirstOrDefault(item => item.Id == instanceId);
-
-            if (instance == null ||
-                !string.Equals(instance.Loader, "NeoForge", StringComparison.OrdinalIgnoreCase))
+            if (instance == null)
                 return;
 
             _installationRunning = true;
@@ -2221,25 +2226,30 @@ namespace OLBINOS.Laun4
 
             try
             {
-                List<LoaderOption> availableVersions =
+                List<LoaderOption> availableOptions =
                     await LoaderCompatibilityService.GetOptionsAsync(instance.MinecraftVersion);
 
-                List<LoaderOption> neoForgeVersions = availableVersions
+                List<LoaderOption> loaderOptions = availableOptions
                     .Where(option =>
-                        string.Equals(option.Engine, "NeoForge", StringComparison.OrdinalIgnoreCase) &&
-                        !string.IsNullOrWhiteSpace(option.Version))
-                    .OrderByDescending(option => option.Version, StringComparer.Ordinal)
+                        new[] { "Vanilla", "Forge", "NeoForge", "Fabric", "Quilt" }
+                            .Contains(option.Engine, StringComparer.OrdinalIgnoreCase) &&
+                        (string.Equals(option.Engine, "Vanilla", StringComparison.OrdinalIgnoreCase) ||
+                         !string.IsNullOrWhiteSpace(option.Version)))
                     .ToList();
 
-                if (neoForgeVersions.Count == 0)
+                if (loaderOptions.Count == 0)
                     throw new InvalidOperationException(GetUpdateLoaderText("versions_missing"));
 
-                ComboBox versionSelector = new ComboBox
+                int currentOptionIndex = loaderOptions.FindIndex(option =>
+                    string.Equals(option.Engine, instance.Loader, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(option.Version, instance.LoaderVersion, StringComparison.OrdinalIgnoreCase));
+
+                ComboBox loaderSelector = new ComboBox
                 {
-                    ItemsSource = neoForgeVersions,
+                    ItemsSource = loaderOptions,
                     DisplayMemberPath = nameof(LoaderOption.DisplayName),
-                    SelectedIndex = 0,
-                    MinWidth = 280,
+                    SelectedIndex = currentOptionIndex >= 0 ? currentOptionIndex : 0,
+                    MinWidth = 300,
                     Margin = new Thickness(0, 8, 0, 16)
                 };
 
@@ -2251,6 +2261,10 @@ namespace OLBINOS.Laun4
                     HorizontalAlignment = HorizontalAlignment.Right,
                     IsDefault = true
                 };
+
+                string currentLoaderDisplay = string.IsNullOrWhiteSpace(instance.LoaderVersion)
+                    ? instance.Loader
+                    : instance.Loader + " — " + instance.LoaderVersion;
 
                 Window selectionWindow = new Window
                 {
@@ -2271,11 +2285,11 @@ namespace OLBINOS.Laun4
                             {
                                 Text = string.Format(
                                     GetUpdateLoaderText("current"),
-                                    instance.LoaderVersion),
+                                    currentLoaderDisplay),
                                 TextWrapping = TextWrapping.Wrap,
                                 Margin = new Thickness(0, 0, 0, 8)
                             },
-                            versionSelector,
+                            loaderSelector,
                             confirmButton
                         }
                     }
@@ -2284,25 +2298,28 @@ namespace OLBINOS.Laun4
                 confirmButton.Click += (_, _) => selectionWindow.DialogResult = true;
 
                 if (selectionWindow.ShowDialog() != true ||
-                    versionSelector.SelectedItem is not LoaderOption selectedVersion)
+                    loaderSelector.SelectedItem is not LoaderOption selectedLoader)
                     return;
 
-                if (string.Equals(
-                    selectedVersion.Version,
-                    instance.LoaderVersion,
-                    StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(selectedLoader.Engine, instance.Loader, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(selectedLoader.Version, instance.LoaderVersion, StringComparison.OrdinalIgnoreCase))
                     return;
+
+                string targetLoaderDisplay = string.IsNullOrWhiteSpace(selectedLoader.Version)
+                    ? selectedLoader.Engine
+                    : selectedLoader.Engine + " — " + selectedLoader.Version;
 
                 string confirmation = string.Format(
                     GetUpdateLoaderText("confirm"),
-                    instance.LoaderVersion,
-                    selectedVersion.Version);
+                    currentLoaderDisplay,
+                    targetLoaderDisplay);
 
                 if (MessageBox.Show(
                     confirmation,
                     GetUpdateLoaderText("title"),
                     MessageBoxButton.YesNo,
-                    MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                    MessageBoxImage.Warning,
+                    MessageBoxResult.No) != MessageBoxResult.Yes)
                     return;
 
                 string gameDirectory = string.IsNullOrWhiteSpace(instance.GameDirectory)
@@ -2313,19 +2330,20 @@ namespace OLBINOS.Laun4
                     throw new DirectoryNotFoundException(
                         GetUpdateLoaderText("game_missing"));
 
-                string launchVersion = await LoaderInstallationService.UpdateAsync(
+                string launchVersion = await LoaderInstallationService.ChangeAsync(
                     gameDirectory,
                     instance.MinecraftVersion,
                     instance.Loader,
-                    selectedVersion);
+                    selectedLoader);
 
                 InstanceRepository.SaveLoaderUpdate(
                     instance.Directory,
-                    instance.Loader,
-                    selectedVersion.Version,
+                    selectedLoader.Engine,
+                    selectedLoader.Version,
                     launchVersion);
 
-                instance.LoaderVersion = selectedVersion.Version;
+                instance.Loader = selectedLoader.Engine;
+                instance.LoaderVersion = selectedLoader.Version;
                 instance.LaunchVersion = launchVersion;
                 UpdateInstalledInstanceCards();
                 UpdateInstalledVersionsText();
@@ -2334,7 +2352,7 @@ namespace OLBINOS.Laun4
                 MessageBox.Show(
                     string.Format(
                         GetUpdateLoaderText("success"),
-                        selectedVersion.Version),
+                        targetLoaderDisplay),
                     GetUpdateLoaderText("title"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
@@ -2342,7 +2360,7 @@ namespace OLBINOS.Laun4
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    GetUpdateLoaderText("failed") + "\n\n" + ex.Message,
+                    GetUpdateLoaderText("failed") + "\\n\\n" + ex.Message,
                     GetUpdateLoaderText("title"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
@@ -2363,31 +2381,34 @@ namespace OLBINOS.Laun4
 
             return key switch
             {
-                "menu" => isEnglish ? "Update NeoForge" :
-                    isGerman ? "NeoForge aktualisieren" : "Обновить NeoForge",
-                "title" => isEnglish ? "Update loader" :
-                    isGerman ? "Loader aktualisieren" : "Обновление загрузчика",
-                "current" => isEnglish ? "Installed version: {0}. Select a target version:" :
-                    isGerman ? "Installierte Version: {0}. Zielversion auswählen:" :
-                    "Установленная версия: {0}. Выберите новую версию:",
+                "menu" => isEnglish ? "Change loader" :
+                    isGerman ? "Loader wechseln" : "Сменить загрузчик",
+                "title" => isEnglish ? "Change Minecraft loader" :
+                    isGerman ? "Minecraft-Loader wechseln" : "Смена загрузчика Minecraft",
+                "current" => isEnglish ? "Current loader: {0}. Select the target loader and version:" :
+                    isGerman ? "Aktueller Loader: {0}. Ziel-Loader und Version auswählen:" :
+                    "Текущий загрузчик: {0}. Выберите новый загрузчик и его версию:",
                 "select" => isEnglish ? "Continue" : isGerman ? "Weiter" : "Продолжить",
                 "confirm" => isEnglish
-                    ? "Update NeoForge from {0} to {1}? Your mods, configuration, shader packs and worlds will not be intentionally changed."
+                    ? "Change the loader from {0} to {1}? Existing mods, configuration, shader packs and worlds will not be intentionally deleted. Some mods may no longer be compatible."
                     : isGerman
-                        ? "NeoForge von {0} auf {1} aktualisieren? Mods, Konfiguration, Shaderpacks und Welten werden nicht absichtlich geändert."
-                        : "Обновить NeoForge с {0} до {1}? Моды, настройки, шейдеры и миры намеренно изменяться не будут.",
-                "versions_missing" => isEnglish ? "No NeoForge versions were found for this Minecraft version." :
-                    isGerman ? "Keine NeoForge-Versionen für diese Minecraft-Version gefunden." :
-                    "Не удалось найти версии NeoForge для этой версии Minecraft.",
+                        ? "Loader von {0} zu {1} wechseln? Vorhandene Mods, Konfigurationen, Shaderpacks und Welten werden nicht absichtlich gelöscht. Einige Mods sind möglicherweise nicht mehr kompatibel."
+                        : "Сменить загрузчик с {0} на {1}? Существующие моды, настройки, шейдеры и миры намеренно удаляться не будут. Некоторые моды могут стать несовместимыми.",
+                "versions_missing" => isEnglish ? "No loader options were found for this Minecraft version." :
+                    isGerman ? "Keine Loader-Optionen für diese Minecraft-Version gefunden." :
+                    "Не удалось получить варианты загрузчиков для этой версии Minecraft.",
                 "game_missing" => isEnglish ? "The instance game directory was not found." :
                     isGerman ? "Das Spielverzeichnis der Instanz wurde nicht gefunden." :
                     "Папка игры этой сборки не найдена.",
-                "success" => isEnglish ? "NeoForge was updated to {0}." :
-                    isGerman ? "NeoForge wurde auf {0} aktualisiert." :
-                    "NeoForge обновлён до версии {0}.",
-                "failed" => isEnglish ? "NeoForge update failed." :
-                    isGerman ? "NeoForge-Aktualisierung fehlgeschlagen." :
-                    "Не удалось обновить NeoForge.",
+                "game_running" => isEnglish ? "Close all Minecraft processes before changing the loader." :
+                    isGerman ? "Schließen Sie alle Minecraft-Prozesse, bevor Sie den Loader wechseln." :
+                    "Перед сменой загрузчика закройте все запущенные процессы Minecraft.",
+                "success" => isEnglish ? "The loader was changed to {0}." :
+                    isGerman ? "Der Loader wurde zu {0} geändert." :
+                    "Загрузчик изменён на {0}.",
+                "failed" => isEnglish ? "Changing the Minecraft loader failed." :
+                    isGerman ? "Der Wechsel des Minecraft-Loaders ist fehlgeschlagen." :
+                    "Не удалось сменить загрузчик Minecraft.",
                 _ => key
             };
         }

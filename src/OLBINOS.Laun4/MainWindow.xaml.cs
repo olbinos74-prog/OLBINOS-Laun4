@@ -2168,6 +2168,16 @@ namespace OLBINOS.Laun4
                 exportMenuItem.Click += ExportInstance_Click;
                 iconMenu.Items.Add(openFolderMenuItem);
                 iconMenu.Items.Add(openGameFolderMenuItem);
+                if (string.Equals(instance.Loader, "NeoForge", StringComparison.OrdinalIgnoreCase))
+                {
+                    MenuItem updateLoaderMenuItem = new MenuItem
+                    {
+                        Header = GetUpdateLoaderText("menu"),
+                        Tag = instance.Id
+                    };
+                    updateLoaderMenuItem.Click += UpdateNeoForgeInstance_Click;
+                    iconMenu.Items.Add(updateLoaderMenuItem);
+                }
                 iconMenu.Items.Add(renameMenuItem);
                 iconMenu.Items.Add(duplicateMenuItem);
                 iconMenu.Items.Add(exportMenuItem);
@@ -2190,6 +2200,196 @@ namespace OLBINOS.Laun4
                 card.Child = content;
                 InstalledInstancesCardsPanel.Children.Add(card);
             }
+        }
+
+        private async void UpdateNeoForgeInstance_Click(object sender, RoutedEventArgs e)
+        {
+            if (_installationRunning ||
+                sender is not FrameworkElement element ||
+                element.Tag is not string instanceId)
+                return;
+
+            InstalledMinecraftInstance? instance =
+                _installedInstances.FirstOrDefault(item => item.Id == instanceId);
+
+            if (instance == null ||
+                !string.Equals(instance.Loader, "NeoForge", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            _installationRunning = true;
+            UpdateInstallButtonState();
+
+            try
+            {
+                List<LoaderOption> availableVersions =
+                    await LoaderCompatibilityService.GetOptionsAsync(instance.MinecraftVersion);
+
+                List<LoaderOption> neoForgeVersions = availableVersions
+                    .Where(option =>
+                        string.Equals(option.Engine, "NeoForge", StringComparison.OrdinalIgnoreCase) &&
+                        !string.IsNullOrWhiteSpace(option.Version))
+                    .OrderByDescending(option => option.Version, StringComparer.Ordinal)
+                    .ToList();
+
+                if (neoForgeVersions.Count == 0)
+                    throw new InvalidOperationException(GetUpdateLoaderText("versions_missing"));
+
+                ComboBox versionSelector = new ComboBox
+                {
+                    ItemsSource = neoForgeVersions,
+                    DisplayMemberPath = nameof(LoaderOption.DisplayName),
+                    SelectedIndex = 0,
+                    MinWidth = 280,
+                    Margin = new Thickness(0, 8, 0, 16)
+                };
+
+                Button confirmButton = new Button
+                {
+                    Content = GetUpdateLoaderText("select"),
+                    MinWidth = 110,
+                    Padding = new Thickness(12, 6, 12, 6),
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    IsDefault = true
+                };
+
+                Window selectionWindow = new Window
+                {
+                    Title = GetUpdateLoaderText("title"),
+                    Owner = this,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                    SizeToContent = SizeToContent.WidthAndHeight,
+                    ResizeMode = ResizeMode.NoResize,
+                    Background = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(32, 54, 56)),
+                    Foreground = System.Windows.Media.Brushes.White,
+                    Content = new StackPanel
+                    {
+                        Margin = new Thickness(20),
+                        Children =
+                        {
+                            new TextBlock
+                            {
+                                Text = string.Format(
+                                    GetUpdateLoaderText("current"),
+                                    instance.LoaderVersion),
+                                TextWrapping = TextWrapping.Wrap,
+                                Margin = new Thickness(0, 0, 0, 8)
+                            },
+                            versionSelector,
+                            confirmButton
+                        }
+                    }
+                };
+
+                confirmButton.Click += (_, _) => selectionWindow.DialogResult = true;
+
+                if (selectionWindow.ShowDialog() != true ||
+                    versionSelector.SelectedItem is not LoaderOption selectedVersion)
+                    return;
+
+                if (string.Equals(
+                    selectedVersion.Version,
+                    instance.LoaderVersion,
+                    StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                string confirmation = string.Format(
+                    GetUpdateLoaderText("confirm"),
+                    instance.LoaderVersion,
+                    selectedVersion.Version);
+
+                if (MessageBox.Show(
+                    confirmation,
+                    GetUpdateLoaderText("title"),
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                    return;
+
+                string gameDirectory = string.IsNullOrWhiteSpace(instance.GameDirectory)
+                    ? Path.Combine(instance.Directory, ".minecraft")
+                    : Path.GetFullPath(instance.GameDirectory);
+
+                if (!Directory.Exists(gameDirectory))
+                    throw new DirectoryNotFoundException(
+                        GetUpdateLoaderText("game_missing"));
+
+                string launchVersion = await LoaderInstallationService.UpdateAsync(
+                    gameDirectory,
+                    instance.MinecraftVersion,
+                    instance.Loader,
+                    selectedVersion);
+
+                InstanceRepository.SaveLoaderUpdate(
+                    instance.Directory,
+                    instance.Loader,
+                    selectedVersion.Version,
+                    launchVersion);
+
+                instance.LoaderVersion = selectedVersion.Version;
+                instance.LaunchVersion = launchVersion;
+                UpdateInstalledInstanceCards();
+                UpdateInstalledVersionsText();
+                ShowSelectedInstanceDetails(instance);
+
+                MessageBox.Show(
+                    string.Format(
+                        GetUpdateLoaderText("success"),
+                        selectedVersion.Version),
+                    GetUpdateLoaderText("title"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    GetUpdateLoaderText("failed") + "\n\n" + ex.Message,
+                    GetUpdateLoaderText("title"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+            finally
+            {
+                _installationRunning = false;
+                UpdateInstallButtonState();
+            }
+        }
+
+        private static string GetUpdateLoaderText(string key)
+        {
+            bool isEnglish = LanguageService.CurrentLanguage.StartsWith(
+                "en", StringComparison.OrdinalIgnoreCase);
+            bool isGerman = LanguageService.CurrentLanguage.StartsWith(
+                "de", StringComparison.OrdinalIgnoreCase);
+
+            return key switch
+            {
+                "menu" => isEnglish ? "Update NeoForge" :
+                    isGerman ? "NeoForge aktualisieren" : "Обновить NeoForge",
+                "title" => isEnglish ? "Update loader" :
+                    isGerman ? "Loader aktualisieren" : "Обновление загрузчика",
+                "current" => isEnglish ? "Installed version: {0}. Select a target version:" :
+                    isGerman ? "Installierte Version: {0}. Zielversion auswählen:" :
+                    "Установленная версия: {0}. Выберите новую версию:",
+                "select" => isEnglish ? "Continue" : isGerman ? "Weiter" : "Продолжить",
+                "confirm" => isEnglish
+                    ? "Update NeoForge from {0} to {1}? Your mods, configuration, shader packs and worlds will not be intentionally changed."
+                    : isGerman
+                        ? "NeoForge von {0} auf {1} aktualisieren? Mods, Konfiguration, Shaderpacks und Welten werden nicht absichtlich geändert."
+                        : "Обновить NeoForge с {0} до {1}? Моды, настройки, шейдеры и миры намеренно изменяться не будут.",
+                "versions_missing" => isEnglish ? "No NeoForge versions were found for this Minecraft version." :
+                    isGerman ? "Keine NeoForge-Versionen für diese Minecraft-Version gefunden." :
+                    "Не удалось найти версии NeoForge для этой версии Minecraft.",
+                "game_missing" => isEnglish ? "The instance game directory was not found." :
+                    isGerman ? "Das Spielverzeichnis der Instanz wurde nicht gefunden." :
+                    "Папка игры этой сборки не найдена.",
+                "success" => isEnglish ? "NeoForge was updated to {0}." :
+                    isGerman ? "NeoForge wurde auf {0} aktualisiert." :
+                    "NeoForge обновлён до версии {0}.",
+                "failed" => isEnglish ? "NeoForge update failed." :
+                    isGerman ? "NeoForge-Aktualisierung fehlgeschlagen." :
+                    "Не удалось обновить NeoForge.",
+                _ => key
+            };
         }
 
         private static Image CreateInstanceIcon(InstalledMinecraftInstance instance)

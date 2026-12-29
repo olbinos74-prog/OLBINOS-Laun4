@@ -2841,7 +2841,8 @@ namespace OLBINOS.Laun4
                     modReport = ModPreflightService.Scan(
                         modsDirectory,
                         instance.MinecraftVersion,
-                        instance.Loader);
+                        instance.Loader,
+                        instance.LoaderVersion);
                 }
                 catch (Exception scanException)
                 {

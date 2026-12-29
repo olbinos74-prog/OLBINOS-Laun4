@@ -1132,22 +1132,18 @@ namespace OLBINOS.Laun4
         private void JavaRuntimeListBox_SelectionChanged(
             object sender, SelectionChangedEventArgs e)
         {
-            if (JavaRuntimeListBox.SelectedItem is not JavaRuntimeInfo runtime)
+            // Only react to an actual newly selected runtime. Clearing/rebinding
+            // the list during a scan must not trigger another selection cycle.
+            if (e.AddedItems.Count == 0 ||
+                e.AddedItems[0] is not JavaRuntimeInfo runtime ||
+                !IsLoaded)
                 return;
 
-            var runtimes = JavaRuntimeListBox.ItemsSource is IEnumerable<JavaRuntimeInfo> current
-                ? current.ToList()
-                : new List<JavaRuntimeInfo>();
-            if (!runtimes.Any(item => string.Equals(item.ExecutablePath,
-                    runtime.ExecutablePath, StringComparison.OrdinalIgnoreCase)))
-                runtimes.Add(runtime);
-            JavaRuntimeListBox.ItemsSource = null;
-            JavaRuntimeListBox.ItemsSource = runtimes
-                .OrderByDescending(item => item.Version, StringComparer.OrdinalIgnoreCase)
-                .ToList();
-            JavaRuntimeListBox.SelectedItem = runtimes.FirstOrDefault(item =>
-                string.Equals(item.ExecutablePath, runtime.ExecutablePath,
-                    StringComparison.OrdinalIgnoreCase));
+            JavaPathTextBox.Text = runtime.ExecutablePath;
+            JavaAutoDetectCheckBox.IsChecked = false;
+            JavaPathTextBox.IsEnabled = true;
+            JavaStatusText.Text = string.Format(GetLanguageText("JavaValidatedFormat"),
+                runtime.Version, runtime.ExecutablePath);
         }
 
         private async void RefreshJavaButton_Click(object sender, RoutedEventArgs e)
@@ -1175,11 +1171,20 @@ namespace OLBINOS.Laun4
                 return;
             }
 
-            JavaPathTextBox.Text = runtime.ExecutablePath;
-            JavaAutoDetectCheckBox.IsChecked = false;
-            JavaPathTextBox.IsEnabled = true;
-            JavaStatusText.Text = string.Format(GetLanguageText("JavaValidatedFormat"),
-                runtime.Version, runtime.ExecutablePath);
+            var runtimes = JavaRuntimeListBox.ItemsSource is IEnumerable<JavaRuntimeInfo> current
+                ? current.ToList()
+                : new List<JavaRuntimeInfo>();
+            if (!runtimes.Any(item => string.Equals(item.ExecutablePath,
+                    runtime.ExecutablePath, StringComparison.OrdinalIgnoreCase)))
+                runtimes.Add(runtime);
+
+            JavaRuntimeListBox.ItemsSource = null;
+            JavaRuntimeListBox.ItemsSource = runtimes
+                .OrderByDescending(item => item.Version, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            JavaRuntimeListBox.SelectedItem = runtimes.FirstOrDefault(item =>
+                string.Equals(item.ExecutablePath, runtime.ExecutablePath,
+                    StringComparison.OrdinalIgnoreCase));
         }
 
         private async void SaveJavaSettingsButton_Click(object sender, RoutedEventArgs e)

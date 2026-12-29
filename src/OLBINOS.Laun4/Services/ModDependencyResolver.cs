@@ -13,6 +13,8 @@ namespace OLBINOS.Laun4.Services
         VersionMismatch,
         MissingRecommended,
         ConflictPresent,
+        BreaksPresent,
+        IncompatiblePresent,
         DiscouragedPresent,
         UnknownVersionRequirement
     }
@@ -36,6 +38,13 @@ namespace OLBINOS.Laun4.Services
 
         public int VersionMismatchCount =>
             Findings.Count(item => item.Issue == ModDependencyIssue.VersionMismatch);
+
+        public int BlockingIssueCount =>
+            Findings.Count(item =>
+                item.Issue == ModDependencyIssue.MissingRequired ||
+                item.Issue == ModDependencyIssue.VersionMismatch ||
+                item.Issue == ModDependencyIssue.BreaksPresent ||
+                item.Issue == ModDependencyIssue.IncompatiblePresent);
 
         public int WarningCount =>
             Findings.Count(item =>
@@ -151,14 +160,25 @@ namespace OLBINOS.Laun4.Services
                     }
 
                     // Optional means absence is allowed, not that an installed version is ignored.
-                    EvaluateInstalledVersion(dependency, versions!, findings, false);
+                    EvaluateInstalledVersion(dependency, versions!, findings, null);
                     return;
 
                 case ModDependencyKind.Conflicts:
+                    if (present)
+                        EvaluateInstalledVersion(dependency, versions!, findings,
+                            ModDependencyIssue.ConflictPresent);
+                    return;
+
                 case ModDependencyKind.Breaks:
+                    if (present)
+                        EvaluateInstalledVersion(dependency, versions!, findings,
+                            ModDependencyIssue.BreaksPresent);
+                    return;
+
                 case ModDependencyKind.Incompatible:
                     if (present)
-                        EvaluateInstalledVersion(dependency, versions!, findings, true);
+                        EvaluateInstalledVersion(dependency, versions!, findings,
+                            ModDependencyIssue.IncompatiblePresent);
                     return;
 
                 case ModDependencyKind.Discouraged:
@@ -175,7 +195,7 @@ namespace OLBINOS.Laun4.Services
             ModDependencyMetadata dependency,
             List<string> installedVersions,
             List<ModDependencyFinding> findings,
-            bool isConflict)
+            ModDependencyIssue? presentIssue)
         {
             if (installedVersions.Count != 1)
             {
@@ -190,10 +210,10 @@ namespace OLBINOS.Laun4.Services
 
             if (requirement.Length == 0 || requirement == "*")
             {
-                if (isConflict)
+                if (presentIssue.HasValue)
                 {
-                    AddFinding(findings, dependency, ModDependencyIssue.ConflictPresent,
-                        "Mod '" + dependency.ModId + "' is present and is declared as a conflict.");
+                    AddFinding(findings, dependency, presentIssue.Value,
+                        "Mod '" + dependency.ModId + "' is present and violates a declared mod relationship.");
                 }
                 return;
             }
@@ -204,12 +224,12 @@ namespace OLBINOS.Laun4.Services
                 AddFinding(findings, dependency, ModDependencyIssue.UnknownVersionRequirement,
                     "The version requirement '" + requirement + "' could not be evaluated safely.");
             }
-            else if (isConflict && matches == true)
+            else if (presentIssue.HasValue && matches == true)
             {
-                AddFinding(findings, dependency, ModDependencyIssue.ConflictPresent,
-                    "Installed mod '" + dependency.ModId + "' matches a declared conflict range.");
+                AddFinding(findings, dependency, presentIssue.Value,
+                    "Installed mod '" + dependency.ModId + "' matches the declared incompatible range.");
             }
-            else if (!isConflict && matches == false)
+            else if (!presentIssue.HasValue && matches == false)
             {
                 AddFinding(findings, dependency, ModDependencyIssue.VersionMismatch,
                     "Installed mod '" + dependency.ModId + "' does not satisfy '" + requirement + "'.");

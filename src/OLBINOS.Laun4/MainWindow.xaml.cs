@@ -8,6 +8,7 @@ using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
@@ -28,6 +29,8 @@ namespace OLBINOS.Laun4
     public partial class MainWindow : Window
     {
         private static readonly HttpClient Http = new HttpClient();
+        private readonly List<GameConsoleWindow> _gameConsoleWindows = new();
+        private readonly List<Process> _activeGameProcesses = new();
 
         private const string ManifestUrl =
             "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
@@ -2887,7 +2890,48 @@ namespace OLBINOS.Laun4
                     ServerPort = server?.Port ?? 25565
                 });
 
-                process.Start();
+                // Capture Java output in the launcher instead of opening a separate Windows console.
+                // Closing the log window only hides it; it never terminates Minecraft.
+                process.StartInfo.UseShellExecute = false;
+                process.StartInfo.CreateNoWindow = true;
+                process.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
+                process.StartInfo.RedirectStandardOutput = true;
+                process.StartInfo.RedirectStandardError = true;
+                process.StartInfo.StandardOutputEncoding = Encoding.UTF8;
+                process.StartInfo.StandardErrorEncoding = Encoding.UTF8;
+
+                var gameConsole = new GameConsoleWindow(instance.Name);
+                _gameConsoleWindows.Add(gameConsole);
+                gameConsole.Show();
+
+                process.OutputDataReceived += (_, args) =>
+                {
+                    if (args.Data != null)
+                        gameConsole.AppendOutput(args.Data, false);
+                };
+                process.ErrorDataReceived += (_, args) =>
+                {
+                    if (args.Data != null)
+                        gameConsole.AppendOutput(args.Data, true);
+                };
+                process.EnableRaisingEvents = true;
+                process.Exited += (_, _) =>
+                {
+                    Dispatcher.Invoke(() =>
+                    {
+                        gameConsole.AppendOutput(
+                            $"[OLBINOS] Minecraft завершил работу. Код выхода: {process.ExitCode}",
+                            process.ExitCode != 0);
+                        _activeGameProcesses.Remove(process);
+                    });
+                };
+
+                if (!process.Start())
+                    throw new InvalidOperationException("Не удалось запустить процесс Minecraft.");
+
+                _activeGameProcesses.Add(process);
+                process.BeginOutputReadLine();
+                process.BeginErrorReadLine();
             }
             catch (Exception ex)
             {

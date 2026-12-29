@@ -147,7 +147,7 @@ namespace OLBINOS.Laun4.Services
                 // decompressed during the preflight scan.
                 _ = archive.Entries.Count;
 
-                ModJarMetadata rootMetadata = ReadModMetadata(archive);
+                ModJarMetadata rootMetadata = ResolveManifestVersion(ReadModMetadata(archive), archive);
                 modId = rootMetadata.Mods.FirstOrDefault()?.ModId ?? "";
                 ModCompatibilityResult compatibility =
                     ModCompatibilityService.Check(path, minecraftVersion, instanceLoader);
@@ -284,7 +284,8 @@ namespace OLBINOS.Laun4.Services
                     using ZipArchive nestedArchive =
                         new ZipArchive(nestedBytes, ZipArchiveMode.Read, false);
 
-                    ModJarMetadata nestedMetadata = ReadModMetadata(nestedArchive);
+                    ModJarMetadata nestedMetadata = ResolveManifestVersion(
+                        ReadModMetadata(nestedArchive), nestedArchive);
                     if (nestedMetadata.Mods.Count > 0)
                         destination.Add(nestedMetadata);
 
@@ -319,6 +320,58 @@ namespace OLBINOS.Laun4.Services
 
             return !path.Split('/').Any(segment =>
                 segment.Length == 0 || segment == "." || segment == "..");
+        }
+
+        private static ModJarMetadata ResolveManifestVersion(
+            ModJarMetadata metadata,
+            ZipArchive archive)
+        {
+            if (metadata.Mods.Count == 0)
+                return metadata;
+
+            ZipArchiveEntry? manifestEntry = archive.GetEntry("META-INF/MANIFEST.MF");
+            if (manifestEntry == null)
+                return metadata;
+
+            string implementationVersion = "";
+            using (Stream stream = manifestEntry.Open())
+            using (StreamReader reader = new StreamReader(stream))
+            {
+                string? line;
+                while ((line = reader.ReadLine()) != null)
+                {
+                    if (line.StartsWith("Implementation-Version:", StringComparison.OrdinalIgnoreCase))
+                    {
+                        implementationVersion = line.Substring(
+                            "Implementation-Version:".Length).Trim();
+                        break;
+                    }
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(implementationVersion))
+                return metadata;
+
+            const string jarVersionPlaceholder = "${file.jarVersion}";
+            ModDeclarationMetadata[] declarations = metadata.Mods
+                .Select(declaration => new ModDeclarationMetadata
+                {
+                    ModId = declaration.ModId,
+                    ModVersion = string.Equals(
+                        declaration.ModVersion,
+                        jarVersionPlaceholder,
+                        StringComparison.OrdinalIgnoreCase)
+                            ? implementationVersion
+                            : declaration.ModVersion,
+                    Dependencies = declaration.Dependencies
+                })
+                .ToArray();
+
+            return new ModJarMetadata
+            {
+                Format = metadata.Format,
+                Mods = declarations
+            };
         }
 
         private static ModJarMetadata ReadModMetadata(ZipArchive archive)

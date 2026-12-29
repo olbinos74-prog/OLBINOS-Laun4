@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -46,7 +47,7 @@ namespace OLBINOS.Laun4.Services
 
     /// <summary>
     /// Resolves declared mod relationships against metadata already installed in an instance.
-    /// This class is read-only and deliberately reports unsupported version syntax as unknown.
+    /// Unsupported version syntax is reported as unknown rather than guessed.
     /// </summary>
     public static class ModDependencyResolver
     {
@@ -57,14 +58,14 @@ namespace OLBINOS.Laun4.Services
             if (installedMods == null)
                 throw new ArgumentNullException(nameof(installedMods));
 
+            // Materialize once: callers may pass a one-shot or deferred enumerable.
+            List<ModJarMetadata> jars = installedMods.Where(jar => jar != null).ToList();
+
             Dictionary<string, List<string>> installed = new Dictionary<string, List<string>>(
                 StringComparer.OrdinalIgnoreCase);
 
-            foreach (ModJarMetadata jar in installedMods)
+            foreach (ModJarMetadata jar in jars)
             {
-                if (jar == null)
-                    continue;
-
                 foreach (ModDeclarationMetadata declaration in jar.Mods)
                 {
                     if (declaration == null || string.IsNullOrWhiteSpace(declaration.ModId))
@@ -85,20 +86,15 @@ namespace OLBINOS.Laun4.Services
 
             List<ModDependencyFinding> findings = new List<ModDependencyFinding>();
 
-            foreach (ModJarMetadata jar in installedMods)
+            foreach (ModJarMetadata jar in jars)
             {
-                if (jar == null)
-                    continue;
-
                 foreach (ModDeclarationMetadata declaration in jar.Mods)
                 {
                     if (declaration == null)
                         continue;
 
                     foreach (ModDependencyMetadata dependency in declaration.Dependencies)
-                    {
                         EvaluateDependency(dependency, installed, findings);
-                    }
                 }
             }
 
@@ -135,10 +131,8 @@ namespace OLBINOS.Laun4.Services
                     // Fabric "suggests" is informational metadata, not dependency resolution.
                     return;
 
-                case ModDependencyKind.Optional:
-                    return;
-
                 case ModDependencyKind.Required:
+                case ModDependencyKind.Optional:
                 case ModDependencyKind.Recommended:
                     if (!present)
                     {
@@ -156,6 +150,7 @@ namespace OLBINOS.Laun4.Services
                         return;
                     }
 
+                    // Optional means absence is allowed, not that an installed version is ignored.
                     EvaluateInstalledVersion(dependency, versions!, findings, false);
                     return;
 
@@ -191,8 +186,9 @@ namespace OLBINOS.Laun4.Services
             }
 
             string installedVersion = installedVersions[0];
-            if (string.IsNullOrWhiteSpace(dependency.VersionRequirement) ||
-                dependency.VersionRequirement.Trim() == "*")
+            string requirement = dependency.VersionRequirement?.Trim() ?? "";
+
+            if (requirement.Length == 0 || requirement == "*")
             {
                 if (isConflict)
                 {
@@ -202,12 +198,11 @@ namespace OLBINOS.Laun4.Services
                 return;
             }
 
-            bool? matches = IsVersionCompatible(installedVersion, dependency.VersionRequirement);
+            bool? matches = IsVersionCompatible(installedVersion, requirement);
             if (matches == null)
             {
                 AddFinding(findings, dependency, ModDependencyIssue.UnknownVersionRequirement,
-                    "The version requirement '" + dependency.VersionRequirement +
-                    "' could not be evaluated safely.");
+                    "The version requirement '" + requirement + "' could not be evaluated safely.");
             }
             else if (isConflict && matches == true)
             {
@@ -217,8 +212,7 @@ namespace OLBINOS.Laun4.Services
             else if (!isConflict && matches == false)
             {
                 AddFinding(findings, dependency, ModDependencyIssue.VersionMismatch,
-                    "Installed mod '" + dependency.ModId + "' does not satisfy '" +
-                    dependency.VersionRequirement + "'.");
+                    "Installed mod '" + dependency.ModId + "' does not satisfy '" + requirement + "'.");
             }
         }
 
@@ -230,24 +224,62 @@ namespace OLBINOS.Laun4.Services
 
             string expression = requirement.Trim();
 
-            if (expression.StartsWith("[", StringComparison.Ordinal) ||
-                expression.StartsWith("(", StringComparison.Ordinal))
-                return IsMavenRangeCompatible(installedVersion, expression);
-
+            // Fabric and Quilt metadata may encode alternative accepted ranges as JSON arrays.
             if (expression.StartsWith("[", StringComparison.Ordinal))
-                return IsMavenRangeCompatible(installedVersion, expression);
+            {
+                try
+                {
+                    using JsonDocument document = JsonDocument.Parse(expression);
+                    if (document.RootElement.ValueKind != JsonValueKind.Array)
+                        return IsMavenRangeCompatible(installedVersion, expression);
 
-            if (expression.StartsWith("[", StringComparison.Ordinal) == false &&
-                expression.StartsWith("{", StringComparison.Ordinal))
-                return null;
+                    bool sawAlternative = false;
+                    bool sawUnknown = false;
 
-            if (expression.StartsWith("[", StringComparison.Ordinal) == false &&
+                    foreach (JsonElement alternative in document.RootElement.EnumerateArray())
+                    {
+                        if (alternative.ValueKind != JsonValueKind.String)
+                            return null;
+
+                        sawAlternative = true;
+                        bool? result = IsSingleVersionRequirementCompatible(
+                            installedVersion, alternative.GetString() ?? "");
+
+                        if (result == true)
+                            return true;
+
+                        if (result == null)
+                            sawUnknown = true;
+                    }
+
+                    if (!sawAlternative || sawUnknown)
+                        return null;
+
+                    return false;
+                }
+                catch (JsonException)
+                {
+                    // Not a JSON array: it may be a Maven interval such as [1.0,2.0).
+                    return IsMavenRangeCompatible(installedVersion, expression);
+                }
+            }
+
+            return IsSingleVersionRequirementCompatible(installedVersion, expression);
+        }
+
+        private static bool? IsSingleVersionRequirementCompatible(
+            string installedVersion,
+            string requirement)
+        {
+            string expression = requirement.Trim();
+
+            if (expression.StartsWith("[", StringComparison.Ordinal) ||
                 expression.StartsWith("(", StringComparison.Ordinal))
                 return IsMavenRangeCompatible(installedVersion, expression);
 
             Match comparator = Regex.Match(
                 expression,
-                @"^(>=|>|<=|<|=)\\s*(\\d+(?:\\.\\d+){0,3})$");
+                @"^(>=|>|<=|<|=)\s*(\d+(?:\.\d+){0,3})$");
 
             if (comparator.Success)
             {
@@ -265,12 +297,13 @@ namespace OLBINOS.Laun4.Services
                 };
             }
 
-            if (Regex.IsMatch(expression, @"^\\d+(?:\\.\\d+){0,3}$"))
+            if (Regex.IsMatch(expression, @"^\d+(?:\.\d+){0,3}$"))
             {
                 int? comparison = CompareVersions(installedVersion, expression);
                 return comparison == null ? null : comparison == 0;
             }
 
+            // Fabric/Quilt semantic predicates outside this conservative subset remain unknown.
             return null;
         }
 
@@ -281,8 +314,7 @@ namespace OLBINOS.Laun4.Services
                 (range[^1] != ']' && range[^1] != ')'))
                 return null;
 
-            string inner = range.Substring(1, range.Length - 2);
-            string[] bounds = inner.Split(',');
+            string[] bounds = range.Substring(1, range.Length - 2).Split(',');
 
             if (bounds.Length == 1)
             {
@@ -346,7 +378,7 @@ namespace OLBINOS.Laun4.Services
 
         private static int[]? ParseNumericVersion(string value)
         {
-            if (!Regex.IsMatch(value, @"^\\d+(?:\\.\\d+){0,3}$"))
+            if (!Regex.IsMatch(value, @"^\d+(?:\.\d+){0,3}$"))
                 return null;
 
             string[] parts = value.Split('.');
@@ -354,7 +386,7 @@ namespace OLBINOS.Laun4.Services
 
             for (int i = 0; i < parts.Length; i++)
             {
-                if (!int.TryParse(parts[i], out numbers[i]))
+                if (!int.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out numbers[i]))
                     return null;
             }
 

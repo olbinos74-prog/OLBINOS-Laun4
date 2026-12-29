@@ -20,6 +20,7 @@ namespace OLBINOS.Laun4.Services
 
     public sealed class JavaRuntimeSettings
     {
+        public bool AutoDetectJava { get; set; } = true;
         public string JavaPath { get; set; } = "";
         public int MinimumRamMb { get; set; } = 1024;
         public int MaximumRamMb { get; set; } = 4096;

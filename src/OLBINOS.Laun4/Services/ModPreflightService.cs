@@ -26,6 +26,7 @@ namespace OLBINOS.Laun4.Services
         public ModPreflightIssue Issue { get; internal set; }
         public bool HasDuplicateId { get; internal set; }
         public string Details { get; internal set; } = "";
+        internal ModJarMetadata? DependencyMetadata { get; init; }
     }
 
     public sealed class ModPreflightReport
@@ -41,6 +42,8 @@ namespace OLBINOS.Laun4.Services
             Mods.Count(mod => mod.Issue == ModPreflightIssue.UnknownCompatibility);
         public int DuplicateIdCount =>
             Mods.Count(mod => mod.HasDuplicateId);
+        public ModDependencyReport DependencyReport { get; init; } =
+            new ModDependencyReport();
     }
 
     /// <summary>
@@ -52,7 +55,8 @@ namespace OLBINOS.Laun4.Services
         public static ModPreflightReport Scan(
             string modsDirectory,
             string minecraftVersion,
-            string instanceLoader)
+            string instanceLoader,
+            string loaderVersion = "")
         {
             if (string.IsNullOrWhiteSpace(modsDirectory))
                 throw new ArgumentException("A mods directory is required.", nameof(modsDirectory));
@@ -94,10 +98,35 @@ namespace OLBINOS.Laun4.Services
                 }
             }
 
+            Dictionary<string, string> providedComponents =
+                new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    ["minecraft"] = minecraftVersion ?? ""
+                };
+
+            string loaderComponentId = (instanceLoader ?? "").Trim().ToLowerInvariant() switch
+            {
+                "fabric" => "fabricloader",
+                "quilt" => "quilt_loader",
+                "forge" => "forge",
+                "neoforge" => "neoforge",
+                _ => ""
+            };
+
+            if (!string.IsNullOrWhiteSpace(loaderComponentId))
+                providedComponents[loaderComponentId] = loaderVersion ?? "";
+
+            ModDependencyReport dependencyReport = ModDependencyResolver.Resolve(
+                entries
+                    .Where(entry => entry.DependencyMetadata != null)
+                    .Select(entry => entry.DependencyMetadata!),
+                providedComponents);
+
             return new ModPreflightReport
             {
                 Mods = entries,
-                DisabledModCount = disabledCount
+                DisabledModCount = disabledCount,
+                DependencyReport = dependencyReport
             };
         }
 
@@ -118,7 +147,8 @@ namespace OLBINOS.Laun4.Services
                 // decompressed during the preflight scan.
                 _ = archive.Entries.Count;
 
-                modId = ReadModId(archive);
+                ModJarMetadata dependencyMetadata = ReadModMetadata(archive);
+                modId = dependencyMetadata.Mods.FirstOrDefault()?.ModId ?? "";
                 ModCompatibilityResult compatibility =
                     ModCompatibilityService.Check(path, minecraftVersion, instanceLoader);
 
@@ -145,7 +175,22 @@ namespace OLBINOS.Laun4.Services
                     ModId = modId,
                     Compatibility = compatibility.Status,
                     Issue = issue,
-                    Details = details
+                    Details = details,
+                    DependencyMetadata = dependencyMetadata.Mods.Count > 0
+                        ? dependencyMetadata
+                        : null
+                };
+            }
+            catch (NotSupportedException ex)
+            {
+                return new ModPreflightEntry
+                {
+                    FilePath = path,
+                    DisplayName = displayName,
+                    ModId = modId,
+                    Compatibility = ModCompatibilityStatus.Unknown,
+                    Issue = ModPreflightIssue.UnknownCompatibility,
+                    Details = "Dependency metadata uses an unsupported structure: " + ex.Message
                 };
             }
             catch (FormatException ex)
@@ -179,36 +224,31 @@ namespace OLBINOS.Laun4.Services
             }
         }
 
-        private static string ReadModId(ZipArchive archive)
+        private static ModJarMetadata ReadModMetadata(ZipArchive archive)
         {
             ZipArchiveEntry? fabric = archive.GetEntry("fabric.mod.json");
             if (fabric != null)
             {
                 using JsonDocument document = JsonDocument.Parse(ReadEntry(fabric));
-                return GetJsonString(document.RootElement, "id");
+                return ModDependencyMetadataReader.ReadFabric(document.RootElement);
             }
 
             ZipArchiveEntry? quilt = archive.GetEntry("quilt.mod.json");
             if (quilt != null)
             {
                 using JsonDocument document = JsonDocument.Parse(ReadEntry(quilt));
-                if (document.RootElement.TryGetProperty("quilt_loader", out JsonElement loader))
-                    return GetJsonString(loader, "id");
-                return "";
+                return ModDependencyMetadataReader.ReadQuilt(document.RootElement);
             }
 
             ZipArchiveEntry? neoForge = archive.GetEntry("META-INF/neoforge.mods.toml");
+            if (neoForge != null)
+                return ForgeModDependencyMetadataReader.ReadNeoForge(ReadEntry(neoForge));
+
             ZipArchiveEntry? forge = archive.GetEntry("META-INF/mods.toml");
-            ZipArchiveEntry? toml = neoForge ?? forge;
-            if (toml == null)
-                return "";
+            if (forge != null)
+                return ForgeModDependencyMetadataReader.ReadForge(ReadEntry(forge));
 
-            string text = ReadEntry(toml);
-            Match match = Regex.Match(
-                text,
-                @"(?m)^\s*modId\s*=\s*[""']([^""']+)[""']");
-
-            return match.Success ? match.Groups[1].Value.Trim() : "";
+            return new ModJarMetadata();
         }
 
         private static string ReadEntry(ZipArchiveEntry entry)

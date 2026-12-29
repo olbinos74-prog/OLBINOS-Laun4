@@ -105,16 +105,10 @@ namespace OLBINOS.Laun4.Services
             {
                 using ZipArchive archive = ZipFile.OpenRead(path);
 
-                // Reading the central directory and every entry stream detects common
-                // truncation and CRC errors without extracting or changing the archive.
-                foreach (ZipArchiveEntry entry in archive.Entries)
-                {
-                    using Stream stream = entry.Open();
-                    byte[] buffer = new byte[81920];
-                    while (stream.Read(buffer, 0, buffer.Length) > 0)
-                    {
-                    }
-                }
+                // Opening the archive validates its directory structure. Only small
+                // metadata entries are read below; game assets and class files are not
+                // decompressed during the preflight scan.
+                _ = archive.Entries.Count;
 
                 modId = ReadModId(archive);
                 ModCompatibilityResult compatibility =

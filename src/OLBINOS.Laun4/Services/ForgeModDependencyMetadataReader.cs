@@ -109,8 +109,8 @@ namespace OLBINOS.Laun4.Services
                 dependency,
                 "versionRange",
                 format == ModMetadataFormat.NeoForge ? "*" : "");
-            string side = GetOptionalString(dependency, "side");
-            string ordering = GetOptionalString(dependency, "ordering");
+            string side = GetOptionalString(dependency, "side", "BOTH");
+            string ordering = GetOptionalString(dependency, "ordering", "NONE");
             string reason = GetOptionalString(dependency, "reason");
 
             ModDependencyKind kind;

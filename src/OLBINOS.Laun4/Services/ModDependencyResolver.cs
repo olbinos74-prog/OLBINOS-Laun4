@@ -415,6 +415,18 @@ namespace OLBINOS.Laun4.Services
 
         private static int[]? ParseNumericVersion(string value)
         {
+            // NeoForge mod versions commonly append the Minecraft target as build
+            // metadata, for example 1.0.82+mc1.21.1. SemVer build metadata does
+            // not change the precedence of the numeric version before '+'.
+            int buildMetadataSeparator = value.IndexOf('+');
+            if (buildMetadataSeparator >= 0)
+            {
+                if (buildMetadataSeparator == value.Length - 1)
+                    return null;
+
+                value = value.Substring(0, buildMetadataSeparator);
+            }
+
             if (!Regex.IsMatch(value, @"^\d+(?:\.\d+){0,3}$"))
                 return null;
 

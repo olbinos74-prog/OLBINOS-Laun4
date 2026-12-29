@@ -4,7 +4,6 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 
 namespace OLBINOS.Laun4.Services
 {
@@ -26,7 +25,8 @@ namespace OLBINOS.Laun4.Services
         public ModPreflightIssue Issue { get; internal set; }
         public bool HasDuplicateId { get; internal set; }
         public string Details { get; internal set; } = "";
-        internal ModJarMetadata? DependencyMetadata { get; init; }
+        internal IReadOnlyList<ModJarMetadata> DependencyMetadata { get; init; } =
+            Array.Empty<ModJarMetadata>();
     }
 
     public sealed class ModPreflightReport
@@ -52,6 +52,10 @@ namespace OLBINOS.Laun4.Services
     /// </summary>
     public static class ModPreflightService
     {
+        private const long MaximumEmbeddedJarSize = 64L * 1024 * 1024;
+        private const int MaximumJarInJarDepth = 8;
+        private const string JarInJarMetadataPath = "META-INF/jarjar/metadata.json";
+
         public static ModPreflightReport Scan(
             string modsDirectory,
             string minecraftVersion,
@@ -62,9 +66,7 @@ namespace OLBINOS.Laun4.Services
                 throw new ArgumentException("A mods directory is required.", nameof(modsDirectory));
 
             if (!Directory.Exists(modsDirectory))
-            {
                 return new ModPreflightReport();
-            }
 
             string[] files = Directory.GetFiles(modsDirectory, "*", SearchOption.TopDirectoryOnly);
             string[] enabledFiles = files
@@ -117,9 +119,7 @@ namespace OLBINOS.Laun4.Services
                 providedComponents[loaderComponentId] = loaderVersion ?? "";
 
             ModDependencyReport dependencyReport = ModDependencyResolver.Resolve(
-                entries
-                    .Where(entry => entry.DependencyMetadata != null)
-                    .Select(entry => entry.DependencyMetadata!),
+                entries.SelectMany(entry => entry.DependencyMetadata),
                 providedComponents);
 
             return new ModPreflightReport
@@ -147,8 +147,8 @@ namespace OLBINOS.Laun4.Services
                 // decompressed during the preflight scan.
                 _ = archive.Entries.Count;
 
-                ModJarMetadata dependencyMetadata = ReadModMetadata(archive);
-                modId = dependencyMetadata.Mods.FirstOrDefault()?.ModId ?? "";
+                ModJarMetadata rootMetadata = ReadModMetadata(archive);
+                modId = rootMetadata.Mods.FirstOrDefault()?.ModId ?? "";
                 ModCompatibilityResult compatibility =
                     ModCompatibilityService.Check(path, minecraftVersion, instanceLoader);
 
@@ -168,6 +168,19 @@ namespace OLBINOS.Laun4.Services
                     _ => "Metadata checks passed."
                 };
 
+                List<ModJarMetadata> dependencyMetadata = new List<ModJarMetadata>();
+                if (rootMetadata.Mods.Count > 0)
+                    dependencyMetadata.Add(rootMetadata);
+
+                // NeoForge/Forge can load additional mods from JARs embedded in a
+                // parent archive. Include those declarations in dependency resolution
+                // without counting them as separate files in the mods directory.
+                ReadEmbeddedModMetadata(
+                    archive,
+                    dependencyMetadata,
+                    new HashSet<string>(StringComparer.Ordinal),
+                    0);
+
                 return new ModPreflightEntry
                 {
                     FilePath = path,
@@ -176,9 +189,7 @@ namespace OLBINOS.Laun4.Services
                     Compatibility = compatibility.Status,
                     Issue = issue,
                     Details = details,
-                    DependencyMetadata = dependencyMetadata.Mods.Count > 0
-                        ? dependencyMetadata
-                        : null
+                    DependencyMetadata = dependencyMetadata
                 };
             }
             catch (NotSupportedException ex)
@@ -224,6 +235,92 @@ namespace OLBINOS.Laun4.Services
             }
         }
 
+        private static void ReadEmbeddedModMetadata(
+            ZipArchive archive,
+            List<ModJarMetadata> destination,
+            HashSet<string> visitedPaths,
+            int depth)
+        {
+            if (depth >= MaximumJarInJarDepth)
+                return;
+
+            ZipArchiveEntry? metadataEntry = archive.GetEntry(JarInJarMetadataPath);
+            if (metadataEntry == null)
+                return;
+
+            using JsonDocument document = JsonDocument.Parse(ReadEntry(metadataEntry));
+            if (document.RootElement.ValueKind != JsonValueKind.Object ||
+                !document.RootElement.TryGetProperty("jars", out JsonElement jars) ||
+                jars.ValueKind != JsonValueKind.Array)
+            {
+                throw new FormatException("Jar-in-Jar metadata must contain a 'jars' array.");
+            }
+
+            foreach (JsonElement jar in jars.EnumerateArray())
+            {
+                if (jar.ValueKind != JsonValueKind.Object ||
+                    !jar.TryGetProperty("path", out JsonElement pathElement) ||
+                    pathElement.ValueKind != JsonValueKind.String)
+                    continue;
+
+                string nestedPath = pathElement.GetString() ?? "";
+                if (!IsSafeArchivePath(nestedPath) || !visitedPaths.Add(nestedPath))
+                    continue;
+
+                ZipArchiveEntry? nestedEntry = archive.GetEntry(nestedPath);
+                if (nestedEntry == null ||
+                    nestedEntry.Length <= 0 ||
+                    nestedEntry.Length > MaximumEmbeddedJarSize)
+                    continue;
+
+                try
+                {
+                    using Stream nestedStream = nestedEntry.Open();
+                    using MemoryStream nestedBytes =
+                        new MemoryStream(checked((int)nestedEntry.Length));
+                    nestedStream.CopyTo(nestedBytes);
+                    nestedBytes.Position = 0;
+
+                    using ZipArchive nestedArchive =
+                        new ZipArchive(nestedBytes, ZipArchiveMode.Read, false);
+
+                    ModJarMetadata nestedMetadata = ReadModMetadata(nestedArchive);
+                    if (nestedMetadata.Mods.Count > 0)
+                        destination.Add(nestedMetadata);
+
+                    ReadEmbeddedModMetadata(
+                        nestedArchive,
+                        destination,
+                        visitedPaths,
+                        depth + 1);
+                }
+                catch (Exception ex) when (
+                    ex is IOException ||
+                    ex is InvalidDataException ||
+                    ex is UnauthorizedAccessException ||
+                    ex is JsonException ||
+                    ex is FormatException ||
+                    ex is NotSupportedException ||
+                    ex is OverflowException)
+                {
+                    // A malformed optional embedded archive must not make its parent
+                    // JAR appear corrupt or prevent the rest of the scan from running.
+                }
+            }
+        }
+
+        private static bool IsSafeArchivePath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) ||
+                path.StartsWith("/", StringComparison.Ordinal) ||
+                path.Contains('\\') ||
+                path.Contains(':'))
+                return false;
+
+            return !path.Split('/').Any(segment =>
+                segment.Length == 0 || segment == "." || segment == "..");
+        }
+
         private static ModJarMetadata ReadModMetadata(ZipArchive archive)
         {
             ZipArchiveEntry? fabric = archive.GetEntry("fabric.mod.json");
@@ -259,15 +356,6 @@ namespace OLBINOS.Laun4.Services
             using Stream stream = entry.Open();
             using StreamReader reader = new StreamReader(stream);
             return reader.ReadToEnd();
-        }
-
-        private static string GetJsonString(JsonElement element, string property)
-        {
-            return element.ValueKind == JsonValueKind.Object &&
-                element.TryGetProperty(property, out JsonElement value) &&
-                value.ValueKind == JsonValueKind.String
-                    ? value.GetString() ?? ""
-                    : "";
         }
     }
 }

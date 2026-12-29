@@ -1155,7 +1155,7 @@ namespace OLBINOS.Laun4
                 runtime.Version, runtime.ExecutablePath);
         }
 
-        private void SaveJavaSettingsButton_Click(object sender, RoutedEventArgs e)
+        private async void SaveJavaSettingsButton_Click(object sender, RoutedEventArgs e)
         {
             if (!int.TryParse(JavaMinimumRamTextBox.Text, out int minimumRam) ||
                 !int.TryParse(JavaMaximumRamTextBox.Text, out int maximumRam) ||

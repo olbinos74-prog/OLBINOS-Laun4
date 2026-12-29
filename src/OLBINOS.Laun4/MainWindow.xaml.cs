@@ -2360,7 +2360,7 @@ namespace OLBINOS.Laun4
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    GetUpdateLoaderText("failed") + "\\n\\n" + ex.Message,
+                    GetUpdateLoaderText("failed") + "\n\n" + ex.Message,
                     GetUpdateLoaderText("title"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
@@ -2400,6 +2400,9 @@ namespace OLBINOS.Laun4
                 "game_missing" => isEnglish ? "The instance game directory was not found." :
                     isGerman ? "Das Spielverzeichnis der Instanz wurde nicht gefunden." :
                     "Папка игры этой сборки не найдена.",
+                "busy" => isEnglish ? "Wait until the current installation or loader change is complete before launching Minecraft." :
+                    isGerman ? "Warten Sie, bis die aktuelle Installation oder der Loaderwechsel abgeschlossen ist, bevor Sie Minecraft starten." :
+                    "Дождитесь завершения текущей установки или смены загрузчика перед запуском Minecraft.",
                 "game_running" => isEnglish ? "Close all Minecraft processes before changing the loader." :
                     isGerman ? "Schließen Sie alle Minecraft-Prozesse, bevor Sie den Loader wechseln." :
                     "Перед сменой загрузчика закройте все запущенные процессы Minecraft.",
@@ -3033,6 +3036,16 @@ namespace OLBINOS.Laun4
 
         private async Task LaunchInstanceAsync(InstalledMinecraftInstance instance, MinecraftServer? server = null)
         {
+            if (_installationRunning)
+            {
+                MessageBox.Show(
+                    GetUpdateLoaderText("busy"),
+                    GetUpdateLoaderText("title"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
             GameConsoleWindow? gameConsole = null;
             try
             {

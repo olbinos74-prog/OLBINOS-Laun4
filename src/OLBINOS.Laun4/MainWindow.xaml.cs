@@ -1075,6 +1075,9 @@ namespace OLBINOS.Laun4
         private async Task LoadJavaSettingsAsync()
         {
             _javaSettings = JavaRuntimeService.Load();
+            JavaAutoDetectCheckBox.IsChecked = _javaSettings.AutoDetectJava;
+            JavaPathTextBox.Text = _javaSettings.JavaPath;
+            JavaPathTextBox.IsEnabled = !_javaSettings.AutoDetectJava;
             JavaMinimumRamTextBox.Text = _javaSettings.MinimumRamMb.ToString();
             JavaMaximumRamTextBox.Text = _javaSettings.MaximumRamMb.ToString();
             JavaJvmArgumentsTextBox.Text = _javaSettings.ExtraJvmArguments;
@@ -1098,15 +1101,11 @@ namespace OLBINOS.Laun4
                         runtimes.Insert(0, saved);
                 }
 
-                JavaRuntimeComboBox.ItemsSource = runtimes;
-                JavaRuntimeComboBox.SelectedItem = runtimes.FirstOrDefault(item =>
-                    string.Equals(item.ExecutablePath, _javaSettings.JavaPath,
-                        StringComparison.OrdinalIgnoreCase))
-                    ?? runtimes.FirstOrDefault();
-
                 JavaStatusText.Text = runtimes.Count == 0
                     ? GetLanguageText("JavaNotFound")
                     : string.Format(GetLanguageText("JavaFoundFormat"), runtimes.Count);
+                if (_javaSettings.AutoDetectJava && runtimes.Count > 0)
+                    JavaStatusText.Text += " — " + runtimes[0].DisplayName;
             }
             catch (Exception ex)
             {
@@ -1116,6 +1115,12 @@ namespace OLBINOS.Laun4
             {
                 RefreshJavaButton.IsEnabled = true;
             }
+        }
+
+        private void JavaAutoDetectCheckBox_Changed(object sender, RoutedEventArgs e)
+        {
+            if (JavaPathTextBox != null && JavaAutoDetectCheckBox != null)
+                JavaPathTextBox.IsEnabled = JavaAutoDetectCheckBox.IsChecked != true;
         }
 
         private async void RefreshJavaButton_Click(object sender, RoutedEventArgs e)
@@ -1143,15 +1148,9 @@ namespace OLBINOS.Laun4
                 return;
             }
 
-            var runtimes = (JavaRuntimeComboBox.ItemsSource as IEnumerable<JavaRuntimeInfo>
-                ?? Enumerable.Empty<JavaRuntimeInfo>()).ToList();
-            if (!runtimes.Any(item => string.Equals(item.ExecutablePath,
-                    runtime.ExecutablePath, StringComparison.OrdinalIgnoreCase)))
-                runtimes.Insert(0, runtime);
-            JavaRuntimeComboBox.ItemsSource = runtimes;
-            JavaRuntimeComboBox.SelectedItem = runtimes.First(item =>
-                string.Equals(item.ExecutablePath, runtime.ExecutablePath,
-                    StringComparison.OrdinalIgnoreCase));
+            JavaPathTextBox.Text = runtime.ExecutablePath;
+            JavaAutoDetectCheckBox.IsChecked = false;
+            JavaPathTextBox.IsEnabled = true;
             JavaStatusText.Text = string.Format(GetLanguageText("JavaValidatedFormat"),
                 runtime.Version, runtime.ExecutablePath);
         }
@@ -1178,8 +1177,24 @@ namespace OLBINOS.Laun4
                 return;
             }
 
-            if (JavaRuntimeComboBox.SelectedItem is JavaRuntimeInfo selectedRuntime &&
-                !selectedRuntime.Is64Bit && maximumRam > 1024)
+            JavaRuntimeInfo? selectedRuntime = null;
+            bool autoDetectJava = JavaAutoDetectCheckBox.IsChecked == true;
+            string javaPath = autoDetectJava ? "" : JavaPathTextBox.Text.Trim();
+            if (!autoDetectJava)
+            {
+                selectedRuntime = await JavaRuntimeService.ValidateAsync(javaPath);
+                if (selectedRuntime == null)
+                {
+                    JavaStatusText.Text = GetLanguageText("JavaInvalid");
+                    MessageBox.Show(GetLanguageText("JavaInvalid"),
+                        GetLanguageText("JavaRamPageTitle"), MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return;
+                }
+                javaPath = selectedRuntime.ExecutablePath;
+            }
+
+            if (selectedRuntime != null && !selectedRuntime.Is64Bit && maximumRam > 1024)
             {
                 MessageBox.Show(GetLanguageText("Java32BitRamLimit"),
                     GetLanguageText("JavaRamPageTitle"), MessageBoxButton.OK,
@@ -1203,7 +1218,8 @@ namespace OLBINOS.Laun4
 
             _javaSettings = new JavaRuntimeSettings
             {
-                JavaPath = (JavaRuntimeComboBox.SelectedItem as JavaRuntimeInfo)?.ExecutablePath ?? "",
+                AutoDetectJava = autoDetectJava,
+                JavaPath = javaPath,
                 MinimumRamMb = minimumRam,
                 MaximumRamMb = maximumRam,
                 ExtraJvmArguments = extraArguments

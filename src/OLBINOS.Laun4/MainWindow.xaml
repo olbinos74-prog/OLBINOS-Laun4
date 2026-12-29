@@ -776,9 +776,20 @@
                             <TextBlock Text="{DynamicResource JavaRuntimeHeading}"
                                        Foreground="#A5E8D4" FontSize="16"
                                        FontWeight="Bold" Margin="0,0,0,10"/>
-                            <ComboBox x:Name="JavaRuntimeComboBox"
-                                      Height="44" DisplayMemberPath="DisplayName"
-                                      IsEditable="False" Margin="0,0,0,10"/>
+                            <CheckBox x:Name="JavaAutoDetectCheckBox"
+                                      Content="Автоматически определять Java"
+                                      IsChecked="True"
+                                      Checked="JavaAutoDetectCheckBox_Changed"
+                                      Unchecked="JavaAutoDetectCheckBox_Changed"
+                                      Foreground="White" FontSize="13"
+                                      Margin="0,0,0,10"/>
+                            <TextBox x:Name="JavaPathTextBox"
+                                     Height="42" IsEnabled="False"
+                                     ToolTip="Путь к javaw.exe или java.exe"
+                                     Background="#294648" Foreground="#FFA64D"
+                                     BorderBrush="#42CDB5" Padding="10,8"
+                                     Margin="0,0,0,10"
+                                     VerticalContentAlignment="Center"/>
                             <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>

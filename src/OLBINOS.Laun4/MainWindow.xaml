@@ -777,7 +777,7 @@
                                        Foreground="#A5E8D4" FontSize="16"
                                        FontWeight="Bold" Margin="0,0,0,10"/>
                             <CheckBox x:Name="JavaAutoDetectCheckBox"
-                                      Content="Автоматически определять Java"
+                                      Content="{DynamicResource JavaAutoDetect}"
                                       IsChecked="True"
                                       Checked="JavaAutoDetectCheckBox_Changed"
                                       Unchecked="JavaAutoDetectCheckBox_Changed"

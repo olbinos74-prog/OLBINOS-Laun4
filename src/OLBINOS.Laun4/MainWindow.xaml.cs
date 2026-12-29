@@ -2831,6 +2831,43 @@ namespace OLBINOS.Laun4
                     ? instance.MinecraftVersion
                     : instance.LaunchVersion;
 
+                // Run a read-only mod check before authentication or game installation.
+                // The user can cancel here without changing the instance.
+                ModPreflightReport modReport;
+                try
+                {
+                    string modsDirectory = Path.Combine(gameDirectory, "mods");
+                    modReport = ModPreflightService.Scan(
+                        modsDirectory,
+                        instance.MinecraftVersion,
+                        instance.Loader);
+                }
+                catch (Exception scanException)
+                {
+                    MessageBoxResult scanDecision = MessageBox.Show(
+                        "Не удалось выполнить проверку модов.\n\n" +
+                        scanException.Message +
+                        "\n\nПродолжить запуск без проверки?",
+                        GetLanguageText("LaunchModeTitle"),
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning);
+
+                    if (scanDecision != MessageBoxResult.Yes)
+                        return;
+
+                    modReport = new ModPreflightReport();
+                }
+
+                ModPreflightDialog preflightDialog = new ModPreflightDialog(
+                    modReport,
+                    instance.Name)
+                {
+                    Owner = this
+                };
+
+                if (preflightDialog.ShowDialog() != true)
+                    return;
+
                 string mode = ShowLaunchModeDialog();
                 if (string.IsNullOrEmpty(mode))
                     return;

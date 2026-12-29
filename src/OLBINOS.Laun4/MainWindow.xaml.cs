@@ -1101,6 +1101,10 @@ namespace OLBINOS.Laun4
                         runtimes.Insert(0, saved);
                 }
 
+                JavaRuntimeListBox.ItemsSource = null;
+                JavaRuntimeListBox.ItemsSource = runtimes;
+                JavaRuntimeListBox.SelectedItem = null;
+
                 JavaStatusText.Text = runtimes.Count == 0
                     ? GetLanguageText("JavaNotFound")
                     : string.Format(GetLanguageText("JavaFoundFormat"), runtimes.Count);
@@ -1109,6 +1113,7 @@ namespace OLBINOS.Laun4
             }
             catch (Exception ex)
             {
+                JavaRuntimeListBox.ItemsSource = null;
                 JavaStatusText.Text = GetLanguageText("JavaScanError") + " " + ex.Message;
             }
             finally
@@ -1119,8 +1124,30 @@ namespace OLBINOS.Laun4
 
         private void JavaAutoDetectCheckBox_Changed(object sender, RoutedEventArgs e)
         {
-            if (JavaPathTextBox != null && JavaAutoDetectCheckBox != null)
-                JavaPathTextBox.IsEnabled = JavaAutoDetectCheckBox.IsChecked != true;
+            // Keep the entire settings panel interactive in both modes.
+            if (JavaPathTextBox != null)
+                JavaPathTextBox.IsEnabled = true;
+        }
+
+        private void JavaRuntimeListBox_SelectionChanged(
+            object sender, SelectionChangedEventArgs e)
+        {
+            if (JavaRuntimeListBox.SelectedItem is not JavaRuntimeInfo runtime)
+                return;
+
+            var runtimes = JavaRuntimeListBox.ItemsSource is IEnumerable<JavaRuntimeInfo> current
+                ? current.ToList()
+                : new List<JavaRuntimeInfo>();
+            if (!runtimes.Any(item => string.Equals(item.ExecutablePath,
+                    runtime.ExecutablePath, StringComparison.OrdinalIgnoreCase)))
+                runtimes.Add(runtime);
+            JavaRuntimeListBox.ItemsSource = null;
+            JavaRuntimeListBox.ItemsSource = runtimes
+                .OrderByDescending(item => item.Version, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            JavaRuntimeListBox.SelectedItem = runtimes.FirstOrDefault(item =>
+                string.Equals(item.ExecutablePath, runtime.ExecutablePath,
+                    StringComparison.OrdinalIgnoreCase));
         }
 
         private async void RefreshJavaButton_Click(object sender, RoutedEventArgs e)

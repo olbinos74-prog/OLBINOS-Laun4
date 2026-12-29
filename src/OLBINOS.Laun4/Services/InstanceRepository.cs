@@ -152,9 +152,10 @@ namespace OLBINOS.Laun4.Services
                 throw new ArgumentException(
                     "Loader is required.", nameof(loader));
 
-            if (string.IsNullOrWhiteSpace(loaderVersion))
+            if (!string.Equals(loader, "Vanilla", StringComparison.OrdinalIgnoreCase) &&
+                string.IsNullOrWhiteSpace(loaderVersion))
                 throw new ArgumentException(
-                    "Loader version is required.", nameof(loaderVersion));
+                    "Loader version is required for non-Vanilla loaders.", nameof(loaderVersion));
 
             if (string.IsNullOrWhiteSpace(launchVersion))
                 throw new ArgumentException(

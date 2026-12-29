@@ -24,6 +24,7 @@ namespace OLBINOS.Laun4.Services
         public string ModId { get; init; } = "";
         public ModCompatibilityStatus Compatibility { get; init; }
         public ModPreflightIssue Issue { get; internal set; }
+        public bool HasDuplicateId { get; internal set; }
         public string Details { get; internal set; } = "";
     }
 
@@ -39,7 +40,7 @@ namespace OLBINOS.Laun4.Services
         public int UnknownCount =>
             Mods.Count(mod => mod.Issue == ModPreflightIssue.UnknownCompatibility);
         public int DuplicateIdCount =>
-            Mods.Count(mod => mod.Issue == ModPreflightIssue.DuplicateId);
+            Mods.Count(mod => mod.HasDuplicateId);
     }
 
     /// <summary>
@@ -81,8 +82,15 @@ namespace OLBINOS.Laun4.Services
             {
                 foreach (ModPreflightEntry mod in duplicateGroup)
                 {
-                    mod.Issue = ModPreflightIssue.DuplicateId;
-                    mod.Details = "Duplicate mod ID: " + duplicateGroup.Key;
+                    mod.HasDuplicateId = true;
+                    string duplicateDetails = "Duplicate mod ID: " + duplicateGroup.Key;
+
+                    if (mod.Issue == ModPreflightIssue.None)
+                        mod.Issue = ModPreflightIssue.DuplicateId;
+
+                    mod.Details = string.IsNullOrWhiteSpace(mod.Details)
+                        ? duplicateDetails
+                        : mod.Details + " " + duplicateDetails;
                 }
             }
 
@@ -138,6 +146,19 @@ namespace OLBINOS.Laun4.Services
                     Compatibility = compatibility.Status,
                     Issue = issue,
                     Details = details
+                };
+            }
+            catch (FormatException ex)
+            {
+                // Unsupported version syntax is not proof of a broken JAR.
+                return new ModPreflightEntry
+                {
+                    FilePath = path,
+                    DisplayName = displayName,
+                    ModId = modId,
+                    Compatibility = ModCompatibilityStatus.Unknown,
+                    Issue = ModPreflightIssue.UnknownCompatibility,
+                    Details = "Compatibility metadata uses an unsupported version format: " + ex.Message
                 };
             }
             catch (Exception ex) when (

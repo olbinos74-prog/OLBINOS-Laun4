@@ -238,8 +238,10 @@ namespace OLBINOS.Laun4.Services
 
                     foreach (JsonElement alternative in document.RootElement.EnumerateArray())
                     {
+                        // Numeric JSON arrays are not Fabric/Quilt alternatives; keep Maven ranges
+                        // such as [1.0,2.0] on the Maven parser path.
                         if (alternative.ValueKind != JsonValueKind.String)
-                            return null;
+                            return IsMavenRangeCompatible(installedVersion, expression);
 
                         sawAlternative = true;
                         bool? result = IsSingleVersionRequirementCompatible(

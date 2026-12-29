@@ -53,6 +53,40 @@ namespace OLBINOS.Laun4.Services
             return await InstallAsync(gameDirectory, minecraftVersion, targetLoader);
         }
 
+        public static async Task<string> ChangeAsync(
+            string gameDirectory,
+            string minecraftVersion,
+            string currentLoader,
+            LoaderOption targetLoader)
+        {
+            if (string.IsNullOrWhiteSpace(gameDirectory))
+                throw new ArgumentException("Game directory is required.", nameof(gameDirectory));
+
+            if (string.IsNullOrWhiteSpace(minecraftVersion))
+                throw new ArgumentException("Minecraft version is required.", nameof(minecraftVersion));
+
+            if (string.IsNullOrWhiteSpace(currentLoader))
+                throw new ArgumentException("Current loader is required.", nameof(currentLoader));
+
+            if (targetLoader == null)
+                throw new ArgumentNullException(nameof(targetLoader));
+
+            string[] supportedEngines = { "Vanilla", "Forge", "NeoForge", "Fabric", "Quilt" };
+            if (!supportedEngines.Contains(targetLoader.Engine, StringComparer.OrdinalIgnoreCase))
+                throw new NotSupportedException("Unsupported Minecraft loader: " + targetLoader.Engine);
+
+            bool isVanilla = string.Equals(
+                targetLoader.Engine, "Vanilla", StringComparison.OrdinalIgnoreCase);
+
+            if (!isVanilla && string.IsNullOrWhiteSpace(targetLoader.Version))
+                throw new ArgumentException(
+                    "A target loader version is required.", nameof(targetLoader));
+
+            // Install the new version profile into the same isolated game directory.
+            // No mods, configs, shaderpacks, saves or other user data are removed.
+            return await InstallAsync(gameDirectory, minecraftVersion, targetLoader);
+        }
+
         public static async Task<string> InstallAsync(
             string gameDirectory,
             string minecraftVersion,

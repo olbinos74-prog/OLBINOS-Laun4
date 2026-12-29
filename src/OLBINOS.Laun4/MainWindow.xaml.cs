@@ -2812,6 +2812,7 @@ namespace OLBINOS.Laun4
 
         private async Task LaunchInstanceAsync(InstalledMinecraftInstance instance, MinecraftServer? server = null)
         {
+            GameConsoleWindow? gameConsole = null;
             try
             {
                 string root = Path.GetFullPath(InstancesDirectory) +
@@ -2900,8 +2901,9 @@ namespace OLBINOS.Laun4
                 process.StartInfo.StandardOutputEncoding = Encoding.UTF8;
                 process.StartInfo.StandardErrorEncoding = Encoding.UTF8;
 
-                var gameConsole = new GameConsoleWindow(instance.Name);
+                gameConsole = new GameConsoleWindow(instance.Name);
                 _gameConsoleWindows.Add(gameConsole);
+                gameConsole.Closed += (_, _) => _gameConsoleWindows.Remove(gameConsole);
                 gameConsole.Show();
 
                 process.OutputDataReceived += (_, args) =>
@@ -2923,6 +2925,7 @@ namespace OLBINOS.Laun4
                             $"[OLBINOS] Minecraft завершил работу. Код выхода: {process.ExitCode}",
                             process.ExitCode != 0);
                         _activeGameProcesses.Remove(process);
+                        gameConsole.NotifyGameExited();
                     });
                 };
 
@@ -2935,6 +2938,12 @@ namespace OLBINOS.Laun4
             }
             catch (Exception ex)
             {
+                if (gameConsole != null)
+                {
+                    gameConsole.NotifyGameExited();
+                    gameConsole.Close();
+                }
+
                 if (_notificationSettings.NotifyOnErrors)
                 {
                     MessageBox.Show(

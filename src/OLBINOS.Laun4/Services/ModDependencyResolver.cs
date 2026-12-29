@@ -206,7 +206,7 @@ namespace OLBINOS.Laun4.Services
             List<string> installedVersions,
             List<ModDependencyFinding> findings,
             ModDependencyIssue? presentIssue,
-            ModDependencyIssue mismatchIssue)
+            ModDependencyIssue mismatchIssue = ModDependencyIssue.VersionMismatch)
         {
             if (installedVersions.Count != 1)
             {

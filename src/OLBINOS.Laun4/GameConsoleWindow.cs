@@ -70,15 +70,17 @@ namespace OLBINOS.Laun4
                 return;
             }
 
-            Brush color = standardError
+            // Classify by message content, not by stream: libraries can write
+            // informational messages to stderr as well as stdout.
+            Brush color = ErrorPattern.IsMatch(line)
                 ? new SolidColorBrush(Color.FromRgb(255, 105, 97))
-                : ErrorPattern.IsMatch(line)
-                    ? new SolidColorBrush(Color.FromRgb(255, 105, 97))
-                    : WarningPattern.IsMatch(line)
-                        ? new SolidColorBrush(Color.FromRgb(255, 196, 87))
-                        : line.Contains("Mod List:", StringComparison.OrdinalIgnoreCase) ||
-                          line.Contains("ModLauncher", StringComparison.OrdinalIgnoreCase)
-                            ? new SolidColorBrush(Color.FromRgb(66, 205, 181))
+                : WarningPattern.IsMatch(line)
+                    ? new SolidColorBrush(Color.FromRgb(255, 196, 87))
+                    : line.Contains("Mod List:", StringComparison.OrdinalIgnoreCase) ||
+                      line.Contains("ModLauncher", StringComparison.OrdinalIgnoreCase)
+                        ? new SolidColorBrush(Color.FromRgb(66, 205, 181))
+                        : standardError
+                            ? new SolidColorBrush(Color.FromRgb(190, 202, 205))
                             : new SolidColorBrush(Color.FromRgb(220, 228, 226));
 
             _output.Document.Blocks.Add(new Paragraph(new Run(line) { Foreground = color })

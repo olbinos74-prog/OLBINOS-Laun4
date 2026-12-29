@@ -16,6 +16,43 @@ namespace OLBINOS.Laun4.Services
             Timeout = TimeSpan.FromMinutes(5)
         };
 
+        public static async Task<string> UpdateAsync(
+            string gameDirectory,
+            string minecraftVersion,
+            string currentLoader,
+            LoaderOption targetLoader)
+        {
+            if (string.IsNullOrWhiteSpace(gameDirectory))
+                throw new ArgumentException("Game directory is required.", nameof(gameDirectory));
+
+            if (string.IsNullOrWhiteSpace(minecraftVersion))
+                throw new ArgumentException("Minecraft version is required.", nameof(minecraftVersion));
+
+            if (string.IsNullOrWhiteSpace(currentLoader))
+                throw new ArgumentException("Current loader is required.", nameof(currentLoader));
+
+            if (targetLoader == null)
+                throw new ArgumentNullException(nameof(targetLoader));
+
+            if (!string.Equals(
+                currentLoader,
+                targetLoader.Engine,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    "Updating an instance cannot change its loader type.");
+            }
+
+            if (string.IsNullOrWhiteSpace(targetLoader.Version))
+                throw new ArgumentException(
+                    "A target loader version is required.",
+                    nameof(targetLoader));
+
+            // Reuse the established installer. It adds the selected loader
+            // profile and its runtime dependencies to this instance's game directory.
+            return await InstallAsync(gameDirectory, minecraftVersion, targetLoader);
+        }
+
         public static async Task<string> InstallAsync(
             string gameDirectory,
             string minecraftVersion,

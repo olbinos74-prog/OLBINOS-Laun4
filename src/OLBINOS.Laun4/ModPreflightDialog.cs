@@ -346,8 +346,8 @@ namespace OLBINOS.Laun4
                     "No enabled JAR mods were found in this instance.",
                     "Continue to launch",
                     "Cancel",
-                    "Dependency findings: {0} blocking · {1} warnings.",
                     "Dependency check",
+                    "Dependency findings: {0} blocking · {1} warnings.",
                     "Shader packs are checked separately and are not included here."),
                 "de-DE" => (
                     "Mod-Prüfung vor dem Start",
@@ -357,8 +357,8 @@ namespace OLBINOS.Laun4
                     "Keine aktiven JAR-Mods in dieser Instanz gefunden.",
                     "Trotzdem starten",
                     "Abbrechen",
-                    "Abhängigkeiten: {0} blockierend · {1} Warnungen.",
                     "Abhängigkeitsprüfung",
+                    "Abhängigkeiten: {0} blockierend · {1} Warnungen.",
                     "Shader-Pakete werden separat geprüft und sind hier nicht enthalten."),
                 _ => (
                     "Проверка модов перед запуском",
@@ -368,8 +368,8 @@ namespace OLBINOS.Laun4
                     "В этой сборке не найдено активных JAR-модов.",
                     "Всё равно запустить",
                     "Отмена",
-                    "Зависимости: блокирующих проблем — {0}, предупреждений — {1}.",
                     "Проверка зависимостей",
+                    "Зависимости: блокирующих проблем — {0}, предупреждений — {1}.",
                     "Шейдеры проверяются отдельно и здесь не учитываются.")
             };
         }

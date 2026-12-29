@@ -12,6 +12,7 @@ namespace OLBINOS.Laun4.Services
         MissingRequired,
         VersionMismatch,
         MissingRecommended,
+        RecommendedVersionMismatch,
         ConflictPresent,
         BreaksPresent,
         IncompatiblePresent,
@@ -49,6 +50,7 @@ namespace OLBINOS.Laun4.Services
         public int WarningCount =>
             Findings.Count(item =>
                 item.Issue == ModDependencyIssue.MissingRecommended ||
+                item.Issue == ModDependencyIssue.RecommendedVersionMismatch ||
                 item.Issue == ModDependencyIssue.ConflictPresent ||
                 item.Issue == ModDependencyIssue.DiscouragedPresent ||
                 item.Issue == ModDependencyIssue.UnknownVersionRequirement);
@@ -160,7 +162,15 @@ namespace OLBINOS.Laun4.Services
                     }
 
                     // Optional means absence is allowed, not that an installed version is ignored.
-                    EvaluateInstalledVersion(dependency, versions!, findings, null);
+                    // A recommended mod with an unsupported version is a warning, not a blocker.
+                    EvaluateInstalledVersion(
+                        dependency,
+                        versions!,
+                        findings,
+                        null,
+                        dependency.Kind == ModDependencyKind.Recommended
+                            ? ModDependencyIssue.RecommendedVersionMismatch
+                            : ModDependencyIssue.VersionMismatch);
                     return;
 
                 case ModDependencyKind.Conflicts:
@@ -195,7 +205,8 @@ namespace OLBINOS.Laun4.Services
             ModDependencyMetadata dependency,
             List<string> installedVersions,
             List<ModDependencyFinding> findings,
-            ModDependencyIssue? presentIssue)
+            ModDependencyIssue? presentIssue,
+            ModDependencyIssue mismatchIssue)
         {
             if (installedVersions.Count != 1)
             {
@@ -231,7 +242,7 @@ namespace OLBINOS.Laun4.Services
             }
             else if (!presentIssue.HasValue && matches == false)
             {
-                AddFinding(findings, dependency, ModDependencyIssue.VersionMismatch,
+                AddFinding(findings, dependency, mismatchIssue,
                     "Installed mod '" + dependency.ModId + "' does not satisfy '" + requirement + "'.");
             }
         }

@@ -812,7 +812,28 @@
                             <TextBlock x:Name="JavaStatusText"
                                        Text="{DynamicResource JavaScanWaiting}"
                                        Foreground="#A0BDB8" FontSize="12"
-                                       TextWrapping="Wrap" Margin="0,2,0,18"/>
+                                       TextWrapping="Wrap" Margin="0,2,0,8"/>
+                            <TextBlock Text="{DynamicResource JavaDetectedList}"
+                                       Foreground="#A5E8D4" FontSize="13"
+                                       FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <ListBox x:Name="JavaRuntimeListBox"
+                                     Height="132"
+                                     SelectionChanged="JavaRuntimeListBox_SelectionChanged"
+                                     Background="#172729"
+                                     Foreground="#FFA64D"
+                                     BorderBrush="#42CDB5"
+                                     BorderThickness="1"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     Margin="0,0,0,18">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding DisplayName}"
+                                                   TextWrapping="Wrap"
+                                                   Foreground="#FFA64D"
+                                                   Padding="5,4"/>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
                             <TextBlock Text="{DynamicResource JavaMemoryHeading}"
                                        Foreground="#A5E8D4" FontSize="16"
                                        FontWeight="Bold" Margin="0,0,0,10"/>

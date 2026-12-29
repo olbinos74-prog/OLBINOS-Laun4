@@ -194,8 +194,12 @@ namespace OLBINOS.Laun4.Services
                 case ModDependencyKind.Discouraged:
                     if (present)
                     {
-                        AddFinding(findings, dependency, ModDependencyIssue.DiscouragedPresent,
-                            "Discouraged mod '" + dependency.ModId + "' is installed.");
+                        // NeoForge discourages only the versions covered by the declared range.
+                        EvaluateInstalledVersion(
+                            dependency,
+                            versions!,
+                            findings,
+                            ModDependencyIssue.DiscouragedPresent);
                     }
                     return;
             }

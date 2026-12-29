@@ -173,6 +173,7 @@
     <sys:String x:Key="ModCompatibilityUnknown">Не удалось надёжно определить совместимость этого мода. Установить его всё равно?\n{0}</sys:String>
     <sys:String x:Key="JavaRamPageTitle">JAVA И RAM</sys:String>
     <sys:String x:Key="JavaRamPageSubtitle">Выберите среду Java и параметры памяти, которые будут использоваться при запуске экземпляров.</sys:String>
+    <sys:String x:Key="JavaAutoDetect">Автоматически определять Java</sys:String>
     <sys:String x:Key="JavaRuntimeHeading">СРЕДА JAVA</sys:String>
     <sys:String x:Key="JavaRefreshButton">СКАНИРОВАТЬ</sys:String>
     <sys:String x:Key="JavaBrowseButton">ВЫБРАТЬ JAVA</sys:String>

@@ -19,7 +19,7 @@ namespace OLBINOS.Laun4
 
             (string title, string subtitle, string modsLabel, string disabledLabel,
                 string noMods, string continueLabel, string cancelLabel,
-                string dependencyNote, string shaderNote) = GetTexts();
+                string dependencyHeading, string dependencyNote, string shaderNote) = GetTexts();
 
             Title = title;
             Width = 720;
@@ -110,12 +110,30 @@ namespace OLBINOS.Laun4
                     modList.Children.Add(CreateModRow(mod));
             }
 
+            if (report.DependencyReport.Findings.Count > 0)
+            {
+                modList.Children.Add(new TextBlock
+                {
+                    Text = dependencyHeading,
+                    Foreground = Brush("#A5E8D4"),
+                    FontWeight = FontWeights.Bold,
+                    Margin = new Thickness(4, 12, 4, 7)
+                });
+
+                foreach (ModDependencyFinding finding in report.DependencyReport.Findings)
+                    modList.Children.Add(CreateDependencyRow(finding));
+            }
+
             scroll.Content = modList;
             content.Children.Add(scroll);
 
             content.Children.Add(new TextBlock
             {
-                Text = dependencyNote + Environment.NewLine + shaderNote,
+                Text = string.Format(
+                    dependencyNote,
+                    report.DependencyReport.BlockingIssueCount,
+                    report.DependencyReport.WarningCount) +
+                    Environment.NewLine + shaderNote,
                 Foreground = Brush("#91A7A2"),
                 FontSize = 11,
                 TextWrapping = TextWrapping.Wrap,
@@ -142,6 +160,65 @@ namespace OLBINOS.Laun4
             content.Children.Add(buttons);
 
             Content = content;
+        }
+
+        private Border CreateDependencyRow(ModDependencyFinding finding)
+        {
+            bool blocking =
+                finding.Issue == ModDependencyIssue.MissingRequired ||
+                finding.Issue == ModDependencyIssue.VersionMismatch ||
+                finding.Issue == ModDependencyIssue.BreaksPresent ||
+                finding.Issue == ModDependencyIssue.IncompatiblePresent;
+
+            string status = blocking ? "BLOCKING" : "WARNING";
+            string statusColor = blocking ? "#FF7777" : "#E8C66A";
+            string owner = string.IsNullOrWhiteSpace(finding.OwnerModId)
+                ? "Instance"
+                : finding.OwnerModId;
+
+            StackPanel details = new StackPanel();
+            details.Children.Add(new TextBlock
+            {
+                Text = owner + " → " + finding.TargetModId,
+                Foreground = Brushes.White,
+                FontWeight = FontWeights.SemiBold,
+                TextWrapping = TextWrapping.Wrap
+            });
+            details.Children.Add(new TextBlock
+            {
+                Text = finding.Details,
+                Foreground = Brush("#B8C8C5"),
+                FontSize = 11,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 4, 0, 0)
+            });
+
+            Border row = new Border
+            {
+                Background = Brush("#203638"),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(12, 9, 12, 9),
+                Margin = new Thickness(0, 0, 0, 7)
+            };
+
+            Grid grid = new Grid();
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grid.Children.Add(details);
+
+            TextBlock statusText = new TextBlock
+            {
+                Text = status,
+                Foreground = Brush(statusColor),
+                FontSize = 11,
+                FontWeight = FontWeights.Bold,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(12, 1, 0, 0)
+            };
+            Grid.SetColumn(statusText, 1);
+            grid.Children.Add(statusText);
+            row.Child = grid;
+            return row;
         }
 
         private Border CreateModRow(ModPreflightEntry mod)
@@ -257,7 +334,7 @@ namespace OLBINOS.Laun4
 
         private static (string Title, string Subtitle, string ModsLabel, string DisabledLabel,
             string NoMods, string ContinueLabel, string CancelLabel,
-            string DependencyNote, string ShaderNote) GetTexts()
+            string DependencyHeading, string DependencyNote, string ShaderNote) GetTexts()
         {
             return LanguageService.CurrentLanguage switch
             {
@@ -269,7 +346,8 @@ namespace OLBINOS.Laun4
                     "No enabled JAR mods were found in this instance.",
                     "Continue to launch",
                     "Cancel",
-                    "Dependency resolution is not included in this report yet.",
+                    "Dependency findings: {0} blocking · {1} warnings.",
+                    "Dependency check",
                     "Shader packs are checked separately and are not included here."),
                 "de-DE" => (
                     "Mod-Prüfung vor dem Start",
@@ -279,7 +357,8 @@ namespace OLBINOS.Laun4
                     "Keine aktiven JAR-Mods in dieser Instanz gefunden.",
                     "Trotzdem starten",
                     "Abbrechen",
-                    "Die Abhängigkeitsprüfung ist in diesem Bericht noch nicht enthalten.",
+                    "Abhängigkeiten: {0} blockierend · {1} Warnungen.",
+                    "Abhängigkeitsprüfung",
                     "Shader-Pakete werden separat geprüft und sind hier nicht enthalten."),
                 _ => (
                     "Проверка модов перед запуском",
@@ -289,7 +368,8 @@ namespace OLBINOS.Laun4
                     "В этой сборке не найдено активных JAR-модов.",
                     "Всё равно запустить",
                     "Отмена",
-                    "Проверка зависимостей пока не включена в этот отчёт.",
+                    "Зависимости: блокирующих проблем — {0}, предупреждений — {1}.",
+                    "Проверка зависимостей",
                     "Шейдеры проверяются отдельно и здесь не учитываются.")
             };
         }

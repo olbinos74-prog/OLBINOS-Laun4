@@ -14,6 +14,7 @@ namespace OLBINOS.Laun4
     public sealed class GameConsoleWindow : Window
     {
         private readonly RichTextBox _output;
+        private bool _gameExited;
         private static readonly Regex ErrorPattern = new(
             @"\b(error|fatal|exception|crash|failed|failure)\b",
             RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -49,14 +50,27 @@ namespace OLBINOS.Laun4
 
             Content = _output;
 
-            // Closing the view hides it instead of terminating the game.
+            // While Minecraft is running, closing the view only hides it.
+            // After the game exits, the window may close normally.
             Closing += (_, args) =>
             {
+                if (_gameExited)
+                    return;
+
                 args.Cancel = true;
                 Hide();
             };
 
             AppendOutput($"[OLBINOS] Консоль запущена для сборки: {instanceName}", false);
+        }
+
+        public void NotifyGameExited()
+        {
+            _gameExited = true;
+
+            // A hidden console must not keep the WPF application alive.
+            if (!IsVisible)
+                Close();
         }
 
         public void AppendOutput(string line, bool standardError)

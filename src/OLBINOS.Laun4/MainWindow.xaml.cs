@@ -2834,6 +2834,7 @@ namespace OLBINOS.Laun4
                 // Run a read-only mod check before authentication or game installation.
                 // The user can cancel here without changing the instance.
                 ModPreflightReport modReport;
+                bool modScanSucceeded = true;
                 try
                 {
                     string modsDirectory = Path.Combine(gameDirectory, "mods");
@@ -2855,18 +2856,22 @@ namespace OLBINOS.Laun4
                     if (scanDecision != MessageBoxResult.Yes)
                         return;
 
+                    modScanSucceeded = false;
                     modReport = new ModPreflightReport();
                 }
 
-                ModPreflightDialog preflightDialog = new ModPreflightDialog(
-                    modReport,
-                    instance.Name)
+                if (modScanSucceeded)
                 {
-                    Owner = this
-                };
+                    ModPreflightDialog preflightDialog = new ModPreflightDialog(
+                        modReport,
+                        instance.Name)
+                    {
+                        Owner = this
+                    };
 
-                if (preflightDialog.ShowDialog() != true)
-                    return;
+                    if (preflightDialog.ShowDialog() != true)
+                        return;
+                }
 
                 string mode = ShowLaunchModeDialog();
                 if (string.IsNullOrEmpty(mode))

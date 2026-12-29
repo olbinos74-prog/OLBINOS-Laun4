@@ -137,6 +137,77 @@ namespace OLBINOS.Laun4.Services
             return instances;
         }
 
+        public static void SaveLoaderUpdate(
+            string instanceDirectory,
+            string loader,
+            string loaderVersion,
+            string launchVersion)
+        {
+            if (string.IsNullOrWhiteSpace(instanceDirectory))
+                throw new ArgumentException(
+                    "Instance directory is required.", nameof(instanceDirectory));
+
+            if (string.IsNullOrWhiteSpace(loader))
+                throw new ArgumentException(
+                    "Loader is required.", nameof(loader));
+
+            if (string.IsNullOrWhiteSpace(loaderVersion))
+                throw new ArgumentException(
+                    "Loader version is required.", nameof(loaderVersion));
+
+            if (string.IsNullOrWhiteSpace(launchVersion))
+                throw new ArgumentException(
+                    "Launch version is required.", nameof(launchVersion));
+
+            string metadataPath = Path.Combine(instanceDirectory, "instance.json");
+            if (!File.Exists(metadataPath))
+                throw new FileNotFoundException(
+                    "Instance metadata was not found.", metadataPath);
+
+            JsonObject metadata = JsonNode.Parse(File.ReadAllText(metadataPath))
+                as JsonObject
+                ?? throw new InvalidDataException(
+                    "Instance metadata must contain a JSON object.");
+
+            string loaderKey = metadata.Select(pair => pair.Key)
+                .FirstOrDefault(key => string.Equals(
+                    key, "Loader", StringComparison.OrdinalIgnoreCase))
+                ?? "Loader";
+            string loaderVersionKey = metadata.Select(pair => pair.Key)
+                .FirstOrDefault(key => string.Equals(
+                    key, "LoaderVersion", StringComparison.OrdinalIgnoreCase))
+                ?? "LoaderVersion";
+            string launchVersionKey = metadata.Select(pair => pair.Key)
+                .FirstOrDefault(key => string.Equals(
+                    key, "LaunchVersion", StringComparison.OrdinalIgnoreCase))
+                ?? "LaunchVersion";
+
+            metadata[loaderKey] = loader;
+            metadata[loaderVersionKey] = loaderVersion;
+            metadata[launchVersionKey] = launchVersion;
+
+            string temporaryPath = metadataPath + "." +
+                Guid.NewGuid().ToString("N") + ".tmp";
+
+            try
+            {
+                File.WriteAllText(
+                    temporaryPath,
+                    JsonSerializer.Serialize(
+                        metadata,
+                        new JsonSerializerOptions { WriteIndented = true }));
+
+                // Replace the metadata only after the complete new file is written.
+                // All unrelated instance properties are retained.
+                File.Move(temporaryPath, metadataPath, true);
+            }
+            finally
+            {
+                if (File.Exists(temporaryPath))
+                    File.Delete(temporaryPath);
+            }
+        }
+
         private static string ReadString(JsonElement root, string propertyName)
         {
             foreach (JsonProperty property in root.EnumerateObject())

@@ -2901,31 +2901,32 @@ namespace OLBINOS.Laun4
                 process.StartInfo.StandardOutputEncoding = Encoding.UTF8;
                 process.StartInfo.StandardErrorEncoding = Encoding.UTF8;
 
-                gameConsole = new GameConsoleWindow(instance.Name);
-                _gameConsoleWindows.Add(gameConsole);
-                gameConsole.Closed += (_, _) => _gameConsoleWindows.Remove(gameConsole);
-                gameConsole.Show();
+                var console = new GameConsoleWindow(instance.Name);
+                gameConsole = console;
+                _gameConsoleWindows.Add(console);
+                console.Closed += (_, _) => _gameConsoleWindows.Remove(console);
+                console.Show();
 
                 process.OutputDataReceived += (_, args) =>
                 {
                     if (args.Data != null)
-                        gameConsole.AppendOutput(args.Data, false);
+                        console.AppendOutput(args.Data, false);
                 };
                 process.ErrorDataReceived += (_, args) =>
                 {
                     if (args.Data != null)
-                        gameConsole.AppendOutput(args.Data, true);
+                        console.AppendOutput(args.Data, true);
                 };
                 process.EnableRaisingEvents = true;
                 process.Exited += (_, _) =>
                 {
                     Dispatcher.Invoke(() =>
                     {
-                        gameConsole.AppendOutput(
+                        console.AppendOutput(
                             $"[OLBINOS] Minecraft завершил работу. Код выхода: {process.ExitCode}",
                             process.ExitCode != 0);
                         _activeGameProcesses.Remove(process);
-                        gameConsole.NotifyGameExited();
+                        console.NotifyGameExited();
                     });
                 };
 

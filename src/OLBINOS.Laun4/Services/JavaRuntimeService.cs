@@ -43,7 +43,12 @@ namespace OLBINOS.Laun4.Services
                         File.ReadAllText(SettingsPath));
                     if (settings != null && settings.MinimumRamMb >= 512 &&
                         settings.MaximumRamMb >= settings.MinimumRamMb)
+                    {
+                        // Older settings files did not contain AutoDetectJava.
+                        if (string.IsNullOrWhiteSpace(settings.JavaPath))
+                            settings.AutoDetectJava = true;
                         return settings;
+                    }
                 }
             }
             catch

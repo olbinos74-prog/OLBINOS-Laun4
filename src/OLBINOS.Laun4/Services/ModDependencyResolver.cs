@@ -1,0 +1,380 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace OLBINOS.Laun4.Services
+{
+    public enum ModDependencyIssue
+    {
+        MissingRequired,
+        VersionMismatch,
+        MissingRecommended,
+        ConflictPresent,
+        DiscouragedPresent,
+        UnknownVersionRequirement
+    }
+
+    public sealed class ModDependencyFinding
+    {
+        public string OwnerModId { get; init; } = "";
+        public string TargetModId { get; init; } = "";
+        public ModDependencyKind Kind { get; init; }
+        public ModDependencyIssue Issue { get; init; }
+        public string Details { get; init; } = "";
+    }
+
+    public sealed class ModDependencyReport
+    {
+        public IReadOnlyList<ModDependencyFinding> Findings { get; init; } =
+            Array.Empty<ModDependencyFinding>();
+
+        public int MissingRequiredCount =>
+            Findings.Count(item => item.Issue == ModDependencyIssue.MissingRequired);
+
+        public int VersionMismatchCount =>
+            Findings.Count(item => item.Issue == ModDependencyIssue.VersionMismatch);
+
+        public int WarningCount =>
+            Findings.Count(item =>
+                item.Issue == ModDependencyIssue.MissingRecommended ||
+                item.Issue == ModDependencyIssue.ConflictPresent ||
+                item.Issue == ModDependencyIssue.DiscouragedPresent ||
+                item.Issue == ModDependencyIssue.UnknownVersionRequirement);
+    }
+
+    /// <summary>
+    /// Resolves declared mod relationships against metadata already installed in an instance.
+    /// This class is read-only and deliberately reports unsupported version syntax as unknown.
+    /// </summary>
+    public static class ModDependencyResolver
+    {
+        public static ModDependencyReport Resolve(
+            IEnumerable<ModJarMetadata> installedMods,
+            IReadOnlyDictionary<string, string>? providedComponents = null)
+        {
+            if (installedMods == null)
+                throw new ArgumentNullException(nameof(installedMods));
+
+            Dictionary<string, List<string>> installed = new Dictionary<string, List<string>>(
+                StringComparer.OrdinalIgnoreCase);
+
+            foreach (ModJarMetadata jar in installedMods)
+            {
+                if (jar == null)
+                    continue;
+
+                foreach (ModDeclarationMetadata declaration in jar.Mods)
+                {
+                    if (declaration == null || string.IsNullOrWhiteSpace(declaration.ModId))
+                        continue;
+
+                    AddVersion(installed, declaration.ModId, declaration.ModVersion);
+                }
+            }
+
+            if (providedComponents != null)
+            {
+                foreach (KeyValuePair<string, string> component in providedComponents)
+                {
+                    if (!string.IsNullOrWhiteSpace(component.Key))
+                        AddVersion(installed, component.Key, component.Value);
+                }
+            }
+
+            List<ModDependencyFinding> findings = new List<ModDependencyFinding>();
+
+            foreach (ModJarMetadata jar in installedMods)
+            {
+                if (jar == null)
+                    continue;
+
+                foreach (ModDeclarationMetadata declaration in jar.Mods)
+                {
+                    if (declaration == null)
+                        continue;
+
+                    foreach (ModDependencyMetadata dependency in declaration.Dependencies)
+                    {
+                        EvaluateDependency(dependency, installed, findings);
+                    }
+                }
+            }
+
+            return new ModDependencyReport { Findings = findings };
+        }
+
+        private static void AddVersion(
+            Dictionary<string, List<string>> installed,
+            string modId,
+            string version)
+        {
+            if (!installed.TryGetValue(modId, out List<string>? versions))
+            {
+                versions = new List<string>();
+                installed.Add(modId, versions);
+            }
+
+            versions.Add(version ?? "");
+        }
+
+        private static void EvaluateDependency(
+            ModDependencyMetadata dependency,
+            Dictionary<string, List<string>> installed,
+            List<ModDependencyFinding> findings)
+        {
+            if (dependency == null || string.IsNullOrWhiteSpace(dependency.ModId))
+                return;
+
+            bool present = installed.TryGetValue(dependency.ModId, out List<string>? versions);
+
+            switch (dependency.Kind)
+            {
+                case ModDependencyKind.Suggested:
+                    // Fabric "suggests" is informational metadata, not dependency resolution.
+                    return;
+
+                case ModDependencyKind.Optional:
+                    return;
+
+                case ModDependencyKind.Required:
+                case ModDependencyKind.Recommended:
+                    if (!present)
+                    {
+                        if (dependency.Kind == ModDependencyKind.Required && !dependency.IsOptional)
+                        {
+                            AddFinding(findings, dependency, ModDependencyIssue.MissingRequired,
+                                "Required mod '" + dependency.ModId + "' is not installed.");
+                        }
+                        else if (dependency.Kind == ModDependencyKind.Recommended)
+                        {
+                            AddFinding(findings, dependency, ModDependencyIssue.MissingRecommended,
+                                "Recommended mod '" + dependency.ModId + "' is not installed.");
+                        }
+
+                        return;
+                    }
+
+                    EvaluateInstalledVersion(dependency, versions!, findings, false);
+                    return;
+
+                case ModDependencyKind.Conflicts:
+                case ModDependencyKind.Breaks:
+                case ModDependencyKind.Incompatible:
+                    if (present)
+                        EvaluateInstalledVersion(dependency, versions!, findings, true);
+                    return;
+
+                case ModDependencyKind.Discouraged:
+                    if (present)
+                    {
+                        AddFinding(findings, dependency, ModDependencyIssue.DiscouragedPresent,
+                            "Discouraged mod '" + dependency.ModId + "' is installed.");
+                    }
+                    return;
+            }
+        }
+
+        private static void EvaluateInstalledVersion(
+            ModDependencyMetadata dependency,
+            List<string> installedVersions,
+            List<ModDependencyFinding> findings,
+            bool isConflict)
+        {
+            if (installedVersions.Count != 1)
+            {
+                AddFinding(findings, dependency, ModDependencyIssue.UnknownVersionRequirement,
+                    "More than one installed declaration exists for '" + dependency.ModId +
+                    "'; its dependency version cannot be determined unambiguously.");
+                return;
+            }
+
+            string installedVersion = installedVersions[0];
+            if (string.IsNullOrWhiteSpace(dependency.VersionRequirement) ||
+                dependency.VersionRequirement.Trim() == "*")
+            {
+                if (isConflict)
+                {
+                    AddFinding(findings, dependency, ModDependencyIssue.ConflictPresent,
+                        "Mod '" + dependency.ModId + "' is present and is declared as a conflict.");
+                }
+                return;
+            }
+
+            bool? matches = IsVersionCompatible(installedVersion, dependency.VersionRequirement);
+            if (matches == null)
+            {
+                AddFinding(findings, dependency, ModDependencyIssue.UnknownVersionRequirement,
+                    "The version requirement '" + dependency.VersionRequirement +
+                    "' could not be evaluated safely.");
+            }
+            else if (isConflict && matches == true)
+            {
+                AddFinding(findings, dependency, ModDependencyIssue.ConflictPresent,
+                    "Installed mod '" + dependency.ModId + "' matches a declared conflict range.");
+            }
+            else if (!isConflict && matches == false)
+            {
+                AddFinding(findings, dependency, ModDependencyIssue.VersionMismatch,
+                    "Installed mod '" + dependency.ModId + "' does not satisfy '" +
+                    dependency.VersionRequirement + "'.");
+            }
+        }
+
+        private static bool? IsVersionCompatible(string installedVersion, string requirement)
+        {
+            if (string.IsNullOrWhiteSpace(installedVersion) ||
+                string.IsNullOrWhiteSpace(requirement))
+                return null;
+
+            string expression = requirement.Trim();
+
+            if (expression.StartsWith("[", StringComparison.Ordinal) ||
+                expression.StartsWith("(", StringComparison.Ordinal))
+                return IsMavenRangeCompatible(installedVersion, expression);
+
+            if (expression.StartsWith("[", StringComparison.Ordinal))
+                return IsMavenRangeCompatible(installedVersion, expression);
+
+            if (expression.StartsWith("[", StringComparison.Ordinal) == false &&
+                expression.StartsWith("{", StringComparison.Ordinal))
+                return null;
+
+            if (expression.StartsWith("[", StringComparison.Ordinal) == false &&
+                expression.StartsWith("(", StringComparison.Ordinal))
+                return IsMavenRangeCompatible(installedVersion, expression);
+
+            Match comparator = Regex.Match(
+                expression,
+                @"^(>=|>|<=|<|=)\\s*(\\d+(?:\\.\\d+){0,3})$");
+
+            if (comparator.Success)
+            {
+                int? comparison = CompareVersions(installedVersion, comparator.Groups[2].Value);
+                if (comparison == null)
+                    return null;
+
+                return comparator.Groups[1].Value switch
+                {
+                    ">=" => comparison >= 0,
+                    ">" => comparison > 0,
+                    "<=" => comparison <= 0,
+                    "<" => comparison < 0,
+                    _ => comparison == 0
+                };
+            }
+
+            if (Regex.IsMatch(expression, @"^\\d+(?:\\.\\d+){0,3}$"))
+            {
+                int? comparison = CompareVersions(installedVersion, expression);
+                return comparison == null ? null : comparison == 0;
+            }
+
+            return null;
+        }
+
+        private static bool? IsMavenRangeCompatible(string installedVersion, string range)
+        {
+            if (range.Length < 2 ||
+                (range[0] != '[' && range[0] != '(') ||
+                (range[^1] != ']' && range[^1] != ')'))
+                return null;
+
+            string inner = range.Substring(1, range.Length - 2);
+            string[] bounds = inner.Split(',');
+
+            if (bounds.Length == 1)
+            {
+                if (range[0] != '[' || range[^1] != ']')
+                    return null;
+
+                int? exact = CompareVersions(installedVersion, bounds[0].Trim());
+                return exact == null ? null : exact == 0;
+            }
+
+            if (bounds.Length != 2)
+                return null;
+
+            int? lowerComparison = null;
+            int? upperComparison = null;
+
+            if (!string.IsNullOrWhiteSpace(bounds[0]))
+            {
+                lowerComparison = CompareVersions(installedVersion, bounds[0].Trim());
+                if (lowerComparison == null)
+                    return null;
+            }
+
+            if (!string.IsNullOrWhiteSpace(bounds[1]))
+            {
+                upperComparison = CompareVersions(installedVersion, bounds[1].Trim());
+                if (upperComparison == null)
+                    return null;
+            }
+
+            if (lowerComparison.HasValue &&
+                (lowerComparison.Value < 0 ||
+                 (lowerComparison.Value == 0 && range[0] == '(')))
+                return false;
+
+            if (upperComparison.HasValue &&
+                (upperComparison.Value > 0 ||
+                 (upperComparison.Value == 0 && range[^1] == ')')))
+                return false;
+
+            return true;
+        }
+
+        private static int? CompareVersions(string left, string right)
+        {
+            int[]? a = ParseNumericVersion(left);
+            int[]? b = ParseNumericVersion(right);
+            if (a == null || b == null)
+                return null;
+
+            for (int i = 0; i < Math.Max(a.Length, b.Length); i++)
+            {
+                int av = i < a.Length ? a[i] : 0;
+                int bv = i < b.Length ? b[i] : 0;
+                if (av != bv)
+                    return av.CompareTo(bv);
+            }
+
+            return 0;
+        }
+
+        private static int[]? ParseNumericVersion(string value)
+        {
+            if (!Regex.IsMatch(value, @"^\\d+(?:\\.\\d+){0,3}$"))
+                return null;
+
+            string[] parts = value.Split('.');
+            int[] numbers = new int[parts.Length];
+
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (!int.TryParse(parts[i], out numbers[i]))
+                    return null;
+            }
+
+            return numbers;
+        }
+
+        private static void AddFinding(
+            List<ModDependencyFinding> findings,
+            ModDependencyMetadata dependency,
+            ModDependencyIssue issue,
+            string details)
+        {
+            findings.Add(new ModDependencyFinding
+            {
+                OwnerModId = dependency.OwnerModId,
+                TargetModId = dependency.ModId,
+                Kind = dependency.Kind,
+                Issue = issue,
+                Details = details
+            });
+        }
+    }
+}

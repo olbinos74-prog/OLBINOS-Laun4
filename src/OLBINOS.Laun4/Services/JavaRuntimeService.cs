@@ -20,7 +20,7 @@ namespace OLBINOS.Laun4.Services
 
     public sealed class JavaRuntimeSettings
     {
-        public bool AutoDetectJava { get; set; } = true;
+        public bool AutoDetectJava { get; set; }
         public string JavaPath { get; set; } = "";
         public int MinimumRamMb { get; set; } = 1024;
         public int MaximumRamMb { get; set; } = 4096;
@@ -53,6 +53,7 @@ namespace OLBINOS.Laun4.Services
 
             return new JavaRuntimeSettings
             {
+                AutoDetectJava = true,
                 MinimumRamMb = 1024,
                 MaximumRamMb = Math.Min(4096, GetSafeMemoryLimitMb())
             };

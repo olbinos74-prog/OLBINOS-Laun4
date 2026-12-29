@@ -64,7 +64,8 @@ namespace OLBINOS.Laun4.Services
     {
         public static ModDependencyReport Resolve(
             IEnumerable<ModJarMetadata> installedMods,
-            IReadOnlyDictionary<string, string>? providedComponents = null)
+            IReadOnlyDictionary<string, string>? providedComponents = null,
+            string targetSide = "CLIENT")
         {
             if (installedMods == null)
                 throw new ArgumentNullException(nameof(installedMods));
@@ -105,11 +106,41 @@ namespace OLBINOS.Laun4.Services
                         continue;
 
                     foreach (ModDependencyMetadata dependency in declaration.Dependencies)
-                        EvaluateDependency(dependency, installed, findings);
+                    {
+                        // This preflight scan targets a specific physical runtime side.
+                        // A dependency declared exclusively for the opposite side does
+                        // not need to be installed in this instance.
+                        if (IsDependencyForTargetSide(dependency.Side, targetSide))
+                            EvaluateDependency(dependency, installed, findings);
+                    }
                 }
             }
 
             return new ModDependencyReport { Findings = findings };
+        }
+
+        private static bool IsDependencyForTargetSide(string dependencySide, string targetSide)
+        {
+            string dependency = (dependencySide ?? "").Trim();
+            string target = (targetSide ?? "").Trim();
+
+            // Empty metadata side is used by formats without side-specific declarations.
+            if (dependency.Length == 0 ||
+                dependency.Equals("BOTH", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            if (target.Length == 0 ||
+                target.Equals("BOTH", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            if (dependency.Equals("CLIENT", StringComparison.OrdinalIgnoreCase))
+                return !target.Equals("SERVER", StringComparison.OrdinalIgnoreCase);
+
+            if (dependency.Equals("SERVER", StringComparison.OrdinalIgnoreCase))
+                return !target.Equals("CLIENT", StringComparison.OrdinalIgnoreCase);
+
+            // Unknown side values are not silently discarded.
+            return true;
         }
 
         private static void AddVersion(

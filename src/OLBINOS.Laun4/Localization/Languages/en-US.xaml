@@ -173,6 +173,7 @@
     <sys:String x:Key="ModCompatibilityUnknown">The mod's compatibility could not be determined reliably. Install it anyway?\n{0}</sys:String>
     <sys:String x:Key="JavaRamPageTitle">JAVA &amp; RAM</sys:String>
     <sys:String x:Key="JavaRamPageSubtitle">Choose the Java runtime and memory settings used when launching instances.</sys:String>
+    <sys:String x:Key="JavaAutoDetect">Detect Java automatically</sys:String>
     <sys:String x:Key="JavaRuntimeHeading">JAVA RUNTIME</sys:String>
     <sys:String x:Key="JavaRefreshButton">SCAN</sys:String>
     <sys:String x:Key="JavaBrowseButton">BROWSE JAVA</sys:String>
